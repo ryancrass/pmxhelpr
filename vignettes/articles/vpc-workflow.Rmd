@@ -464,6 +464,23 @@ plot_vpc_cont(
   labs(y = "Pred-corrected Conc. (ng/mL)")
 ```
 
+`strat_var` also takes two variables, as `c(FOOD, DOSE)` or
+`c("FOOD", "DOSE")`. Statistics are computed for each combination, and each
+panel strip names both variables. When every combination has data, the
+panels form a grid with the first variable as rows and the second as columns.
+This study tested food at 100 mg only, so most dose and food combinations are
+empty; instead of a grid with blank cells, the panels wrap over the six
+combinations that exist. Free y scales keep the low doses readable.
+
+```{r plot-vpc-food-dose, fig.height=5, fig.width=8, message=FALSE, warning=FALSE}
+plot_vpc_cont(
+  data = simout,
+  strat_var = c(FOOD, DOSE),
+  style = style_vpc(facet_scales = "free_y")
+) +
+  vpc_scales_labs
+```
+
 *NOTE* Because `plot_vpc_cont` performs BOTH the summary statistic calculation and the plotting, one cannot simply add a `facet_wrap` layer with the stratification after calling `plot_vpc_cont`. This will result in the binned observed quantiles and simulated intervals plotted reflecting the unstratified data across all conditions with only the observed points stratified.
 
 Simulated and observed intervals in the plot below are *INCORRECT* and reflect the full dataset, not the `DoseFood` stratification. Only the observed points are correctly stratified, as they are added to the final plot layer. The warning printed above the plot is emitted by the `+.pmx_vpc_plot` method as the `facet_wrap()` layer is added.

@@ -43,14 +43,16 @@ Accepts bare names or strings. Default is \code{SIMDV}.}
 \item{obs_dv_var}{Column containing observed DV in \code{data}.
 Accepts bare names or strings. Default is \code{OBSDV}.}
 
-\item{strat_var}{Stratification variable. Accepts bare names or strings.
-Default is \code{NULL}. Only a single stratifying variable is supported.
-Strata are ordered for the facets, the stats rows and \code{summary()}: a
-factor keeps its levels, a numeric sorts by value, and a character is
-converted to a factor whose labels sort by the number they carry
-(\code{"5 mg"} before \code{"20 mg"}) when every label has a distinct one, and
-otherwise keep their order of first appearance. Pass a factor to set
-the order yourself.}
+\item{strat_var}{One or two stratification variables, as bare names or
+strings (\code{c(FOOD, DOSE)}). Default is \code{NULL}. Statistics are computed
+per stratum (per combination of the two variables), and the plots lay
+two variables out as a grid, the first as rows and the second as
+columns (see \code{\link[=plot_vpc_cont]{plot_vpc_cont()}} for nested designs). Each variable's strata are ordered for the facets, the stats
+rows and \code{summary()}: a factor keeps its levels, a numeric sorts by
+value, and a character is converted to a factor whose labels sort by
+the number they carry (\code{"5 mg"} before \code{"20 mg"}) when every label has
+a distinct one, and otherwise keep their order of first appearance.
+Pass a factor to set the order yourself.}
 
 \item{loq}{Numeric scalar, or \code{NULL}. When \code{NULL} and column \code{LLOQ} is
 present in \code{data}, per-row \code{LLOQ} values are used as the censoring

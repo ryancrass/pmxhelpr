@@ -48,10 +48,13 @@ Accepts bare names or strings. Default is \code{SIMDV}.}
 \item{obs_dv_var}{Column containing observed DV in \code{data}.
 Accepts bare names or strings. Default is \code{OBSDV}.}
 
-\item{strat_var}{Stratification variable.
-Accepts bare names or strings. Currently, only a single stratifying variable is supported.
-Facet layout is taken from the \code{style}: \code{facet_scales}, \code{facet_nrow},
-and \code{facet_ncol}.}
+\item{strat_var}{One or two stratification variables, as bare names or
+strings (\code{c(FOOD, DOSE)}). One variable wraps the panels. Two give a
+grid with the first as rows and the second as columns when every
+combination has data; otherwise (a nested design, such as food tested
+at one dose only) the panels wrap over the observed combinations.
+Strata are ordered as in \code{\link[=df_vpcstats]{df_vpcstats()}}. The style's \code{facet_scales}
+applies to every layout; \code{facet_nrow} and \code{facet_ncol} to the wraps.}
 
 \item{pcvpc}{logical for prediction correction. Default is \code{FALSE}. Not
 available when \code{PRED} differs by replicate (simulations with parameter

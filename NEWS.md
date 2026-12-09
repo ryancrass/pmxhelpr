@@ -2,6 +2,13 @@
 
 ## New features
 
+* `strat_var` in `df_vpcstats()`, `plot_vpc_cont()`, and `plot_vpc_cens()`
+  takes up to two variables (`strat_var = c(FOOD, DOSE)`). Statistics are
+  computed per combination. The panels form a grid, the first variable as
+  rows and the second as columns, when every combination has data, and
+  otherwise wrap over the combinations present; strips read `FOOD: 0`. The
+  style's `facet_scales` applies to either layout, and `restyle_plot()` can
+  change it.
 * `summary()` on a `vpc_stats` container reports VPC coverage, per stratum
   and across strata, for the standard and prediction-corrected VPC side by
   side. The tables print after the column groups.

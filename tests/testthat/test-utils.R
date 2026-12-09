@@ -121,6 +121,19 @@ test_that("resolve_var resolves variable containing string", {
   expect_equal(pmxhelpr:::resolve_var(rlang::quo(val)), "DOSE")
 })
 
+test_that("resolve_var resolves each element of a c() call", {
+  expect_equal(pmxhelpr:::resolve_var(rlang::quo(c(FOOD, DOSE))), c("FOOD", "DOSE"))
+  expect_equal(pmxhelpr:::resolve_var(rlang::quo(c(FOOD, "DOSE"))), c("FOOD", "DOSE"))
+  expect_equal(pmxhelpr:::resolve_var(rlang::quo(c("FOOD", "DOSE"))), c("FOOD", "DOSE"))
+  ## each element follows the cols rule: a column name beats a same-named variable
+  FOOD <- "WTBL"
+  v <- "ODV"
+  expect_equal(pmxhelpr:::resolve_var(rlang::quo(c(FOOD, v)), cols = c("FOOD", "ODV")),
+               c("FOOD", "ODV"))
+  f <- function(x) pmxhelpr:::resolve_var(rlang::enquo(x), cols = "DOSE")
+  expect_equal(f(c(DOSE, FOOD)), c("DOSE", "WTBL"))
+})
+
 test_that("resolve_var: a bare name found in cols is that column, not a same-named variable", {
   FOOD <- "WTBL"
   expect_equal(pmxhelpr:::resolve_var(rlang::quo(FOOD), cols = c("FOOD", "WTBL")), "FOOD")

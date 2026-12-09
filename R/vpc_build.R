@@ -170,12 +170,25 @@ plot_build_vpc <- function(stats,
   )
 
   ## Stratification facets are built here rather than from the style's
-  ## `facet` field (the strat var must match the summary stats). style_plot()
-  ## applies the style's facet_scales/facet_nrow/facet_ncol to this facet, so
-  ## restyle_plot() can change the layout later.
-  if (!is.null(strat_var_str)) {
+  ## `facet` field (the strat vars must match the summary stats). One
+  ## variable wraps. Two make a rows x cols grid when every combination has
+  ## statistics; a nested design (e.g. food tested at one dose only) would
+  ## leave blank grid cells, so it wraps over the observed combinations
+  ## instead. Two-variable strips read "VAR: value". style_plot() applies the
+  ## style's facet_scales (and, on a wrap, facet_nrow/facet_ncol) to this
+  ## facet, so restyle_plot() can change the layout later.
+  if (length(strat_var_str) == 1L) {
     plot <- plot +
       ggplot2::facet_wrap(ggplot2::vars(.data[[strat_var_str]]))
+  } else if (length(strat_var_str) == 2L) {
+    rows <- ggplot2::vars(.data[[strat_var_str[1]]])
+    cols <- ggplot2::vars(.data[[strat_var_str[2]]])
+    plot <- plot + if (strata_crossed(stats$stats, strat_var_str)) {
+      ggplot2::facet_grid(rows = rows, cols = cols,
+                          labeller = ggplot2::label_both)
+    } else {
+      ggplot2::facet_wrap(c(rows, cols), labeller = ggplot2::label_both)
+    }
   }
 
   ## Default axis labels follow the dvtime/gof convention (standardized names);
@@ -198,6 +211,16 @@ plot_build_vpc <- function(stats,
   ## Finalize via style_plot(): it fills each tagged role layer's aesthetics
   ## from the style and applies the house theme (white VPC panel).
   as_pmx_vpc_plot(style_plot_time(plot, vpcstyle, time_unit))
+}
+
+
+## Internal: TRUE when every combination of the observed levels of the two
+## strat vars has rows in `stats`, so a rows x cols grid has no empty cells.
+## NA counts as a level, as it does for the facets.
+strata_crossed <- function(stats, strat_vars) {
+  combos <- unique(as.data.frame(stats)[strat_vars])
+  n_levels <- vapply(combos, function(x) length(unique(x)), integer(1))
+  nrow(combos) == prod(n_levels)
 }
 
 

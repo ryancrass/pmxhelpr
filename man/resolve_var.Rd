@@ -19,19 +19,22 @@ by a same-named variable. \code{NULL} (default) skips that check.}
 \item{call}{The call reported in the error.}
 }
 \value{
-A resolved string constant variable
+A character vector of column names, usually length 1.
 }
 \description{
 Resolves a column argument to a string, in this order: a string literal is
 used as is; a bare name found in \code{cols} is that column; otherwise the
 expression is evaluated and a string result is used (so a variable holding
 a column name works); failing that, a bare name is used as the column name.
+A \code{c()} call resolves each of its elements by these rules, so several
+columns can be given as \code{c(FOOD, DOSE)} or \code{c("FOOD", "DOSE")}.
 }
 \examples{
 f <- function(x = DV) pmxhelpr:::resolve_var(rlang::enquo(x))
 f()
 f("ODV")
 f(CONC)
+f(c(FOOD, "DOSE"))
 
 }
 \keyword{internal}

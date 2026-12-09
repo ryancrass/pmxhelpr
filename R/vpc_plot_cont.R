@@ -7,10 +7,13 @@
 #'
 #' @param data Simulated replicate data (e.g. from [df_mrgsim_replicate()]), or
 #'    a `vpc_stats` object from [df_vpcstats()].
-#' @param strat_var Stratification variable.
-#'    Accepts bare names or strings. Currently, only a single stratifying variable is supported.
-#'    Facet layout is taken from the `style`: `facet_scales`, `facet_nrow`,
-#'    and `facet_ncol`.
+#' @param strat_var One or two stratification variables, as bare names or
+#'    strings (`c(FOOD, DOSE)`). One variable wraps the panels. Two give a
+#'    grid with the first as rows and the second as columns when every
+#'    combination has data; otherwise (a nested design, such as food tested
+#'    at one dose only) the panels wrap over the observed combinations.
+#'    Strata are ordered as in [df_vpcstats()]. The style's `facet_scales`
+#'    applies to every layout; `facet_nrow` and `facet_ncol` to the wraps.
 #' @param pcvpc logical for prediction correction. Default is `FALSE`. Not
 #'    available when `PRED` differs by replicate (simulations with parameter
 #'    uncertainty, see the `params` argument of [df_mrgsim_replicate()]).

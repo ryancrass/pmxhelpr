@@ -331,3 +331,14 @@ test_that("logy is ignored with a warning on a cens VPC", {
   expect_no_warning(plot_vpc_cont(stats, style = style_vpc(logy = TRUE)),
                     class = "pmxhelpr_warning_ignored_arg")
 })
+
+test_that("the cens VPC lays out two strat vars as a grid or a wrap", {
+  sim <- sim_pk(5, carry_out = c("FOOD", "DOSE"))
+  sim$GRP <- ifelse(sim$ID %% 2 == 0, "even", "odd")
+  grid <- plot_vpc_cens(sim, loq = 1, strat_var = c(DOSE, GRP))
+  expect_s3_class(grid$facet, "FacetGrid")
+  expect_equal(nrow(ggplot2::ggplot_build(grid)$layout$layout), 10L)
+  wrap <- plot_vpc_cens(sim, loq = 1, strat_var = c(FOOD, DOSE))
+  expect_s3_class(wrap$facet, "FacetWrap")
+  expect_equal(nrow(ggplot2::ggplot_build(wrap)$layout$layout), 6L)
+})

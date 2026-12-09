@@ -562,3 +562,58 @@ test_that("VPC plots label their axes TIME and DV by default; labs() overrides",
   p <- suppressMessages(plot_vpc_cont(sim)) + ggplot2::labs(x = "Time (h)")
   expect_equal(ggplot2::get_labs(p)$x, "Time (h)")
 })
+
+## Two stratification variables: data_sad tests food at 100 mg only, so
+## FOOD x DOSE is nested; DOSE x an ID-parity group is fully crossed.
+sim_strat2 <- function() {
+  sim <- sim_pk(5, carry_out = c("FOOD", "DOSE", "LLOQ"))
+  sim$GRP <- ifelse(sim$ID %% 2 == 0, "even", "odd")
+  sim
+}
+
+test_that("two crossed strat vars lay out as a rows x cols grid", {
+  p <- suppressMessages(plot_vpc_cont(sim_strat2(), strat_var = c(DOSE, GRP)))
+  expect_s3_class(p$facet, "FacetGrid")
+  layout <- ggplot2::ggplot_build(p)$layout$layout
+  expect_equal(max(layout$ROW), 5L)   # DOSE: 10, 50, 100, 200, 400
+  expect_equal(max(layout$COL), 2L)   # GRP: odd, even
+  expect_equal(as.character(layout$DOSE[layout$COL == 1L]),
+               c("10", "50", "100", "200", "400"))
+  expect_equal(as.character(layout$GRP[layout$ROW == 1L]), c("odd", "even"))  # first appearance (ID 1)
+  strips <- p$facet$params$labeller(layout[layout$PANEL == 1L, "GRP", drop = FALSE])
+  expect_equal(strips[[1]], "GRP: odd")
+})
+
+test_that("two nested strat vars wrap over the observed combinations", {
+  p <- suppressMessages(plot_vpc_cont(sim_strat2(), strat_var = c(FOOD, DOSE)))
+  expect_s3_class(p$facet, "FacetWrap")
+  layout <- ggplot2::ggplot_build(p)$layout$layout
+  expect_equal(nrow(layout), 6L)      # 5 doses fasted + 100 mg fed
+  expect_equal(paste(layout$FOOD, layout$DOSE),
+               c("0 10", "0 50", "0 100", "0 200", "0 400", "1 100"))
+
+  r <- restyle_plot(p, facet_ncol = 2)
+  expect_equal(max(ggplot2::ggplot_build(r)$layout$layout$COL), 2L)
+})
+
+test_that("style and restyle_plot() facet_scales reach the strat grid", {
+  sim <- sim_strat2()
+  p <- suppressMessages(plot_vpc_cont(sim, strat_var = c(DOSE, GRP),
+                                      style = style_vpc(facet_scales = "free_y")))
+  expect_s3_class(p$facet, "FacetGrid")
+  expect_true(p$facet$params$free$y)
+  expect_false(p$facet$params$free$x)
+
+  r <- restyle_plot(suppressMessages(plot_vpc_cont(sim, strat_var = c(DOSE, GRP))),
+                    facet_scales = "free_y")
+  expect_s3_class(r, "pmx_vpc_plot")
+  expect_true(r$facet$params$free$y)
+})
+
+test_that("the inherited LLOQ line is drawn per strat combination", {
+  p <- suppressMessages(plot_vpc_cont(sim_strat2(), strat_var = c(FOOD, DOSE)))
+  hl <- Filter(function(l) inherits(l$geom, "GeomHline"), p$layers)
+  expect_length(hl, 1L)
+  expect_equal(nrow(hl[[1]]$data), 6L)
+  expect_true(all(c("FOOD", "DOSE") %in% names(hl[[1]]$data)))
+})

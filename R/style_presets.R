@@ -212,9 +212,11 @@ style_doseprop <- function(...) {
 #' take the `obs_median_line` colour, so they match the observed line.
 #'
 #' Stratification facets are built by the VPC plotting functions from
-#' `strat_var` (not by `style_plot()`), but the `facet_scales`, `facet_nrow`,
-#' and `facet_ncol` fields are honored, and [restyle_plot()] can change them
-#' later; `facet` is ignored when `strat_var` is supplied.
+#' `strat_var` (not by `style_plot()`): a wrap for one variable; for two, a
+#' rows x cols grid, or a wrap over the observed combinations when some have
+#' no data. `facet_scales` is honored on every layout, and `facet_nrow` and
+#' `facet_ncol` on the wraps; [restyle_plot()] can change them later. `facet`
+#' is ignored when `strat_var` is supplied.
 #'
 #' Like every pmxhelpr preset, it places legend titles above the keys
 #' (`legend.title.position = "top"`) and applies the house `theme_bw()`-derived

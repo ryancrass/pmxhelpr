@@ -154,6 +154,24 @@ check_single_cmt <- function(data, name = "data") {
 }
 
 
+## VPC stratification: one variable (wrapped panels) or two (a rows x cols
+## grid), never repeated.
+check_strat_var <- function(x, call = rlang::caller_env()) {
+  if (is.null(x)) return(invisible(NULL))
+  if (length(x) > 2L) {
+    pmx_abort(c(
+      "{.arg strat_var} takes one or two variables, not {length(x)}.",
+      "i" = "Combine variables into one column (e.g. with {.fn paste}) to stratify by more."
+    ), "bad_arg", call = call)
+  }
+  if (anyDuplicated(x)) {
+    pmx_abort("{.arg strat_var} names {.var {x[duplicated(x)]}} twice.",
+              "bad_arg", call = call)
+  }
+  invisible(NULL)
+}
+
+
 check_string <- function(x, name, null_ok = FALSE, call = rlang::caller_env()) {
   if (null_ok && is.null(x)) return(invisible(NULL))
   if (!is.character(x) || length(x) != 1L || is.na(x) || !nzchar(x)) {

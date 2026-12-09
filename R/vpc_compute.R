@@ -98,17 +98,17 @@ df_vpcpreprocess <- function(data, time_var_str, ntime_var_str,
                    sim_dv_var_str, obs_dv_var_str,
                    "MDV", "EVID", rep_var_str),
                  "data", "vars", call = call)
+  check_strat_var(strat_var_str, call = call)
   if (!is.null(strat_var_str)) check_varsindf(data, strat_var_str, "data", "strat_var", call = call)
 
-  if (!is.null(strat_var_str) && any(is.na(data[[strat_var_str]]))) {
-    pmx_warn("{.arg strat_var} ({.var {strat_var_str}}) contains NA values; faceting will produce an {.val NA} facet.",
-             "data")
-  }
-
-  ## Order character strata the way col_var is ordered elsewhere (numbers in
-  ## the labels sort by value), so facets, stats rows and summary() agree.
-  if (!is.null(strat_var_str) && is.character(data[[strat_var_str]])) {
-    data[[strat_var_str]] <- order_col_factor(data[[strat_var_str]])
+  for (s in strat_var_str) {
+    if (any(is.na(data[[s]]))) {
+      pmx_warn("{.arg strat_var} ({.var {s}}) contains NA values; faceting will produce an {.val NA} facet.",
+               "data")
+    }
+    ## Order character strata the way col_var is ordered elsewhere (numbers
+    ## in the labels sort by value), so facets, stats rows and summary() agree.
+    if (is.character(data[[s]])) data[[s]] <- order_col_factor(data[[s]])
   }
 
   if (!is.null(loq)) check_numeric_strict(loq, "loq", call = call)
@@ -156,10 +156,15 @@ df_vpcpreprocess <- function(data, time_var_str, ntime_var_str,
 vpc_interval_bins <- function(data, bin_breaks, rep_var_str, strat_var_str = NULL,
                               call = rlang::caller_env()) {
   per_stratum <- is.function(bin_breaks) && !is.null(strat_var_str)
-  group <- if (per_stratum) {
+  ## One group per stratum: the levels of one variable, or the observed
+  ## combinations of two ("0, 100"), first variable slowest. NA is a level.
+  group <- if (!per_stratum) {
+    factor(rep("all", nrow(data)))
+  } else if (length(strat_var_str) == 1L) {
     factor(data[[strat_var_str]], exclude = NULL)
   } else {
-    factor(rep("all", nrow(data)))
+    interaction(lapply(data[strat_var_str], factor, exclude = NULL),
+                drop = TRUE, lex.order = TRUE, sep = ", ")
   }
   rows_by_group <- split(seq_len(nrow(data)), group)
   first_rep <- is_first_rep(data, rep_var_str)
@@ -170,8 +175,12 @@ vpc_interval_bins <- function(data, bin_breaks, rep_var_str, strat_var_str = NUL
     rows <- rows_by_group[[level]]
     times <- data$TIME[rows][timed[rows]]
     resolved <- sort(unique(bin_breaks(data$TIME[rows][timed[rows] & first_rep[rows]])))
-    check_resolved_breaks(resolved, if (per_stratum) paste(strat_var_str, "=", level),
-                          call = call)
+    stratum <- if (per_stratum) {
+      values <- if (length(strat_var_str) == 1L) level else
+        vapply(data[rows[1], strat_var_str, drop = FALSE], as.character, "")
+      paste(strat_var_str, "=", values, collapse = ", ")
+    }
+    check_resolved_breaks(resolved, stratum, call = call)
     resolved[1] <- min(resolved[1], times)
     resolved[length(resolved)] <- max(resolved[length(resolved)], times)
     resolved
@@ -203,7 +212,8 @@ vpc_interval_bins <- function(data, bin_breaks, rep_var_str, strat_var_str = NUL
   data[[.vpc_bin_bounds[2]]] <- hi
   data <- data[!outside, , drop = FALSE]
   first_rep <- first_rep[!outside]
-  bin <- paste(data[[.vpc_bin_bounds[1]]], if (!is.null(strat_var_str)) data[[strat_var_str]])
+  bin <- do.call(paste, c(list(data[[.vpc_bin_bounds[1]]]),
+                          unname(as.list(data[strat_var_str]))))
   median_time <- tapply(data$TIME[first_rep], bin[first_rep], stats::median)
   data[[.vpc_bin_col]] <- as.numeric(median_time[bin])
 

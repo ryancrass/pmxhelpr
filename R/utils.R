@@ -4,6 +4,8 @@
 #' used as is; a bare name found in `cols` is that column; otherwise the
 #' expression is evaluated and a string result is used (so a variable holding
 #' a column name works); failing that, a bare name is used as the column name.
+#' A `c()` call resolves each of its elements by these rules, so several
+#' columns can be given as `c(FOOD, DOSE)` or `c("FOOD", "DOSE")`.
 #'
 #' @param quo Function argument as a quosure (wrapped in rlang::ensym)
 #' @param nullable Logical argument specifying if the argument may be `NULL`.
@@ -13,18 +15,25 @@
 #'    by a same-named variable. `NULL` (default) skips that check.
 #' @param call The call reported in the error.
 #'
-#' @return A resolved string constant variable
+#' @return A character vector of column names, usually length 1.
 #' @keywords internal
 #' @examples
 #' f <- function(x = DV) pmxhelpr:::resolve_var(rlang::enquo(x))
 #' f()
 #' f("ODV")
 #' f(CONC)
+#' f(c(FOOD, "DOSE"))
 #'
 resolve_var <- function(quo, nullable = FALSE, cols = NULL, call = rlang::caller_env()) {
   expr <- rlang::quo_get_expr(quo)
   if (is.character(expr)) return(expr)
   if (is.symbol(expr) && as.character(expr) %in% cols) return(as.character(expr))
+  if (rlang::is_call(expr, "c")) {
+    env <- rlang::quo_get_env(quo)
+    return(unlist(lapply(rlang::call_args(expr), function(arg) {
+      resolve_var(rlang::new_quosure(arg, env), cols = cols, call = call)
+    }), use.names = FALSE))
+  }
   val <- tryCatch(
     list(value = rlang::eval_tidy(quo), ok = TRUE),
     error = function(e) list(value = NULL, ok = FALSE)

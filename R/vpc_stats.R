@@ -30,14 +30,16 @@
 #' @param rep_var Replicate identifier column. Accepts bare names or strings.
 #'    Default is `SIM`.
 #' @param irep_name `r lifecycle::badge("deprecated")` Use `rep_var`.
-#' @param strat_var Stratification variable. Accepts bare names or strings.
-#'    Default is `NULL`. Only a single stratifying variable is supported.
-#'    Strata are ordered for the facets, the stats rows and `summary()`: a
-#'    factor keeps its levels, a numeric sorts by value, and a character is
-#'    converted to a factor whose labels sort by the number they carry
-#'    (`"5 mg"` before `"20 mg"`) when every label has a distinct one, and
-#'    otherwise keep their order of first appearance. Pass a factor to set
-#'    the order yourself.
+#' @param strat_var One or two stratification variables, as bare names or
+#'    strings (`c(FOOD, DOSE)`). Default is `NULL`. Statistics are computed
+#'    per stratum (per combination of the two variables), and the plots lay
+#'    two variables out as a grid, the first as rows and the second as
+#'    columns (see [plot_vpc_cont()] for nested designs). Each variable's strata are ordered for the facets, the stats
+#'    rows and `summary()`: a factor keeps its levels, a numeric sorts by
+#'    value, and a character is converted to a factor whose labels sort by
+#'    the number they carry (`"5 mg"` before `"20 mg"`) when every label has
+#'    a distinct one, and otherwise keep their order of first appearance.
+#'    Pass a factor to set the order yourself.
 #' @param loq Numeric scalar, or `NULL`. When `NULL` and column `LLOQ` is
 #'    present in `data`, per-row `LLOQ` values are used as the censoring
 #'    threshold; the unique non-NA values are exposed via `config$loq` for
@@ -500,8 +502,8 @@ cat_vpc_ci_coverage <- function(coverage, ci, strat_var) {
   shares <- coverage$overall
   if (!is.null(coverage$strata)) {
     strata <- coverage$strata
-    strata[[strat_var]] <- as.character(strata[[strat_var]])
-    shares[[strat_var]] <- "Overall"
+    strata[strat_var] <- lapply(strata[strat_var], as.character)
+    shares[strat_var] <- as.list(c("Overall", rep("", length(strat_var) - 1L)))
     shares <- rbind(strata, shares[names(strata)])
   }
   shares$cell <- fmt_coverage(shares$n_inside, shares$n_bins, shares$coverage, pad = TRUE)
@@ -598,8 +600,8 @@ cat_vpc_pi_coverage <- function(pi_coverage, pi, strat_var) {
   shares <- pi_coverage$overall
   if (!is.null(pi_coverage$strata)) {
     strata <- pi_coverage$strata
-    strata[[strat_var]] <- as.character(strata[[strat_var]])
-    shares[[strat_var]] <- "Overall"
+    strata[strat_var] <- lapply(strata[strat_var], as.character)
+    shares[strat_var] <- as.list(c("Overall", rep("", length(strat_var) - 1L)))
     shares <- rbind(strata, shares[names(strata)])
   }
   below <- fmt_coverage(shares$n_below, shares$n_obs, shares$prop_below, pad = TRUE)

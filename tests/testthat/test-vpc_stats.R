@@ -727,3 +727,49 @@ test_that("per-stratum bin_breaks follow the character strata order", {
   expect_identical(names(out$config$bin_breaks),
                    paste(sort(unique(sim$DOSE)), "mg"))
 })
+
+## Two stratification variables. data_sad tests food at 100 mg only, so
+## FOOD x DOSE is nested; DOSE x an ID-parity group is fully crossed.
+sim_strat2 <- function() {
+  sim <- sim_pk(5, carry_out = c("FOOD", "DOSE", "LLOQ"))
+  sim$GRP <- ifelse(sim$ID %% 2 == 0, "even", "odd")
+  sim
+}
+
+test_that("strat_var takes two variables as bare names or strings", {
+  sim <- sim_strat2()
+  a <- df_vpcstats(sim, strat_var = c(DOSE, GRP))
+  b <- df_vpcstats(sim, strat_var = c("DOSE", "GRP"))
+  expect_identical(a, b)
+  expect_identical(a$config$strat_var, c("DOSE", "GRP"))
+  ## one block per (DOSE, GRP), in time order within it
+  key <- paste(a$stats$DOSE, a$stats$GRP)
+  expect_identical(key, key[order(a$stats$DOSE, a$stats$GRP)])
+  expect_false(is.unsorted(a$stats$BIN_MID[key == key[1]]))
+  expect_s3_class(a$stats$GRP, "factor")
+})
+
+test_that("strat_var rejects more than two or repeated variables", {
+  sim <- sim_strat2()
+  expect_error(df_vpcstats(sim, strat_var = c(FOOD, DOSE, GRP)),
+               class = "pmxhelpr_error_bad_arg")
+  expect_error(df_vpcstats(sim, strat_var = c(DOSE, DOSE)), "twice",
+               class = "pmxhelpr_error_bad_arg")
+})
+
+test_that("summary() coverage tables carry both strat columns", {
+  s <- summary(df_vpcstats(sim_strat2(), strat_var = c(FOOD, DOSE), loq = 1))
+  expect_true(all(c("FOOD", "DOSE") %in% names(s$ci_coverage$strata)))
+  expect_true(all(c("FOOD", "DOSE") %in% names(s$pi_coverage$strata)))
+  expect_equal(nrow(unique(s$pi_coverage$strata[c("FOOD", "DOSE")])), 6)
+  out <- capture.output(print(s))
+  expect_true(any(grepl("^\\s+FOOD\\s+DOSE\\s+quantile", out)))
+  expect_true(any(grepl("^\\s+Overall\\s+5%", out)))
+})
+
+test_that("per-stratum bin_breaks are named by both strat levels", {
+  out <- df_vpcstats(sim_strat2(), strat_var = c(FOOD, DOSE),
+                     bin_breaks = bins_quantile(3))
+  expect_identical(names(out$config$bin_breaks),
+                   c("0, 10", "0, 50", "0, 100", "0, 200", "0, 400", "1, 100"))
+})

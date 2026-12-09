@@ -18,10 +18,13 @@
 #'    (output of [df_vpcstats()]). When a precomputed container is passed,
 #'    the pipeline does not re-run and pipeline arguments are rejected; pass
 #'    raw data when you need pipeline control.
-#' @param strat_var Stratification variable. Accepts bare names or strings.
-#'    Currently, only a single stratifying variable is supported.
-#'    Facet layout is taken from the `style`: `facet_scales`, `facet_nrow`,
-#'    and `facet_ncol`.
+#' @param strat_var One or two stratification variables, as bare names or
+#'    strings (`c(FOOD, DOSE)`). One variable wraps the panels. Two give a
+#'    grid with the first as rows and the second as columns when every
+#'    combination has data; otherwise (a nested design, such as food tested
+#'    at one dose only) the panels wrap over the observed combinations.
+#'    Strata are ordered as in [df_vpcstats()]. The style's `facet_scales`
+#'    applies to every layout; `facet_nrow` and `facet_ncol` to the wraps.
 #' @param loq Numeric scalar, or `NULL`. Lower limit of quantification (LLOQ).
 #'    Either `loq` or an `LLOQ` column in `data` is **required** — without a
 #'    LOQ source, `df_vpcstats()` does not emit the `sim_prop_blq_*` columns

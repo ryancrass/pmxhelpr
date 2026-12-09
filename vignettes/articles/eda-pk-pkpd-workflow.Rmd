@@ -165,7 +165,7 @@ plot_dvtime(data = plot_data_pk, dv_var = ODV, show_caption = FALSE)
 plot_dvtime(data = plot_data_pk, dv_var = ODV, log_y = TRUE) 
 ```
 
-The x-axis breaks fall on natural steps of the time unit rather than ggplot's default multiples of 5: with the default `time_unit = "hours"`, these data break every 24 hours. Set `time_unit` (`"days"`, `"weeks"`, or `"months"`) when time is in other units; `breaks_time()` provides the same breaks for any other plot. The axis labels, and any other breaks, can be customized by adding `labs()` and/or `scale_x_continuous()` layers to the returned `ggplot` object.
+The x-axis breaks fall on natural steps of the time unit rather than ggplot's default multiples of 5: with the default `time_unit = "hours"`, these data break every 24 hours. Set `time_unit` (`"days"`, `"weeks"`, or `"months"`) when time is in other units; `breaks_time()` provides the same breaks for any other plot. Other breaks can be set through the style's `xbreaks` (e.g. `style = style_dvtime(xbreaks = c(0, 24, 72, 168))`), which keeps the rest of the style intact, or by adding a `scale_x_continuous()` layer, which replaces the styled x scale. The axis labels can be customized by adding `labs()` to the returned `ggplot` object.
 
 ```{r plot-dvtime-breaks, fig.height=4, fig.width=6, message=FALSE, warning=FALSE}
 plot_dvtime(data = plot_data_pk, dv_var = ODV, log_y = TRUE) + 

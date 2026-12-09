@@ -777,7 +777,7 @@ vpc2
 
 Because `plot_vpc_cont()` returns a `ggplot2` object, the y-axis can be transformed to log10 scale by adding `scale_y_log10()` as a layer. This approach avoids any data transformation prior to calculating summary statistics, ensuring all quantile calculations are performed on the original scale.
 
-Similarly, the axis labels can be controlled with `labs`. The x-axis breaks fall on natural steps of the time unit (every 24 hours here); set `time_unit` (e.g. `time_unit = "days"`) when time is not in hours, or add `scale_x_continuous()` for other breaks.
+Similarly, the axis labels can be controlled with `labs`. The x-axis breaks fall on natural steps of the time unit (every 24 hours here); set `time_unit` (e.g. `time_unit = "days"`) when time is not in hours, or set other breaks with the style's `xbreaks` (e.g. `style = style_vpc(xbreaks = c(0, 24, 72, 168))`) or by adding `scale_x_continuous()`.
 
 
 # VPC Plots with `plot_vpc_cens()`

@@ -93,7 +93,9 @@ when \code{show_caption = TRUE}.}
 \item{time_unit}{Time unit of the x-axis, which places the axis breaks on
 natural steps of that unit (see \code{\link[=breaks_time]{breaks_time()}}): \code{"hours"} (default),
 \code{"days"}, \code{"weeks"}, or \code{"months"}. A style that sets \code{xbreaks} or
-\code{logx} takes precedence.}
+\code{logx} takes precedence. For a log x-axis added later with
+\code{\link[=restyle_plot]{restyle_plot()}}, also pass \code{xbreaks = NULL} to drop the time-unit breaks:
+\code{restyle_plot(p, logx = TRUE, xbreaks = NULL)}.}
 
 \item{show_caption}{Logical indicating if a caption should be shown
 describing the data plotted. A \code{caption} set in the style is drawn instead, whatever this value.}

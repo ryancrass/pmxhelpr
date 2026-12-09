@@ -81,7 +81,7 @@ test_that("plot_gof() and the VPC plots place x breaks on the time unit", {
   expect_equal(x_breaks(ggplot2::autoplot(vs, time_unit = "days")), seq(0, 168, by = 28))
 })
 
-test_that("an x scale added by the user takes over without a replacement message", {
+test_that("an x scale added by the user takes over", {
   pk <- dplyr::filter(data_sad, CMT == 2)
   user_scale <- ggplot2::scale_x_continuous(breaks = c(0, 100))
   plots <- list(
@@ -90,9 +90,44 @@ test_that("an x scale added by the user takes over without a replacement message
     plot_vpc_cont(sim_pk(5))
   )
   for (p in plots) {
-    expect_no_message(p2 <- p + user_scale)
+    ## The time-unit breaks live in the style's x scale, so ggplot2 reports
+    ## the replacement.
+    expect_message(p2 <- p + user_scale, "already present")
     expect_equal(suppressWarnings(x_breaks(p2)), c(0, 100))
   }
+})
+
+test_that("restyle_plot() keeps the time-unit breaks", {
+  pk <- dplyr::filter(data_sad, CMT == 2)
+  plots <- list(
+    dvtime = suppressWarnings(plot_dvtime(pk, dv_var = ODV)),
+    gof    = suppressWarnings(plot_gof(data_sad_pkfit, dv_var = ODV)),
+    vpc    = plot_vpc_cont(sim_pk(5))
+  )
+  for (p in plots) {
+    expect_equal(suppressWarnings(x_breaks(restyle_plot(p, xtick_labels = function(x) paste0(x, "h")))),
+                 seq(0, 168, by = 24))
+    expect_equal(suppressWarnings(x_breaks(restyle_plot(p, xminor_breaks = seq(0, 168, by = 12)))),
+                 seq(0, 168, by = 24))
+    expect_equal(suppressWarnings(x_breaks(restyle_plot(p, xlims = c(0, 48)))),
+                 seq(0, 48, by = 8))
+  }
+})
+
+test_that("a breaks function in the style replaces the time-unit default", {
+  pk <- dplyr::filter(data_sad, CMT == 2)
+  p <- suppressWarnings(plot_dvtime(pk, dv_var = ODV,
+                                    style = style_dvtime(xbreaks = breaks_time("days"))))
+  expect_equal(suppressWarnings(x_breaks(p)), seq(0, 168, by = 28))
+  expect_equal(x_breaks(restyle_plot(plot_vpc_cont(sim_pk(5)), xbreaks = breaks_time("days"))),
+               seq(0, 168, by = 28))
+})
+
+test_that("restyle_plot(logx = TRUE, xbreaks = NULL) gives log breaks", {
+  p <- suppressWarnings(plot_dvtime(dplyr::filter(data_sad, CMT == 2, TIME > 0), dv_var = ODV))
+  ## Panel breaks on a log axis are on the log10 scale: 1, 10, 100.
+  expect_equal(suppressWarnings(x_breaks(restyle_plot(p, logx = TRUE, xbreaks = NULL))),
+               c(0, 1, 2))
 })
 
 test_that("a span too short for the smallest step falls back to pretty breaks", {

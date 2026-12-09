@@ -25,7 +25,8 @@ hours, or every 7 or 28 days, instead of ggplot2's default multiples of 1,
 
 The time-axis plots (\code{\link[=plot_dvtime]{plot_dvtime()}}, \code{\link[=plot_gof]{plot_gof()}}, \code{\link[=plot_vpc_cont]{plot_vpc_cont()}},
 \code{\link[=plot_vpc_cens]{plot_vpc_cens()}}) use it by default through their \code{time_unit} argument.
-Pass it to \code{\link[ggplot2:scale_x_continuous]{ggplot2::scale_x_continuous()}} for other plots.
+Pass it to a style's \code{xbreaks} (e.g. \code{style_dvtime(xbreaks = breaks_time("days"))}, or \code{restyle_plot(p, xbreaks = breaks_time("days"))})
+or to \code{\link[ggplot2:scale_x_continuous]{ggplot2::scale_x_continuous()}} for other plots.
 }
 \details{
 The breaks use the smallest step for the unit that gives at most \code{n}
@@ -51,4 +52,7 @@ breaks_time("hours", n = 5)(c(-1, 24))
 ggplot2::ggplot(data_sad, ggplot2::aes(x = TIME, y = ODV)) +
   ggplot2::geom_point() +
   ggplot2::scale_x_continuous(breaks = breaks_time("hours"))
+
+plot_dvtime(dplyr::filter(data_sad, CMT == 2), dv_var = ODV,
+            style = style_dvtime(xbreaks = breaks_time("days")))
 }

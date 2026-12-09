@@ -8,7 +8,9 @@
 #'
 #' The time-axis plots ([plot_dvtime()], [plot_gof()], [plot_vpc_cont()],
 #' [plot_vpc_cens()]) use it by default through their `time_unit` argument.
-#' Pass it to [ggplot2::scale_x_continuous()] for other plots.
+#' Pass it to a style's `xbreaks` (e.g. `style_dvtime(xbreaks =
+#' breaks_time("days"))`, or `restyle_plot(p, xbreaks = breaks_time("days"))`)
+#' or to [ggplot2::scale_x_continuous()] for other plots.
 #'
 #' @param unit Time unit of the axis: `"hours"` (default), `"days"`,
 #'    `"weeks"`, or `"months"`. Short forms are accepted: `"h"`, `"hr"`,
@@ -41,6 +43,9 @@
 #' ggplot2::ggplot(data_sad, ggplot2::aes(x = TIME, y = ODV)) +
 #'   ggplot2::geom_point() +
 #'   ggplot2::scale_x_continuous(breaks = breaks_time("hours"))
+#'
+#' plot_dvtime(dplyr::filter(data_sad, CMT == 2), dv_var = ODV,
+#'             style = style_dvtime(xbreaks = breaks_time("days")))
 
 breaks_time <- function(unit = "hours", n = 8) {
   unit <- normalize_time_unit(unit)
@@ -105,26 +110,17 @@ normalize_time_unit <- function(unit, arg = rlang::caller_arg(unit),
 }
 
 
-## ggstylekit::style_plot() for a time-axis plot: time-aware x breaks, unless
-## the style sets `xbreaks` or `logx`, then the style itself. With no other
-## x-scale fields in the style, the breaks function goes on the plot's
-## default x scale, so it follows each panel's range and any zoom. ggplot2
-## looks default scales up by name in the plot environment, so the default
-## is set there rather than added as a scale: an x scale the user adds then
-## takes over without a "Scale for x is already present" message.
-## A style that sets `xlims`, `xminor_breaks`, or `xtick_labels` makes
-## style_plot() build the x scale itself, so the breaks are computed for
-## `xlims` (or the plot's x range) and written to the style instead.
+## ggstylekit::style_plot() for a time-axis plot: the style's `xbreaks`
+## defaults to the breaks_time() function for `time_unit`, unless the style
+## sets `xbreaks` or `logx`. The function is stored in the plot's style, so
+## the breaks follow each panel's range, `xlims`, any zoom, and later
+## restyle_plot() calls. An x scale the user adds replaces it, with ggplot2's
+## usual "Scale for x is already present" message. A later
+## `restyle_plot(p, logx = TRUE)` keeps the time steps unless it also passes
+## `xbreaks = NULL`.
 style_plot_time <- function(plot, style, time_unit) {
   if (is.null(style$xbreaks) && !isTRUE(style$logx)) {
-    breaks <- breaks_time(time_unit)
-    if (is.null(style$xlims) && is.null(style$xminor_breaks) && is.null(style$xtick_labels)) {
-      env <- new.env(parent = plot$plot_env)
-      env$scale_x_continuous <- function(...) ggplot2::scale_x_continuous(..., breaks = breaks)
-      plot$plot_env <- env
-    } else {
-      style$xbreaks <- breaks(style$xlims %||% ggplot2::layer_scales(plot)$x$range$range)
-    }
+    style <- ggstylekit::set_style(style, xbreaks = breaks_time(time_unit))
   }
   ggstylekit::style_plot(plot, style)
 }

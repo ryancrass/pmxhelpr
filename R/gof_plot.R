@@ -54,7 +54,9 @@
 #' @param time_unit Time unit of the x-axis, which places the axis breaks on
 #'    natural steps of that unit (see [breaks_time()]): `"hours"` (default),
 #'    `"days"`, `"weeks"`, or `"months"`. A style that sets `xbreaks` or
-#'    `logx` takes precedence.
+#'    `logx` takes precedence. For a log x-axis added later with
+#'    [restyle_plot()], also pass `xbreaks = NULL` to drop the time-unit breaks:
+#'    `restyle_plot(p, logx = TRUE, xbreaks = NULL)`.
 #' @param show_caption Logical indicating if a caption should be shown
 #'    describing the data plotted. A `caption` set in the style is drawn instead, whatever this value.
 #' @param style A [ggstylekit::style_spec()] controlling plot aesthetics.

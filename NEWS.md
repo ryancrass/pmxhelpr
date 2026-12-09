@@ -18,9 +18,10 @@
 * Time-axis plots (`plot_dvtime()`, `plot_gof()`, `plot_vpc_cont()`,
   `plot_vpc_cens()`, `plot_build_vpc()`) place x-axis breaks on natural steps
   of the time unit, set by the new `time_unit` argument (`"hours"`, the
-  default, `"days"`, `"weeks"`, or `"months"`).A style that sets `xbreaks` or 
-  `logx` still takes precedence. The new `breaks_time()` gives the same breaks 
-  for any continuous time axis.
+  default, `"days"`, `"weeks"`, or `"months"`). A style that sets `xbreaks` or 
+  `logx` still takes precedence. The breaks are part of the plot's style, so
+  `restyle_plot()` keeps them. The new `breaks_time()` gives the same breaks 
+  for any continuous time axis, and can be passed to a style's `xbreaks`.
 * `df_vpcstats()`, `plot_vpc_cont()`, and `plot_vpc_cens()` can bin by time
   interval with the new `bin_breaks` argument: actual time is cut into
   intervals `[a, b)` and each bin is plotted at the median time of its
@@ -72,6 +73,8 @@
   ggplot2, adding a scale or layer to a VPC plot (e.g.
   `plot_vpc_cont(...) + scale_y_log10()`) failed with "non-numeric argument
   to binary operator".
+* pmxhelpr now requires ggstylekit >= 0.5.0 (was 0.4.1), which accepts a
+  breaks function in a style's `xbreaks`.
 
 ## Bug fixes
 

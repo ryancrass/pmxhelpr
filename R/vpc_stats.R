@@ -32,6 +32,12 @@
 #' @param irep_name `r lifecycle::badge("deprecated")` Use `rep_var`.
 #' @param strat_var Stratification variable. Accepts bare names or strings.
 #'    Default is `NULL`. Only a single stratifying variable is supported.
+#'    Strata are ordered for the facets, the stats rows and `summary()`: a
+#'    factor keeps its levels, a numeric sorts by value, and a character is
+#'    converted to a factor whose labels sort by the number they carry
+#'    (`"5 mg"` before `"20 mg"`) when every label has a distinct one, and
+#'    otherwise keep their order of first appearance. Pass a factor to set
+#'    the order yourself.
 #' @param loq Numeric scalar, or `NULL`. When `NULL` and column `LLOQ` is
 #'    present in `data`, per-row `LLOQ` values are used as the censoring
 #'    threshold; the unique non-NA values are exposed via `config$loq` for

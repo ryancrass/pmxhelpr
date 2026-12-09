@@ -105,6 +105,12 @@ df_vpcpreprocess <- function(data, time_var_str, ntime_var_str,
              "data")
   }
 
+  ## Order character strata the way col_var is ordered elsewhere (numbers in
+  ## the labels sort by value), so facets, stats rows and summary() agree.
+  if (!is.null(strat_var_str) && is.character(data[[strat_var_str]])) {
+    data[[strat_var_str]] <- order_col_factor(data[[strat_var_str]])
+  }
+
   if (!is.null(loq)) check_numeric_strict(loq, "loq", call = call)
   if (!is.null(bin_breaks)) check_bin_breaks(bin_breaks, call = call)
   data <- resolve_loq(data, loq)

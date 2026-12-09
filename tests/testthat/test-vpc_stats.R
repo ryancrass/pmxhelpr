@@ -688,3 +688,42 @@ test_that("replicate ids need not start at 1", {
   expect_equal(nrow(out$obs), nrow(base$obs))
   expect_equal(out$config$n_replicates, 3)
 })
+
+test_that("character strat_var is ordered by the number in each label", {
+  sim <- sim_pk(5, carry_out = "DOSE")
+  doses <- sort(unique(sim$DOSE), decreasing = TRUE)
+  sim$DOSELAB <- paste(sim$DOSE, "mg")
+  ## Put the highest dose first so first appearance and text order both
+  ## differ from numeric order.
+  sim <- sim[order(-sim$DOSE), ]
+  out <- df_vpcstats(sim, strat_var = "DOSELAB")
+  want <- paste(sort(doses), "mg")
+
+  expect_s3_class(out$stats$DOSELAB, "factor")
+  expect_identical(levels(out$stats$DOSELAB), want)
+  expect_identical(levels(out$obs$DOSELAB), want)
+  expect_identical(unique(as.character(out$stats$DOSELAB)), want)
+
+  p <- plot_vpc_cont(out)
+  panels <- ggplot2::ggplot_build(p)$layout$layout
+  expect_identical(as.character(panels$DOSELAB[order(panels$PANEL)]), want)
+})
+
+test_that("factor and numeric strat_var keep their order and type", {
+  sim <- sim_pk(5, carry_out = "DOSE")
+  num <- df_vpcstats(sim, strat_var = "DOSE")
+  expect_type(num$stats$DOSE, "double")
+
+  sim$DOSEF <- factor(sim$DOSE, levels = sort(unique(sim$DOSE), decreasing = TRUE))
+  fac <- df_vpcstats(sim, strat_var = "DOSEF")
+  expect_identical(levels(fac$stats$DOSEF), levels(sim$DOSEF))
+})
+
+test_that("per-stratum bin_breaks follow the character strata order", {
+  sim <- sim_pk(5, carry_out = "DOSE")
+  sim$DOSELAB <- paste(sim$DOSE, "mg")
+  sim <- sim[order(-sim$DOSE), ]
+  out <- df_vpcstats(sim, strat_var = "DOSELAB", bin_breaks = bins_quantile(4))
+  expect_identical(names(out$config$bin_breaks),
+                   paste(sort(unique(sim$DOSE)), "mg"))
+})

@@ -58,6 +58,11 @@
 * Stratified `df_vpcstats()` stats are ordered by stratum, then bin (one
   block per stratum in time order); they were ordered by bin, then stratum.
   The values are unchanged.
+* A character `strat_var` in `df_vpcstats()` (and the VPC plots) is ordered
+  the way `col_var` is in `plot_dvtime()`: labels that all carry a number sort
+  by it (`"5 mg"`, `"20 mg"`, `"200 mg"`), and other labels keep their order
+  of first appearance. Panels, stats rows and `summary()` tables follow it.
+  The column comes back as a factor. A factor `strat_var` keeps its levels.
 * A palette `function(n)` passed to a `style_*()` preset no longer replaces
   the preset's role colours: e.g. `style_vpc(fill = pal)` keeps the VPC
   interval fills and `style_dvconc(colors = pal)` keeps the trend line colours,

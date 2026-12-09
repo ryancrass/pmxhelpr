@@ -44,7 +44,13 @@ Accepts bare names or strings. Default is \code{SIMDV}.}
 Accepts bare names or strings. Default is \code{OBSDV}.}
 
 \item{strat_var}{Stratification variable. Accepts bare names or strings.
-Default is \code{NULL}. Only a single stratifying variable is supported.}
+Default is \code{NULL}. Only a single stratifying variable is supported.
+Strata are ordered for the facets, the stats rows and \code{summary()}: a
+factor keeps its levels, a numeric sorts by value, and a character is
+converted to a factor whose labels sort by the number they carry
+(\code{"5 mg"} before \code{"20 mg"}) when every label has a distinct one, and
+otherwise keep their order of first appearance. Pass a factor to set
+the order yourself.}
 
 \item{loq}{Numeric scalar, or \code{NULL}. When \code{NULL} and column \code{LLOQ} is
 present in \code{data}, per-row \code{LLOQ} values are used as the censoring

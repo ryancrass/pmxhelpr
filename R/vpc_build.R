@@ -169,15 +169,13 @@ plot_build_vpc <- function(stats,
     cens = plot_build_vpc_cens(stats, min_bin_count, shown, vpcstyle, bin_style)
   )
 
-  ## Stratification facets are built here rather than by ggstylekit (the
-  ## strat var must match the summary stats), so the style's facet layout
-  ## fields are read off the spec and forwarded explicitly.
+  ## Stratification facets are built here rather than from the style's
+  ## `facet` field (the strat var must match the summary stats). style_plot()
+  ## applies the style's facet_scales/facet_nrow/facet_ncol to this facet, so
+  ## restyle_plot() can change the layout later.
   if (!is.null(strat_var_str)) {
     plot <- plot +
-      ggplot2::facet_wrap(ggplot2::vars(.data[[strat_var_str]]),
-                          nrow   = vpcstyle$facet_nrow,
-                          ncol   = vpcstyle$facet_ncol,
-                          scales = vpcstyle$facet_scales %||% "fixed")
+      ggplot2::facet_wrap(ggplot2::vars(.data[[strat_var_str]]))
   }
 
   ## Default axis labels follow the dvtime/gof convention (standardized names);

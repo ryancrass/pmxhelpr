@@ -188,6 +188,16 @@ test_that("style facet_scales/nrow/ncol control the stratification facets", {
   expect_equal(p_free$facet$params$ncol, 1)
 })
 
+test_that("restyle_plot() changes the stratification facet layout", {
+  testsim <- sim_pk(carry_out = "FOOD")
+  p <- plot_vpc_cont(data = testsim, strat_var = FOOD)
+  r <- restyle_plot(p, facet_ncol = 1, facet_scales = "free_y")
+  expect_s3_class(r, "pmx_vpc_plot")
+  expect_equal(r$facet$params$ncol, 1)
+  expect_true(r$facet$params$free$y)
+  expect_equal(ggplot2::ggplot_build(r)$layout$layout$COL, c(1L, 1L))
+})
+
 ##Test min_bin_count filtering (plot-layer-only filter)
 test_that("min_bin_count is a plot-layer arg; df_vpcstats returns unfiltered", {
   testsim <- sim_pk()
@@ -525,6 +535,19 @@ test_that("reveal() maps a variable onto the VPC observation points", {
   r <- reveal(p, FOOD, on = "point", as = "colors")
   expect_gt(length(vpc_layer_values(r, "GeomPoint", "colour")), 1)
   expect_length(vpc_layer_values(p, "GeomPoint", "colour"), 1)
+})
+
+test_that("reveal(on = 'obs_point') maps only the observed points", {
+  stats <- df_vpcstats(sim_pk(carry_out = "FOOD"), bin_breaks = bins_equal(4))
+  p <- suppressMessages(plot_vpc_cont(stats, bin_style = "rect"))
+  r <- reveal(p, FOOD, on = "obs_point", as = "colors")
+  b <- ggplot2::ggplot_build(r)
+  pts <- which(vapply(r$layers, function(l) inherits(l$geom, "GeomPoint"), logical(1)))
+  n_cols <- vapply(pts, function(i) length(unique(b$data[[i]]$colour)), integer(1))
+  ## The observed points take two FOOD colours; the bin-midpoint markers keep one.
+  expect_equal(sort(unname(n_cols)), c(rep(1L, length(pts) - 1L), 2L))
+
+  expect_warning(reveal(p, FOOD, on = "not_a_layer", as = "colors"), "obs_point")
 })
 
 test_that("VPC plots label their axes TIME and DV by default; labs() overrides", {

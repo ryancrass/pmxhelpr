@@ -31,8 +31,8 @@ take the \code{obs_median_line} colour, so they match the observed line.
 \details{
 Stratification facets are built by the VPC plotting functions from
 \code{strat_var} (not by \code{style_plot()}), but the \code{facet_scales}, \code{facet_nrow},
-and \code{facet_ncol} fields are honored; \code{facet} is ignored when \code{strat_var} is
-supplied.
+and \code{facet_ncol} fields are honored, and \code{\link[=restyle_plot]{restyle_plot()}} can change them
+later; \code{facet} is ignored when \code{strat_var} is supplied.
 
 Like every pmxhelpr preset, it places legend titles above the keys
 (\code{legend.title.position = "top"}) and applies the house \code{theme_bw()}-derived

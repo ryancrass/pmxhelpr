@@ -51,7 +51,7 @@ loq_lines <- function(values = NULL, data = NULL, by = NULL) {
 #' @return A `geom_hline()` layer.
 #' @noRd
 loq_line_layer <- function(lines, style, legend_label = NULL) {
-  el <- series_aes(style, "loq_line")
+  el <- ggstylekit::series_aes(style, "loq_line")
   if (is.null(legend_label)) {
     mapping <- ggplot2::aes(yintercept = .data$yintercept)
     linetype <- el$linetype

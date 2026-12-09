@@ -443,6 +443,14 @@ test_that("plot_build_doseprop takes its facet layout from the style", {
   expect_equal(p_style$facet$params$ncol, 1)
 })
 
+test_that("restyle_plot() changes the per-metric facet layout", {
+  stats <- df_doseprop(data_sad_nca, metrics = c("aucinf.obs", "cmax"))
+  r <- restyle_plot(plot_build_doseprop(stats), facet_ncol = 1)
+  expect_equal(r$facet$params$ncol, 1)
+  expect_true(r$facet$params$free$y)   # builder default kept
+  expect_equal(ggplot2::ggplot_build(r)$layout$layout$COL, c(1L, 1L))
+})
+
 test_that("plot_doseprop() rejects a non-logical se", {
   stats <- df_doseprop(data_sad_nca, metrics = "aucinf.obs")
   expect_error(plot_doseprop(stats, se = "no"),

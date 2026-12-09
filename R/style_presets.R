@@ -161,7 +161,8 @@ style_dvconc <- function(...) {
 #' `obs_point`, `linear`. The builder draws the log-log axes and the
 #' per-metric facet itself, so the `logx`, `logy`, and `facet` fields are
 #' ignored; the facet layout fields `facet_scales` (default `"free"`),
-#' `facet_nrow`, and `facet_ncol` are honored.
+#' `facet_nrow`, and `facet_ncol` are honored, and [restyle_plot()] can
+#' change them later.
 #'
 #' Like every pmxhelpr preset, it places legend titles above the keys
 #' (`legend.title.position = "top"`) and applies the house `theme_bw()`-derived
@@ -212,8 +213,8 @@ style_doseprop <- function(...) {
 #'
 #' Stratification facets are built by the VPC plotting functions from
 #' `strat_var` (not by `style_plot()`), but the `facet_scales`, `facet_nrow`,
-#' and `facet_ncol` fields are honored; `facet` is ignored when `strat_var` is
-#' supplied.
+#' and `facet_ncol` fields are honored, and [restyle_plot()] can change them
+#' later; `facet` is ignored when `strat_var` is supplied.
 #'
 #' Like every pmxhelpr preset, it places legend titles above the keys
 #' (`legend.title.position = "top"`) and applies the house `theme_bw()`-derived

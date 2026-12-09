@@ -626,6 +626,19 @@ reveal(p_sdl, `Food Status`, on = "point",
        labels = c(Fasted = "Fasted (overnight)", Fed = "Fed (high-fat)"))
 ```
 
+A series name targets one layer where an entity word would catch several.
+On a VPC, `on = "obs_point"` maps only the observed points; with
+`bin_style = "rect"`, `on = "point"` would also catch the bin-midpoint
+markers drawn on the summary lines. The variable must be in the observations
+behind the plot, so carry it through the simulation with
+`df_mrgsim_replicate(carry_out = )`, as `FOOD` is in `sim` above.
+
+```{r reveal-on-series, fig.height=4, fig.width=8, message=FALSE, warning=FALSE}
+reveal(plot_vpc_cont(sim, loq = 1), FOOD, on = "obs_point",
+       colors = c(`0` = "#3388cc", `1` = "firebrick"),
+       labels = c(`0` = "Fasted", `1` = "Fed"))
+```
+
 `on` is also how a channel that is already in use is revealed onto. A plot built
 with `col_var` already maps color, and revealing a second variable onto color
 without `on` returns the plot unchanged, with a message naming the entities and

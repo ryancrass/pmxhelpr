@@ -1247,7 +1247,7 @@ test_that("palette presets keep covariate coloring when colors pins roles or cov
   }
   for (preset in list(style_forest_pmforest, style_forest_pumas)) {
     expect_no_warning(st <- preset(colors = c(point = "red")))
-    expect_equal(series_aes(st, "point")$colour, "red")
+    expect_equal(ggstylekit::series_aes(st, "point")$colour, "red")
     expect_no_warning(preset(colors = function(n) rep("red", n)))
   }
   ## A role pin leaves the covariates on the preset palette

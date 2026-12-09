@@ -79,12 +79,9 @@ plot_build_doseprop <- function(stats,
       expand = ggplot2::expansion(mult = 0.02)
     ) +
     ## The per-metric facet is built here (its label carries the fitted power
-    ## text), so ggstylekit's own facet path is bypassed; the style's facet
-    ## layout fields are forwarded explicitly, as in plot_build_vpc().
-    ggplot2::facet_wrap(~label,
-                        nrow   = plotstyle$facet_nrow,
-                        ncol   = plotstyle$facet_ncol,
-                        scales = plotstyle$facet_scales %||% "free")
+    ## text) with free scales by default. style_plot() applies the style's
+    ## facet_scales/facet_nrow/facet_ncol to it when they are set.
+    ggplot2::facet_wrap(~label, scales = "free")
 
   ggstylekit::style_plot(plot, plotstyle)
 }

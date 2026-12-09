@@ -122,7 +122,7 @@ plot_vpc_legend <- function(ci = 0.90,
   df <- data.frame(x=NA_real_, y=NA_real_)
   plot_blank <- ggplot2::ggplot(data = df, ggplot2::aes(.data$x, .data$y))
   key_layer <- function(role) {
-    a <- series_aes(vpcstyle, role)
+    a <- ggstylekit::series_aes(vpcstyle, role)
     lab <- labels[[role]]
     switch(.vpc_roles[[role]]$legend,
       shape = ggplot2::geom_point(ggplot2::aes(shape = !!lab),
@@ -146,7 +146,7 @@ plot_vpc_legend <- function(ci = 0.90,
     vals <- NULL
     for (r in .vpc_legend_key_order) {
       if (!drawn[[r]] || .vpc_roles[[r]]$legend != scale) next
-      vals <- c(vals, stats::setNames(series_aes(vpcstyle, r)[[field]], labels[[r]]))
+      vals <- c(vals, stats::setNames(ggstylekit::series_aes(vpcstyle, r)[[field]], labels[[r]]))
     }
     vals
   }
@@ -171,40 +171,16 @@ plot_vpc_legend <- function(ci = 0.90,
                    legend.box = "horizontal",
                    legend.title = ggplot2::element_text(size = 10),
                    legend.text = ggplot2::element_text(size = 8)) +
-    ## Legend-title placement/justification follow the style so the legend
-    ## panel matches the plot it describes; `...` is applied last so explicit
+    ## The panel is drawn on theme_void(), so the style's `theme` field does
+    ## not apply; ggstylekit::legend_theme() adds the style's legend-title
+    ## placement/justification the way style_plot() does, so the legend panel
+    ## matches the plot it describes. `...` is applied last so explicit
     ## theme() overrides still win.
-    legend_style_theme(vpcstyle) +
+    ggstylekit::legend_theme(vpcstyle) +
     ggplot2::theme(...) +
     ggplot2::guides(shape = ggplot2::guide_legend(order=1),
                     linetype = ggplot2::guide_legend(order=2),
                     fill = ggplot2::guide_legend(order=3))
 
   return(plot)
-}
-
-
-#' Internal helper: legend-title theme elements from a style_spec
-#'
-#' [plot_vpc_legend()] draws a standalone legend panel on `theme_void()`, so
-#' the style's `theme` field does not apply. The two legend-title fields of
-#' [ggstylekit::style_spec()] are mirrored here the way `ggstylekit` applies
-#' them to a plot, so the legend and its plot agree.
-#'
-#' @param style A `ggstylekit_style_spec`.
-#'
-#' @return A ggplot2 theme carrying `legend.title.position` and/or the
-#'   `legend.title` `hjust`; empty when neither field is set.
-#' @keywords internal
-legend_style_theme <- function(style) {
-  args <- list()
-  if (!is.null(style$legend.title.position)) {
-    args$legend.title.position <- style$legend.title.position
-  }
-  if (!is.null(style$legend.title.hjust)) {
-    hj <- style$legend.title.hjust
-    if (is.character(hj)) hj <- c(left = 0, center = 0.5, right = 1)[[hj]]
-    args$legend.title <- ggplot2::element_text(hjust = hj)
-  }
-  do.call(ggplot2::theme, args)
 }

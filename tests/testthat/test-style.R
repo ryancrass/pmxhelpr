@@ -38,11 +38,11 @@ test_that("a palette function keeps a preset's role entries pinned", {
   expect_true(is.function(s$colors))
   expect_equal(s$colors(3), pal(3))
   expect_equal(map_pins(s$colors), style_vpc()$colors)
-  expect_equal(series_aes(s, "obs_point")$colour, style_vpc()$colors[["obs_point"]])
+  expect_equal(ggstylekit::series_aes(s, "obs_point")$colour, style_vpc()$colors[["obs_point"]])
 
   # A named override still wins by name over a palette default.
   s_pin <- style_forest_pumas(colors = c(point = "red"))
-  expect_equal(series_aes(s_pin, "point")$colour, "red")
+  expect_equal(ggstylekit::series_aes(s_pin, "point")$colour, "red")
 
   # `style_gof()`'s colors are keyed by series level, so a palette replaces them.
   g <- style_gof(colors = pal)
@@ -64,18 +64,18 @@ test_that("build_style rejects unnamed overrides", {
                regexp = "must be named")
 })
 
-##series_aes: reads set fields, guards missing keys
+## ggstylekit::series_aes() contract: reads set fields, guards missing keys
 test_that("series_aes returns set aesthetics and drops unset ones", {
   s <- style_vpc()
-  a <- pmxhelpr:::series_aes(s, "obs_median_line")
+  a <- ggstylekit::series_aes(s, "obs_median_line")
   expect_equal(a$colour, "#FF0000")
   expect_equal(a$linetype, "solid")
   expect_null(a$shape)   # obs_median_line has no shape
 })
 
 test_that("series_aes does not error on a role absent from every map", {
-  expect_type(pmxhelpr:::series_aes(style_vpc(), "not_a_role"), "list")
-  expect_length(pmxhelpr:::series_aes(style_vpc(), "not_a_role"), 0)
+  expect_type(ggstylekit::series_aes(style_vpc(), "not_a_role"), "list")
+  expect_length(ggstylekit::series_aes(style_vpc(), "not_a_role"), 0)
 })
 
 ##pmx_house_theme

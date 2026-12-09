@@ -14,7 +14,7 @@
 # A few layers are built inline instead of tagged: the VPC ribbons (the builder
 # is all-inline by design), the LLOQ line (its label maps to a manual linetype
 # scale), and the `plot_vpc_legend()` proxies. Their fixed aesthetics are read
-# out of the style_spec via `series_aes()`; inline aesthetics take precedence
+# out of the style_spec via `ggstylekit::series_aes()`; inline aesthetics take precedence
 # over ggstylekit's entity base fields, so `style_plot()` leaves them as set.
 # ---------------------------------------------------------------------------
 
@@ -92,47 +92,12 @@ pmx_house_theme <- function(white_panel = FALSE, forest_panel = FALSE) {
 }
 
 
-#' Internal helper: read a series' aesthetics out of a style_spec
-#'
-#' Layers the builders set inline rather than tagging with
-#' `ggstylekit::series_layer()` (VPC ribbons, the LLOQ line, and the
-#' `plot_vpc_legend()` proxies) source their aesthetics from the style_spec's
-#' per-series maps keyed by `series` through this reader.
-#'
-#' @param spec A `ggstylekit_style_spec` (or any list with the per-series map
-#'   fields `colors`, `fill`, `alphas`, `shapes`, `sizes`, `linetypes`,
-#'   `linewidths`).
-#' @param series Character scalar series/role name (e.g. `"loq_line"`,
-#'   `"sim_pi_ci"`).
-#'
-#' @return A named list of the aesthetics set for `series` (unset aesthetics are
-#'   dropped), using ggplot2 aesthetic names (`colour`, `fill`, `alpha`,
-#'   `shape`, `size`, `linetype`, `linewidth`).
-#' @keywords internal
-series_aes <- function(spec, series) {
-  # Per-series maps are atomic named vectors, where `[[` on a missing name
-  # errors (unlike lists); guard the lookup so unset aesthetics return NULL.
-  pick <- function(map) {
-    map <- map_pins(map)
-    if (!is.null(map) && series %in% names(map)) unname(map[[series]]) else NULL
-  }
-  out <- list(
-    colour    = pick(spec$colors),
-    fill      = pick(spec$fill),
-    alpha     = pick(spec$alphas),
-    shape     = pick(spec$shapes),
-    size      = pick(spec$sizes),
-    linetype  = pick(spec$linetypes),
-    linewidth = pick(spec$linewidths)
-  )
-  out[!vapply(out, is.null, logical(1))]
-}
-
-
 ## Internal: the named entries of a per-series map. A named vector is returned
 ## as is; a palette function returns the entries `ggstylekit::with_defaults()`
-## pinned on it (NULL when none). ggstylekit keeps pins in an internal
-## `ggstylekit_pins` attribute and does not export a reader for them yet.
+## pinned on it (NULL when none). `ggstylekit::series_aes()` reads one
+## series' pinned value, but the forest colour plan needs the pinned *names*,
+## and ggstylekit keeps them in an internal `ggstylekit_pins` attribute with
+## no exported reader.
 map_pins <- function(map) {
   if (is.function(map)) attr(map, "ggstylekit_pins", exact = TRUE) else map
 }

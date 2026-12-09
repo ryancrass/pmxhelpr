@@ -251,7 +251,7 @@ plot_build_forest <- function(
   ## role's colour/alpha but not a rect's `fill`, so both are set inline from
   ## the style's `ref_band` role.
   if (!is.null(ref_band)) {
-    rb <- series_aes(plotstyle, "ref_band")
+    rb <- ggstylekit::series_aes(plotstyle, "ref_band")
     base <- base +
       ggplot2::geom_rect(
         data = data.frame(
@@ -291,11 +291,13 @@ plot_build_forest <- function(
       ))),
       "point"
     )
-  ## style_plot() fills a point's colour/shape/size/alpha from the role, but
-  ## not its `fill`, so the open-shape fill is set inline from the style.
-  ## When test points carry the covariate as fill, a fill-shape reference
-  ## point keeps a role-colour outline to match them, not the covariate colour.
-  rp <- series_aes(plotstyle, "ref_point")
+  ## style_plot() fills each point role's colour/fill/shape/size/alpha from the
+  ## style; a role value wins over the inline `colour`, which only supplies the
+  ## black outline fallback when the role sets none. When test points carry the
+  ## covariate as fill, a fill-shape reference point drops the covariate colour
+  ## mapping and keeps an outline matching the test points: its own role
+  ## colour, else the `point` one.
+  rp <- ggstylekit::series_aes(plotstyle, "ref_point")
   rp_mapping <- pt_mapping
   rp_outline <- NULL
   if (!is.null(pt_outline) && isTRUE(rp$shape %in% 21:25)) {
@@ -306,8 +308,7 @@ plot_build_forest <- function(
     rp_args <- compact(list(
       mapping = rp_mapping,
       data = ref_data,
-      colour = rp_outline,
-      fill = rp$fill
+      colour = rp_outline
     ))
     base <- base +
       ggstylekit::series_layer(do.call(ggplot2::geom_point, rp_args), "ref_point")
@@ -464,7 +465,7 @@ forest_color_plan <- function(plotstyle, test_data, ref_data, cov_name_var_str) 
   ref_only <- setdiff(ref_only, names(plotstyle$colors))
   if (has_panel_color && length(ref_only) > 0L) {
     ref_colors <- plotstyle$colors
-    ref_colors[ref_only] <- series_aes(plotstyle, "ref_point")$colour %||% "black"
+    ref_colors[ref_only] <- ggstylekit::series_aes(plotstyle, "ref_point")$colour %||% "black"
     plotstyle <- ggstylekit::set_style(plotstyle, colors = ref_colors)
   }
   pt_mapping <- if (has_panel_color) ggplot2::aes(color = .data[[cov_name_var_str]])
@@ -475,9 +476,9 @@ forest_color_plan <- function(plotstyle, test_data, ref_data, cov_name_var_str) 
   ## the fill map so the fill scale matches the error bars.
   pt_layer_mapping <- pt_mapping
   pt_outline <- NULL
-  if (has_panel_color && isTRUE(series_aes(plotstyle, "point")$shape %in% 21:25)) {
+  if (has_panel_color && isTRUE(ggstylekit::series_aes(plotstyle, "point")$shape %in% 21:25)) {
     pt_layer_mapping <- ggplot2::aes(fill = .data[[cov_name_var_str]])
-    pt_outline <- series_aes(plotstyle, "point")$colour %||% "black"
+    pt_outline <- ggstylekit::series_aes(plotstyle, "point")$colour %||% "black"
     cov_colors <- plotstyle$colors[intersect(color_levels, names(plotstyle$colors))]
     fill_map <- if (is.function(plotstyle$fill)) NULL else plotstyle$fill
     fill_map[names(cov_colors)] <- cov_colors

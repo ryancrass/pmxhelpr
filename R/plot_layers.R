@@ -4,7 +4,7 @@
 # These `*_style()` helpers emit bare geoms tagged with
 # `ggstylekit::series_layer()` so `style_plot()` fills their role-keyed fixed
 # aesthetics (points, lines, error bars). The LLOQ line reads its aesthetics
-# inline via `series_aes()` because it maps a label to a manual linetype scale.
+# inline via `ggstylekit::series_aes()` because it maps a label to a manual linetype scale.
 # Series names are the plot role keys.
 # ===========================================================================
 
@@ -142,7 +142,7 @@ add_loq_layer_style <- function(plot, caption, loq_method, loq, dosenorm, style,
         loq_line_layer(lines, style, legend_label = loq_lab) +
         ggplot2::scale_linetype_manual(
           name = loq_title,
-          values = stats::setNames(series_aes(style, "loq_line")$linetype, loq_lab)) +
+          values = stats::setNames(ggstylekit::series_aes(style, "loq_line")$linetype, loq_lab)) +
         ggplot2::guides(color = ggplot2::guide_legend(order = 1),
                         linetype = ggplot2::guide_legend(order = 2))
     } else {

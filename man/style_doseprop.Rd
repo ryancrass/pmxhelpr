@@ -23,7 +23,8 @@ Default \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}} for \code{
 \code{obs_point}, \code{linear}. The builder draws the log-log axes and the
 per-metric facet itself, so the \code{logx}, \code{logy}, and \code{facet} fields are
 ignored; the facet layout fields \code{facet_scales} (default \code{"free"}),
-\code{facet_nrow}, and \code{facet_ncol} are honored.
+\code{facet_nrow}, and \code{facet_ncol} are honored, and \code{\link[=restyle_plot]{restyle_plot()}} can
+change them later.
 }
 \details{
 Like every pmxhelpr preset, it places legend titles above the keys

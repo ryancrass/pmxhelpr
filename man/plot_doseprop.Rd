@@ -24,7 +24,8 @@ returned by \code{\link[=df_doseprop]{df_doseprop()}}.}
 
 \item{metrics}{character vector of exposure metrics in \code{data} to plot.
 Required on the raw-data path; must not be passed with a
-\code{doseprop_stats} object.}
+\code{doseprop_stats} object. Panels appear in this order
+(on the precomputed path, in the order given to \code{\link[=df_doseprop]{df_doseprop()}}).}
 
 \item{metric_name_var}{Column in \code{data} containing the metric names listed in \code{metrics}.
 Accepts bare names or strings. Default is \code{PPTESTCD}.}

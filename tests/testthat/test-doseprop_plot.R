@@ -493,3 +493,14 @@ test_that("a sub-proportional power is labeled less than dose-proportional", {
   expect_false(s$Proportional)
   expect_equal(s$Interpretation, "Less than dose-proportional")
 })
+
+test_that("doseprop panels follow the metrics order", {
+  panel_metrics <- function(p) {
+    lay <- ggplot2::ggplot_build(p)$layout$layout
+    sub("\n.*", "", as.character(lay$label[order(lay$PANEL)]))
+  }
+  m <- c("cmax", "aucinf.obs")
+  expect_equal(panel_metrics(plot_doseprop(data_sad_nca, metrics = m)), m)
+  expect_equal(panel_metrics(plot_doseprop(df_doseprop(data_sad_nca, metrics = m))), m)
+  expect_equal(panel_metrics(plot_doseprop(data_sad_nca, metrics = rev(m))), rev(m))
+})

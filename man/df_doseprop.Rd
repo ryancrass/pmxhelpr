@@ -19,7 +19,8 @@ df_doseprop(
 \item{data}{Input dataset for log-log regression.
 Default expected format is output from \code{PKNCA::pk.nca()} (i.e., SDTM PP formatting).}
 
-\item{metrics}{character vector of exposure metrics in \code{data} to plot}
+\item{metrics}{character vector of exposure metrics in \code{data} to plot.
+The stats rows, and the plot panels built from them, follow this order.}
 
 \item{metric_name_var}{Column in \code{data} containing the metric names listed in \code{metrics}.
 Accepts bare names or strings. Default is \code{PPTESTCD}.}

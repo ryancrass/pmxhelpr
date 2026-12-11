@@ -20,7 +20,8 @@
 #'    returned by [df_doseprop()].
 #' @param metrics character vector of exposure metrics in `data` to plot.
 #'    Required on the raw-data path; must not be passed with a
-#'    `doseprop_stats` object.
+#'    `doseprop_stats` object. Panels appear in this order
+#'    (on the precomputed path, in the order given to [df_doseprop()]).
 #' @param se logical to display confidence interval around regression.
 #'    Default is `TRUE`.
 #' @param style A [ggstylekit::style_spec()] controlling plot aesthetics.

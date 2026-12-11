@@ -54,7 +54,10 @@ plot_build_doseprop <- function(stats,
   plotstyle <- resolve_style(style, style_doseprop)
 
   tab <- stats$stats
+  ## Panels follow the stats rows, which df_doseprop() builds in `metrics`
+  ## order; a plain character label would facet alphabetically.
   tab$label <- paste0(tab[[metric_name_var_str]], "\n", tab$PowerCI)
+  tab$label <- factor(tab$label, levels = unique(tab$label))
 
   plot_data <- dplyr::left_join(obs, tab, by = metric_name_var_str)
 

@@ -62,6 +62,8 @@
 
 ## Minor improvements
 
+* `plot_doseprop()` panels follow the order of `metrics`; they were sorted
+  alphabetically.
 * Stratified `df_vpcstats()` stats are ordered by stratum, then bin (one
   block per stratum in time order); they were ordered by bin, then stratum.
   The values are unchanged.

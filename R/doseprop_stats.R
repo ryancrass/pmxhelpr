@@ -80,7 +80,8 @@ df_loglog <- function(fit,
 #'
 #' @param data Input dataset for log-log regression.
 #'    Default expected format is output from `PKNCA::pk.nca()` (i.e., SDTM PP formatting).
-#' @param metrics character vector of exposure metrics in `data` to plot
+#' @param metrics character vector of exposure metrics in `data` to plot.
+#'    The stats rows, and the plot panels built from them, follow this order.
 #' @param metric_name_var Column in `data` containing the metric names listed in `metrics`.
 #'    Accepts bare names or strings. Default is `PPTESTCD`.
 #' @param metric_value_var Column in `data` containing the exposure metric values

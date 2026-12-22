@@ -6,6 +6,9 @@
 \alias{restyle_plot}
 \alias{reveal}
 \alias{combine_styled_plots}
+\alias{place_text}
+\alias{show_layer_ids}
+\alias{show_subplot_ids}
 \alias{legend_spec}
 \alias{autoplot}
 \title{Objects exported from other packages}
@@ -17,6 +20,6 @@ below to see their documentation.
 \describe{
   \item{ggplot2}{\code{\link[ggplot2:autoplot]{autoplot()}}}
 
-  \item{ggstylekit}{\code{\link[ggstylekit:combine_styled_plots]{combine_styled_plots()}}, \code{\link[ggstylekit:legend_spec]{legend_spec()}}, \code{\link[ggstylekit:restyle_plot]{restyle_plot()}}, \code{\link[ggstylekit:reveal]{reveal()}}}
+  \item{ggstylekit}{\code{\link[ggstylekit:combine_styled_plots]{combine_styled_plots()}}, \code{\link[ggstylekit:legend_spec]{legend_spec()}}, \code{\link[ggstylekit:place_text]{place_text()}}, \code{\link[ggstylekit:restyle_plot]{restyle_plot()}}, \code{\link[ggstylekit:reveal]{reveal()}}, \code{\link[ggstylekit:show_layer_ids]{show_layer_ids()}}, \code{\link[ggstylekit:show_subplot_ids]{show_subplot_ids()}}}
 }}
 

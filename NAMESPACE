@@ -43,6 +43,7 @@ export(is_pmx_vpc_plot)
 export(is_vpc_stats)
 export(legend_spec)
 export(model_mread_load)
+export(place_text)
 export(plot_build_doseprop)
 export(plot_build_forest)
 export(plot_build_vpc)
@@ -59,6 +60,8 @@ export(plot_vpc_shown)
 export(pmx_stats)
 export(restyle_plot)
 export(reveal)
+export(show_layer_ids)
+export(show_subplot_ids)
 export(style_doseprop)
 export(style_dvconc)
 export(style_dvtime)
@@ -77,8 +80,11 @@ importFrom(ggplot2,autoplot)
 importFrom(ggstylekit,
   combine_styled_plots,
   legend_spec,
+  place_text,
   restyle_plot,
-  reveal
+  reveal,
+  show_layer_ids,
+  show_subplot_ids
 )
 importFrom(rlang,
   "%||%",

@@ -59,6 +59,11 @@
   for this output (`config$pred_corrected` is `FALSE`), and `pcvpc = TRUE` is
   an error. Columns must be parameters of the model and not 
   also columns of `data`.
+* `place_text()`, `show_layer_ids()`, and `show_subplot_ids()` are 
+  re-exported from ggstylekit. `place_text()` adds fixed or calculated labels 
+  (e.g. `paste("N =", n_distinct(ID))`) to a finished plot, per panel, and the 
+  labels survive `restyle_plot()` and `reveal()`. `show_layer_ids()` and 
+  `show_subplot_ids()` show what it can target. Requires ggstylekit 0.5.0.
 
 ## Minor improvements
 

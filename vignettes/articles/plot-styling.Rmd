@@ -83,6 +83,9 @@ model <- model_mread_load("pkmodel")
 
   + `reveal()`: map a new data variable to an aesthetic or facet, then re-style
   + `combine_styled_plots()`: combine styled plots and collect legends
+  + `place_text()`: add fixed or calculated text labels to a finished plot
+  + `show_layer_ids()` / `show_subplot_ids()`: show what `place_text()` can 
+  target in a plot or a combined plot
   + `legend_spec()`: describe one legend, for the `legends` style field
   
 Additionally, `pmxhelpr` includes **style preset** functions which return a
@@ -753,4 +756,65 @@ Two things to keep in mind when generated combined plots with
 ```{r combine-annotate, fig.height=4, fig.width=9, message=FALSE, warning=FALSE}
 combine_styled_plots(p_pk, p_pd, ncol = 2) +
   plot_annotation(title = "Single ascending dose PK/PD", tag_levels = "A")
+```
+
+# Labeling plots with `place_text()`
+
+`place_text()` adds text to a finished plot. A label can be fixed text or an 
+expression evaluated on the data behind the plot, in the style of 
+`dplyr::summarise()`. Labels are calculated when the plot is drawn, so they 
+follow later changes to the plot.
+
+## Finding a target with `show_layer_ids()`
+
+`show_layer_ids()` numbers each layer of a plot and prints a key listing each 
+layer's geom, role name, mapping, and the positions (`at`) it accepts. 
+`show_layer_ids(p)$key` returns the key as a data frame.
+
+```{r label-ids, fig.height=4, fig.width=8, message=FALSE, warning=FALSE}
+show_layer_ids(p)
+```
+
+## Labeling a reference line and a panel
+
+`on` picks what the text sits on: `"panel"`, an entity word such as `"hline"` 
+or `"point"`, a role name, or a layer number from `show_layer_ids()`. `at` 
+picks the spot on it. Here the LLOQ line is labeled at its start, and the 
+panel is labeled with the number of subjects.
+
+```{r label-lloq, fig.height=4, fig.width=6, message=FALSE, warning=FALSE}
+p_lab <- p |>
+  place_text("LLOQ", on = "hline", at = "start") |>
+  place_text(paste("N =", n_distinct(ID)), on = "panel", at = "top-right")
+p_lab
+```
+
+Calculated labels are evaluated per panel, so faceting the labeled plot with 
+`reveal()` gives each panel its own count.
+
+```{r label-facet, fig.height=4, fig.width=8, message=FALSE, warning=FALSE}
+reveal(p_lab, `Food Status`, as = "facet")
+```
+
+Text settings are style fields (`text_size`, `text_color`, `text_fontface`), so
+`restyle_plot()` can change them later. Arguments given directly to 
+`place_text()` take precedence.
+
+```{r label-restyle, fig.height=4, fig.width=6, message=FALSE, warning=FALSE}
+restyle_plot(p_lab, text_color = "firebrick", text_fontface = "bold")
+```
+
+## Labeling combined plots
+
+On a combined plot, `show_subplot_ids()` shows the letter of each subplot. A
+label with a named target goes on every subplot that has it; `subplot_id` 
+selects one.
+
+```{r label-subplots, fig.height=4, fig.width=9, message=FALSE, warning=FALSE}
+p_combo2 <- combine_styled_plots(p_pk, p_pd, ncol = 2)
+show_subplot_ids(p_combo2)
+
+p_combo2 |>
+  place_text(paste("N =", n_distinct(ID)), on = "panel", at = "bottom-right") |>
+  place_text("No change", on = "hline", at = "middle", subplot_id = "B")
 ```

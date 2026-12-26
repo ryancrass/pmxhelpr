@@ -30,7 +30,7 @@ jobs:
         with:
           use-public-rspm: true
           # ggstylekit is served from PRISM; keep in sync with R-CMD-check.yaml.
-          extra-repositories: https://prism.dev.a2-ai.cloud/rpkgs/ggstylekit/0.4.1
+          extra-repositories: https://prism.dev.a2-ai.cloud/rpkgs/ggstylekit/0.5.0
 
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:

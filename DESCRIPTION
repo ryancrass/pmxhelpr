@@ -1,6 +1,6 @@
 Package: pmxhelpr
 Title: Helper Functions for Pharmacometrics
-Version: 0.8.1.9000
+Version: 0.9.0
 Authors@R: 
     person(given="Ryan", family="Crass",
     email = "ryancrass@gmail.com", 
@@ -18,7 +18,7 @@ Imports:
     cli (>= 3.6.0),
     dplyr (>= 1.1.0),
     ggplot2 (>= 4.0.0),
-    ggstylekit (>= 0.4.1),
+    ggstylekit (>= 0.5.0),
     grDevices,
     lifecycle (>= 1.0.0),
     mrgsolve,

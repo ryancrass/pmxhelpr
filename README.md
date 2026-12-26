@@ -52,8 +52,8 @@ pmxhelpr to your project’s `rproject.toml`, then run `rv sync`:
 ``` toml
 repositories = [
     { alias = "CRAN", url = "https://packagemanager.posit.co/cran/latest" },
-    { alias = "pmxhelpr", url = "https://prism.dev.a2-ai.cloud/rpkgs/pmxhelpr/0.8.1/" },
-    { alias = "ggstylekit", url = "https://prism.dev.a2-ai.cloud/rpkgs/ggstylekit/0.4.1/" }
+    { alias = "pmxhelpr", url = "https://prism.dev.a2-ai.cloud/rpkgs/pmxhelpr/0.9.0/" },
+    { alias = "ggstylekit", url = "https://prism.dev.a2-ai.cloud/rpkgs/ggstylekit/0.5.0/" }
 ]
 
 dependencies = [
@@ -66,8 +66,8 @@ Alternatively, install from the same repositories with
 
 ``` r
 install.packages("pmxhelpr",
-                 repos = c("https://prism.dev.a2-ai.cloud/rpkgs/pmxhelpr/0.8.1",
-                           "https://prism.dev.a2-ai.cloud/rpkgs/ggstylekit/0.4.1",
+                 repos = c("https://prism.dev.a2-ai.cloud/rpkgs/pmxhelpr/0.9.0",
+                           "https://prism.dev.a2-ai.cloud/rpkgs/ggstylekit/0.5.0",
                            getOption("repos")))
 ```
 
@@ -78,9 +78,9 @@ install `ggstylekit` from PRISM first, then use `devtools`:
 ``` r
 # install.packages("devtools")
 install.packages("ggstylekit",
-                 repos = c("https://prism.dev.a2-ai.cloud/rpkgs/ggstylekit/0.4.1",
+                 repos = c("https://prism.dev.a2-ai.cloud/rpkgs/ggstylekit/0.5.0",
                            getOption("repos")))
-devtools::install_github("ryancrass/pmxhelpr@v0.8.1")
+devtools::install_github("ryancrass/pmxhelpr@v0.9.0")
 ```
 
 The README examples use a package from `Suggests` that isn’t installed

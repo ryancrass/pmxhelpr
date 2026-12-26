@@ -1,5 +1,5 @@
 #####ggstylekit contract####
-# What pmxhelpr relies on from ggstylekit (floor: ggstylekit >= 0.4.1 in
+# What pmxhelpr relies on from ggstylekit (floor: ggstylekit >= 0.5.0 in
 # DESCRIPTION). A ggstylekit release that renames or reshapes any of it would
 # otherwise make plots silently lose a color or setting instead of erroring:
 #   1. every style_spec field pmxhelpr reads is a style_spec() argument;

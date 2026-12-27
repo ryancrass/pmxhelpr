@@ -26,8 +26,28 @@ test_that("bins_kmeans() breaks between sorted cluster centres and is reproducib
   expect_equal(b_log, c(1, sqrt(10), sqrt(1000), 100))
   expect_no_warning(bins_kmeans(2)(c(1, 2, 5)))
   expect_error(bins_kmeans(0), class = "pmxhelpr_error_bad_arg")
+  expect_error(bins_kmeans(4, seed = numeric(0)), class = "pmxhelpr_error_bad_arg")
+  expect_error(bins_kmeans(4, seed = c(1, 2)), class = "pmxhelpr_error_bad_arg")
   expect_error(bins_quantile(2.5), class = "pmxhelpr_error_bad_arg")
   expect_error(bins_equal("a"), class = "pmxhelpr_error_bad_arg")
+})
+
+test_that("bins_*() filter non-finite times when called directly", {
+  x <- c(0, 1, NA, Inf, 2, 4)
+  expect_equal(bins_equal(4)(x), c(0, 1, 2, 3, 4))
+  expect_equal(bins_quantile(4)(x), unname(stats::quantile(c(0, 1, 2, 4), seq(0, 1, 0.25))))
+  expect_equal(bins_kmeans(2)(x), bins_kmeans(2)(c(0, 1, 2, 4)))
+  expect_equal(bins_kmeans(2)(c(NA_real_, Inf)), numeric(0))
+  expect_equal(bins_quantile(2)(c(NA_real_, Inf)), numeric(0))
+  expect_equal(bins_equal(2)(c(NA_real_, Inf)), numeric(0))
+})
+
+test_that("bins_kmeans(log_time = TRUE) warning names positive times when <= 0 times exist", {
+  expect_warning(
+    b <- bins_kmeans(3, log_time = TRUE)(c(-2, -1, 0, 1, 2)),
+    "positive times", class = "pmxhelpr_warning_ignored_arg"
+  )
+  expect_equal(b, c(-2, 1, sqrt(2), 2))
 })
 
 test_that("bins_kmeans(log_time = TRUE) clusters on log time", {

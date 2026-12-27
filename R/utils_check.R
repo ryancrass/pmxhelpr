@@ -18,8 +18,8 @@ check_numeric_strict <- function(var, name, call = rlang::caller_env()){
 
 check_integer <- function(var, name, call = rlang::caller_env()){
   num <- suppressWarnings(as.integer(var))
-  if(any(is.na(num)) || !is.numeric(num)){
-    pmx_abort("{.arg {name}} must be coercible to {.cls integer}.", "bad_arg", call = call)
+  if(length(var) != 1L || is.na(num) || !is.numeric(num)){
+    pmx_abort("{.arg {name}} must be coercible to {.cls integer} (length 1).", "bad_arg", call = call)
   }
 }
 

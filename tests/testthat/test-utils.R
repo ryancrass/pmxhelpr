@@ -28,9 +28,13 @@ test_that("check_integer does not error on integer-coercible input", {
   expect_no_error(pmxhelpr:::check_integer(5, "n"))
 })
 
-test_that("check_integer errors on non-integer string", {
+test_that("check_integer errors on non-integer string or non-scalar input", {
   expect_error(pmxhelpr:::check_integer("$", "n"),
                regexp = "must be coercible to <integer>")
+  expect_error(pmxhelpr:::check_integer(numeric(0), "n"),
+               regexp = "must be coercible to <integer>", class = "pmxhelpr_error_bad_arg")
+  expect_error(pmxhelpr:::check_integer(c(1, 2), "n"),
+               regexp = "must be coercible to <integer>", class = "pmxhelpr_error_bad_arg")
 })
 
 #####check_varsindf####

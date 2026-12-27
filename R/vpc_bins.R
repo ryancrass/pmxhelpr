@@ -49,6 +49,8 @@ bins_kmeans <- function(n, seed = 123456789, log_time = FALSE) {
   check_integer(seed, "seed")
   check_boolean(log_time, "log_time")
   function(x) {
+    x <- x[is.finite(x)]
+    if (length(x) == 0L) return(numeric(0))
     edges <- range(x)
     ## On log time, times at or below zero have no log: they form the first
     ## bin, closed by `lead` (the earliest positive time), and the positive
@@ -67,8 +69,13 @@ bins_kmeans <- function(n, seed = 123456789, log_time = FALSE) {
     ## With as many clusters as distinct times there is nothing to cluster:
     ## each time is its own bin (kmeans() also needs fewer centres than rows).
     if (k == length(distinct)) {
+      msg <- if (length(lead) > 0L) {
+        "{.code n = {n}} leaves {k} bin{?s} for {length(distinct)} distinct positive times, so positive times are not clustered: each positive time is its own bin."
+      } else {
+        "{.code n = {n}} is not below the number of distinct times, so nothing is clustered: each time is its own bin."
+      }
       pmx_warn(c(
-        "{.code n = {n}} is not below the number of distinct times, so nothing is clustered: each time is its own bin.",
+        msg,
         "i" = "Use a smaller {.arg n} to group times into bins."
       ), "ignored_arg")
       centers <- distinct
@@ -87,7 +94,11 @@ bins_kmeans <- function(n, seed = 123456789, log_time = FALSE) {
 #' @export
 bins_quantile <- function(n) {
   check_positive_integer(n, "n")
-  function(x) unname(stats::quantile(x, seq(0, 1, length.out = n + 1)))
+  function(x) {
+    x <- x[is.finite(x)]
+    if (length(x) == 0L) return(numeric(0))
+    unname(stats::quantile(x, seq(0, 1, length.out = n + 1)))
+  }
 }
 
 
@@ -95,5 +106,9 @@ bins_quantile <- function(n) {
 #' @export
 bins_equal <- function(n) {
   check_positive_integer(n, "n")
-  function(x) seq(min(x), max(x), length.out = n + 1)
+  function(x) {
+    x <- x[is.finite(x)]
+    if (length(x) == 0L) return(numeric(0))
+    seq(min(x), max(x), length.out = n + 1)
+  }
 }

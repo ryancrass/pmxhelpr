@@ -213,7 +213,8 @@ vpc_interval_bins <- function(data, bin_breaks, rep_var_str, strat_var_str = NUL
   data <- data[!outside, , drop = FALSE]
   first_rep <- first_rep[!outside]
   bin <- do.call(paste, c(list(data[[.vpc_bin_bounds[1]]]),
-                          unname(as.list(data[strat_var_str]))))
+                          unname(as.list(data[strat_var_str])),
+                          sep = "\r"))
   median_time <- tapply(data$TIME[first_rep], bin[first_rep], stats::median)
   data[[.vpc_bin_col]] <- as.numeric(median_time[bin])
 

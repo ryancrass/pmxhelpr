@@ -82,6 +82,13 @@ test_that("function bin_breaks run per stratum; numeric breaks are shared", {
   ## Shared edges, but each stratum's bins sit at its own median time.
   first <- shared$stats[shared$stats$BIN_LOW == 0, ]
   expect_false(first$BIN_MID[first$FOOD == 0] == first$BIN_MID[first$FOOD == 1])
+  ## Two-variable strata whose space-joined names collide still keep distinct medians.
+  sim$S1 <- ifelse(sim$FOOD == 0, "a b", "a")
+  sim$S2 <- ifelse(sim$FOOD == 0, "c", "b c")
+  sp <- df_vpcstats(sim, loq = 1, strat_var = c(S1, S2), bin_breaks = c(0, 24, 200))
+  sp_first <- sp$stats[sp$stats$BIN_LOW == 0, ]
+  expect_equal(sp_first$BIN_MID[sp_first$S1 == "a b"], first$BIN_MID[first$FOOD == 0])
+  expect_equal(sp_first$BIN_MID[sp_first$S1 == "a"],   first$BIN_MID[first$FOOD == 1])
 })
 
 test_that("interval-binned stats carry BIN_LOW and BIN_HI around BIN_MID", {

@@ -500,26 +500,32 @@ fmt_coverage <- function(n_inside, n_bins, coverage, pad = FALSE) {
 ## coverage prints the Overall lines without a stratum column.
 cat_vpc_ci_coverage <- function(coverage, ci, strat_var) {
   shares <- coverage$overall
+  shares$.overall <- TRUE
   if (!is.null(coverage$strata)) {
     strata <- coverage$strata
+    strata$.overall <- FALSE
     strata[strat_var] <- lapply(strata[strat_var], as.character)
     shares[strat_var] <- as.list(c("Overall", rep("", length(strat_var) - 1L)))
     shares <- rbind(strata, shares[names(strata)])
   }
   shares$cell <- fmt_coverage(shares$n_inside, shares$n_bins, shares$coverage, pad = TRUE)
-  row_key <- function(d) do.call(paste, c(d[c(strat_var, "quantile")], sep = "\r"))
+  row_key <- function(d) {
+    do.call(paste, c(unname(as.list(d[c(".overall", strat_var, "quantile")])), sep = "\r"))
+  }
   vpcs <- list(std  = shares$type == "cont" & !shares$pcvpc,
                pc   = shares$type == "cont" & shares$pcvpc,
                cens = shares$type == "cens")
   std <- shares[vpcs$std, ]
-  tab <- std[strat_var]
-  tab$quantile <- coverage_label(std$prob, std$type)
+  vpc_cols <- list()
   for (v in names(vpcs)) {
     if (!any(vpcs[[v]])) next
     rows <- shares[vpcs[[v]], ]
     cell <- rows$cell[match(row_key(std), row_key(rows))]
-    tab[[v]] <- ifelse(is.na(cell), "", cell)
+    vpc_cols[[v]] <- ifelse(is.na(cell), "", cell)
   }
+  tab <- c(as.list(std[strat_var]),
+           list(quantile = coverage_label(std$prob, std$type)),
+           vpc_cols)
   ## Left-justify each column (header included) to its widest entry.
   cols <- Map(function(col, nm) format(c(nm, as.character(col))), tab, names(tab))
   lines <- trimws(do.call(paste, c(cols, sep = "  ")), "right")
@@ -607,11 +613,11 @@ cat_vpc_pi_coverage <- function(pi_coverage, pi, strat_var) {
   below <- fmt_coverage(shares$n_below, shares$n_obs, shares$prop_below, pad = TRUE)
   above <- fmt_coverage(shares$n_above, shares$n_obs, shares$prop_above, pad = TRUE)
   std <- !shares$pcvpc
-  tab <- shares[std, strat_var, drop = FALSE]
-  tab[["std below"]] <- below[std]
-  tab[["std above"]] <- above[std]
-  tab[["pc below"]]  <- below[!std]
-  tab[["pc above"]]  <- above[!std]
+  tab <- c(
+    as.list(shares[std, strat_var, drop = FALSE]),
+    list(`std below` = below[std], `std above` = above[std],
+         `pc below`  = below[!std], `pc above` = above[!std])
+  )
   ## Left-justify each column (header included) to its widest entry.
   cols <- Map(function(col, nm) format(c(nm, as.character(col))), tab, names(tab))
   lines <- trimws(do.call(paste, c(cols, sep = "  ")), "right")

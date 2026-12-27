@@ -324,6 +324,26 @@ test_that("summary.vpc_stats CI coverage flags every bin and prints strata then 
   expect_true(any(grepl("10% ", txt)))
 })
 
+test_that("cat_vpc_ci_coverage() handles a stratum level named 'Overall' and a strat_var named 'std'", {
+  sim_ov <- testsim
+  sim_ov$GRP <- ifelse(sim_ov$FOOD == 0, "Overall", "Other")
+  s_ov <- summary(df_vpcstats(sim_ov, strat_var = GRP, loq = 1))
+  txt <- capture.output(pmxhelpr:::cat_vpc_ci_coverage(s_ov$ci_coverage, 0.9, "GRP"))
+  ov_lines <- txt[grepl("^    Overall +50% ", txt)]
+  expect_length(ov_lines, 2)
+  ## The second "Overall" 50% line is the pooled summary, not a duplicate of the stratum.
+  pooled_med <- subset(s_ov$ci_coverage$overall, quantile == "med" & type == "cont" & !pcvpc)
+  expect_match(ov_lines[2], paste0(pooled_med$n_inside, "/", pooled_med$n_bins))
+  expect_false(identical(ov_lines[1], ov_lines[2]))
+
+  sim_std <- testsim
+  sim_std$std <- sim_std$FOOD
+  s_std <- summary(df_vpcstats(sim_std, strat_var = std, loq = 1))
+  txt_std <- capture.output(pmxhelpr:::cat_vpc_ci_coverage(s_std$ci_coverage, 0.9, "std"))
+  expect_match(txt_std[2], "^    std +quantile +std +pc +cens$")
+  expect_match(txt_std[3], "^    0 +5% ")
+})
+
 test_that("summary.vpc_stats PI coverage counts observations outside the simulated PI", {
   ## Three bins, PI 2-8 on both scales. Bin 1: one below, two on the bounds
   ## (inside), one above, one BLQ. Bins 2 and 3: one inside, two BLQ each; bin

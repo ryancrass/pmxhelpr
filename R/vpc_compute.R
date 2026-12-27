@@ -128,14 +128,20 @@ df_vpcpreprocess <- function(data, time_var_str, ntime_var_str,
   }
   check_single_cmt(data)
 
-  loq_col <- if ("LOQ" %in% colnames(data)) data$LOQ else NULL
-  data$OBSDV <- var_loqcens(data$OBSDV, loq = loq_col, mdv = data$MDV, call = call)
-
-  attr(data, "loq") <- if ("LOQ" %in% colnames(data)) {
+  loq_vals <- if ("LOQ" %in% colnames(data)) {
     sort(unique(data$LOQ[!is.na(data$LOQ)]))
   } else {
     NULL
   }
+  if (length(loq_vals) == 0L) {
+    loq_vals <- NULL
+    loq_col <- NULL
+  } else {
+    loq_col <- data$LOQ
+  }
+  data$OBSDV <- var_loqcens(data$OBSDV, loq = loq_col, mdv = data$MDV, call = call)
+
+  attr(data, "loq") <- loq_vals
   attr(data, "bin_breaks") <- resolved_breaks
   data
 }
@@ -466,6 +472,7 @@ df_vpccompute <- function(data,
   ## mutate strips attributes, so reading attr(data, "loq") later would
   ## return NULL.
   force(loq)
+  if (length(loq) == 0L) loq <- NULL
 
   mode <- match.arg(mode)
   check_quantile_pair(pi, "pi", call = call)

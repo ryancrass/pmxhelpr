@@ -434,6 +434,18 @@ test_that("summary.vpc_stats PI coverage counts every observation when there is 
   expect_equal(no_loq$overall$n_below[1], sum(j$OBSDV < j$sim_low_med, na.rm = TRUE))
 })
 
+test_that("an all-NA LLOQ column resolves to config$loq = NULL with no warnings", {
+  for (na_val in list(NA_real_, NA)) {
+    sim_na <- testsim
+    sim_na$LLOQ <- na_val
+    out <- suppressMessages(df_vpcstats(sim_na))
+    expect_null(out$config$loq)
+    expect_false("sim_prop_blq_med" %in% names(out$stats))
+    expect_no_warning(summary(out))
+    expect_no_warning(plot_vpc_cont(out))
+  }
+})
+
 test_that("summary.vpc_stats output is stable (snapshot)", {
   ## Snapshots `summary()` rather than `print()` because `summary()` skips
   ## the head preview: it emits the run config, the column-group structure,

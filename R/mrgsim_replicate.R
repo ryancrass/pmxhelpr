@@ -224,9 +224,9 @@ check_params <- function(params, model, data, replicates, call = rlang::caller_e
   if (ncol(params) == 0) {
     pmx_abort("{.arg params} must have at least one parameter column.", "bad_arg", call = call)
   }
-  bad_type <- names(params)[!vapply(params, function(x) is.numeric(x) && !anyNA(x), logical(1))]
+  bad_type <- names(params)[!vapply(params, function(x) is.numeric(x) && all(is.finite(x)), logical(1))]
   if (length(bad_type) > 0) {
-    pmx_abort("{.arg params} column{?s} {.var {bad_type}} must be numeric with no missing values.",
+    pmx_abort("{.arg params} column{?s} {.var {bad_type}} must be finite numeric with no missing values.",
               "bad_arg", call = call)
   }
   unknown <- setdiff(names(params), names(mrgsolve::param(model)))

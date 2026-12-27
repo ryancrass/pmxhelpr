@@ -268,6 +268,10 @@ test_that("params is validated", {
                "needs one per replicate", class = "pmxhelpr_error_bad_arg")
   expect_error(sim(params = data.frame(TVCL = c(10, NA))), "no missing values",
                class = "pmxhelpr_error_bad_arg")
+  expect_error(sim(params = data.frame(TVCL = c(10, Inf))), "finite numeric",
+               class = "pmxhelpr_error_bad_arg")
+  expect_error(sim(params = data.frame(TVCL = c(10, -Inf))), "finite numeric",
+               class = "pmxhelpr_error_bad_arg")
   expect_error(sim(params = data.frame(TVCL = c("a", "b"))), "numeric",
                class = "pmxhelpr_error_bad_arg")
   expect_error(sim(params = data.frame(TVCL = 1)[, 0, drop = FALSE]), "at least one",

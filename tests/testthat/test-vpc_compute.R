@@ -642,6 +642,8 @@ test_that("bin_breaks is validated and is a pipeline-only argument", {
   for (bad in list(5, c(0, 5, 2), c(0, 0, 5), c(0, NA, 5), c(0, Inf), "0,24")) {
     expect_error(df_vpcstats(testsim_raw, bin_breaks = bad), class = "pmxhelpr_error_bad_arg")
   }
+  expect_error(df_vpcstats(testsim_raw, bin_breaks = c(500, 600)),
+               "No records fall within", class = "pmxhelpr_error_bad_data")
   vs <- df_vpcstats(testsim_raw)
   expect_error(plot_vpc_cont(vs, bin_breaks = c(0, 24, 168)), "bin_breaks")
   expect_error(plot_vpc_cens(df_vpcstats(testsim_raw, loq = 1), bin_breaks = c(0, 24, 168)),

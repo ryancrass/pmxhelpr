@@ -205,6 +205,15 @@ vpc_interval_bins <- function(data, bin_breaks, rep_var_str, strat_var_str = NUL
   }
 
   outside <- is.na(low)
+  if (all(outside)) {
+    range_txt <- if (is.function(bin_breaks)) {
+      "no finite times"
+    } else {
+      paste0(min(bin_breaks), "-", max(bin_breaks))
+    }
+    pmx_abort("No records fall within {.arg bin_breaks} ({range_txt}).",
+              "bad_data", call = call)
+  }
   if (any(outside)) {
     n_out <- sum(outside & first_rep)
     range_txt <- if (is.function(bin_breaks)) {

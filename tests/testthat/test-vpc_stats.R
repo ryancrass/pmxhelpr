@@ -415,6 +415,11 @@ test_that("summary.vpc_stats PI coverage counts every observation when there is 
   expect_equal(nrow(cov$bins), nrow(out$stats) * 2)
   expect_equal(nrow(cov$strata), length(unique(out$stats$FOOD)) * 2)
   expect_equal(cov$overall$pcvpc, c(FALSE, TRUE))
+  ## Rows are ordered by stratum, then bin (matching stats and ci_coverage$bins),
+  ## while BIN_MID stays the leading column.
+  expect_equal(names(cov$bins)[1:3], c("BIN_MID", "FOOD", "pcvpc"))
+  expect_equal(cov$bins$FOOD[!cov$bins$pcvpc], out$stats$FOOD)
+  expect_equal(cov$bins$BIN_MID[!cov$bins$pcvpc], out$stats$BIN_MID)
   expect_equal(cov$overall$n_obs[1], sum(out$stats$obs_n))
   expect_true(all(cov$bins$n_below + cov$bins$n_above <= cov$bins$n_obs))
   ## Overall is the sum of the strata.

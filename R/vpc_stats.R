@@ -581,9 +581,9 @@ vpc_pi_coverage <- function(stats, obs, strat_var, loq) {
     count(TRUE, obs$PC_OBSDV, stats$pc_sim_low_med, stats$pc_sim_hi_med,
           tally(!is.na(obs$PC_OBSDV)), 0L)
   )
-  bins <- dplyr::arrange(bins, dplyr::across(dplyr::all_of(c(strat_var, .vpc_bin_col, "pcvpc"))))
+  bins_out <- pi_coverage_shares(bins, c(strat_var, .vpc_bin_col))
   list(
-    bins    = pi_coverage_shares(bins, keys),
+    bins    = as.data.frame(dplyr::relocate(bins_out, dplyr::all_of(keys))),
     strata  = if (!is.null(strat_var)) pi_coverage_shares(bins, strat_var),
     overall = pi_coverage_shares(bins, NULL)
   )

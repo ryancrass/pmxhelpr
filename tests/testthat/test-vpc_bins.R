@@ -111,6 +111,22 @@ test_that("function bin_breaks run per stratum; numeric breaks are shared", {
   expect_equal(sp_first$BIN_MID[sp_first$S1 == "a"],   first$BIN_MID[first$FOOD == 1])
 })
 
+test_that("a stratum observed at a single time is one bin", {
+  sim <- sim_pk(5, carry_out = "FOOD")
+  sim$TIME[sim$FOOD == 1] <- 4
+  n_fed <- sum(sim$SIM == 1 & sim$EVID == 0 & sim$FOOD == 1)
+  for (bins in list(bins_kmeans(3), bins_quantile(3), bins_equal(3))) {
+    out <- df_vpcstats(sim, loq = 1, strat_var = FOOD, bin_breaks = bins)
+    fed <- out$stats[out$stats$FOOD == 1, ]
+    expect_equal(nrow(fed), 1L)
+    expect_equal(c(fed$BIN_LOW, fed$BIN_MID, fed$BIN_HI), c(4, 4, 4))
+    expect_equal(fed$obs_n, n_fed)
+    expect_equal(out$config$bin_breaks[["1"]], c(4, 4))
+    expect_gt(sum(out$stats$FOOD == 0), 1L)
+  }
+  expect_no_error(ggplot2::ggplot_build(plot_vpc_cont(out, bin_style = "rect")))
+})
+
 test_that("interval-binned stats carry BIN_LOW and BIN_HI around BIN_MID", {
   sim <- sim_pk(5)
   out <- df_vpcstats(sim, loq = 1, bin_breaks = bins_quantile(5))

@@ -43,7 +43,8 @@ that is dense early and sparse late.
 
 With \code{strat_var}, the binning function runs on each stratum's times, so
 the bins can differ by stratum. The outer breaks are widened to the
-data's time range, so no record is dropped.
+data's time range, so no record is dropped. A stratum observed at a single
+time is one bin.
 }
 \examples{
 times <- c(0.5, 1, 1, 2, 4, 4, 8, 24, 24, 48, 72, 168)

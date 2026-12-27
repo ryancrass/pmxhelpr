@@ -88,6 +88,13 @@
   `colors = c(FOOD = "red")` colours one covariate, and `colors = c(point =
   "red")` sets the role colour without switching covariate colouring off (it
   previously did, with a warning).
+* Some invalid inputs that were accepted are now errors:
+  * `df_doseprop()` and `plot_doseprop()` reject duplicate values in
+    `metrics`.
+  * A `style_*()` preset rejects an unnamed vector for a per-series field
+    (e.g. `colors = c("red", "blue")`): name the entries or pass a palette
+    `function(n)`.
+  * `replicates` and `seed` in `df_mrgsim_replicate()` must be length 1.
 * pmxhelpr now requires R >= 4.3 and ggplot2 >= 4.0.0. With an older R or
   ggplot2, adding a scale or layer to a VPC plot (e.g.
   `plot_vpc_cont(...) + scale_y_log10()`) failed with "non-numeric argument
@@ -100,9 +107,22 @@
 * `plot_vpc_cens()` and `plot_build_vpc(type = "cens")` ignore the style's
   `logy`, with a warning, instead of failing with "'from' must be a finite
   number"; so does `restyle_plot(logy = TRUE)` on a censored VPC.
-* Consistency updates and drift tests for the internal package datasets 
- (`data_sad`, `data_sad_nca`, `data_sad_pkfit`) and model files (`pkmodel` and
- `pdmodel`). `?model_mread_load` now describes the bundled models.
+* Stratified continuous VPCs draw the LLOQ reference line in every panel. A
+  stratum whose observations were all BLQ previously had no line.
+* An `LLOQ` column that is `NA` on every observation row is treated as no LOQ
+  source in `df_vpcstats()` and the VPC plots: `config$loq` is `NULL` rather
+  than empty.
+* The bundled models and example datasets are consistent with each other,
+  with drift tests to keep them so. `?model_mread_load` now describes the
+  models.
+  * `pdmodel`: `Q` used `TVCL` in place of `TVQ`, and `DVPK` was not built
+    from the PK concentration (`IPREDPK`). Both are fixed.
+  * `pkmodel` and `pdmodel` drop the unused `TRANS2` compartment, so the
+    `PD` compartment of `pdmodel` is now number 5 (was 6).
+  * `data_sad` and the datasets derived from it (`data_sad_nca`,
+    `data_sad_pkfit`, `data_sad_pkforest`, `data_sad_pkforest_sim`) are
+    regenerated with the model's dose-dependent bioavailability, so their
+    values differ from 0.8.1.
 
 # pmxhelpr 0.8.1
 

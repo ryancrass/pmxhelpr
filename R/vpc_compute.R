@@ -157,6 +157,7 @@ df_vpcpreprocess <- function(data, time_var_str, ntime_var_str,
 ##   stratum (once overall when unstratified). Its breaks are sorted,
 ##   de-duplicated, and their outer edges stretched to the stratum's time
 ##   range, so only records with no TIME are dropped.
+##   A stratum observed at a single time is one bin at that time.
 ## The resolved breaks ride along as attr "bin_breaks": one numeric vector,
 ## or a list named by stratum when a function ran per stratum.
 vpc_interval_bins <- function(data, bin_breaks, rep_var_str, strat_var_str = NULL,
@@ -186,6 +187,13 @@ vpc_interval_bins <- function(data, bin_breaks, rep_var_str, strat_var_str = NUL
       values <- if (length(strat_var_str) == 1L) level else
         vapply(data[rows[1], strat_var_str, drop = FALSE], as.character, "")
       paste(strat_var_str, "=", values, collapse = ", ")
+    }
+    ## A stratum observed at one time has no range to cut: it is one bin
+    ## at that time (the bins_*() helpers return the time twice, which
+    ## de-duplicates to a single break).
+    if (is.numeric(resolved) && length(resolved) == 1L && is.finite(resolved) &&
+        length(unique(times)) == 1L) {
+      resolved <- rep(times[1], 2)
     }
     check_resolved_breaks(resolved, stratum, call = call)
     resolved[1] <- min(resolved[1], times)

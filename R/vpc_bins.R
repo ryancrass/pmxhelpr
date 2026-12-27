@@ -14,7 +14,8 @@
 #'
 #' With `strat_var`, the binning function runs on each stratum's times, so
 #' the bins can differ by stratum. The outer breaks are widened to the
-#' data's time range, so no record is dropped.
+#' data's time range, so no record is dropped. A stratum observed at a single
+#' time is one bin.
 #'
 #' @param n Maximum number of bins. Tied times can give fewer. When `n` is
 #'    not below the number of distinct times, each time is its own bin, with a

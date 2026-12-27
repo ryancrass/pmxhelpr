@@ -146,6 +146,10 @@ df_doseprop <- function(data,
     pmx_abort("{.arg metrics} is required: a character vector of values in {.var {metric_name_var_str}} to analyze.",
               "bad_arg")
   }
+  if (anyDuplicated(metrics)) {
+    dups <- unique(metrics[duplicated(metrics)])
+    pmx_abort("{.arg metrics} contains duplicate value{?s}: {.val {dups}}.", "bad_arg")
+  }
   check_levelsinvar(data, metric_name_var_str, metrics, "metric_name_var", "metrics")
   check_loglog_args(method, ci, sigdigits)
 

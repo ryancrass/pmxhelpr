@@ -154,6 +154,13 @@ test_that("Error if variables specified in argument `metrics` are not levels in 
                regexp = "`metrics` must be levels of variable `metric_name_var`")
 })
 
+test_that("Error if `metrics` contains duplicate values", {
+  expect_error(df_doseprop(data_sad_nca, metrics = c("cmax", "cmax")),
+               regexp = "duplicate", class = "pmxhelpr_error_bad_arg")
+  expect_error(plot_doseprop(data_sad_nca, metrics = c("cmax", "cmax")),
+               regexp = "duplicate", class = "pmxhelpr_error_bad_arg")
+})
+
 test_that("Error if variable specified in `metric_name_var` is not in `data`", {
   expect_error(plot_doseprop(data_sad_nca, metrics = c("aucinf.obs", "cmax"), metric_name_var = "METRIC"),
                regexp = "`metric_name_var` must name variable.*in `data`")

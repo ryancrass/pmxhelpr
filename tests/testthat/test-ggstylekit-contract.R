@@ -39,13 +39,26 @@ test_that("every ggstylekit function pmxhelpr calls is exported", {
 test_that("style_spec() leaves unset fields NULL and stores maps as given", {
   s <- ggstylekit::style_spec()
   expect_s3_class(s, "ggstylekit_style_spec")
-  read_fields <- c(map_fields, "errorbar_width", "logy", "legend.title.position",
-                   "legend.title.hjust", "facet_scales", "facet_nrow", "facet_ncol")
+  read_fields <- c(map_fields, "errorbar_width", "logx", "logy", "xbreaks",
+                   "legend.title.position", "legend.title.hjust",
+                   "facet_scales", "facet_nrow", "facet_ncol")
   for (f in read_fields) expect_null(s[[f]], label = f)
   expect_identical(ggstylekit::style_spec(colors = c(a = "red"))$colors, c(a = "red"))
   expect_identical(ggstylekit::style_spec(linewidths = c(a = 0.5))$linewidths, c(a = 0.5))
   pal <- function(n) rep("red", n)
   expect_true(is.function(ggstylekit::style_spec(colors = pal)$colors))
+  expect_true(is.function(ggstylekit::style_spec(xbreaks = breaks_time())$xbreaks))
+})
+
+test_that("with_defaults() pins named entries onto a palette via ggstylekit_pins", {
+  pal <- function(n) rep("blue", n)
+  merged <- ggstylekit::with_defaults(
+    ggstylekit::style_spec(colors = c(point = "red")),
+    ggstylekit::style_spec(colors = pal)
+  )$colors
+  expect_true(is.function(merged))
+  expect_identical(attr(merged, "ggstylekit_pins", exact = TRUE), c(point = "red"))
+  expect_identical(pmxhelpr:::map_pins(merged), c(point = "red"))
 })
 
 test_that("restyle_plot() and reveal() are S3 generics with the pmx_vpc_plot methods", {

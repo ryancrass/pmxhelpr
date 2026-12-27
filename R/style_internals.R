@@ -11,10 +11,10 @@
 # linetypes, ...) are keyed by these names; `style_plot()` fills the aesthetics
 # each tagged layer's geom owns.
 #
-# A few layers are built inline instead of tagged: the VPC ribbons (the builder
-# is all-inline by design), the LLOQ line (its label maps to a manual linetype
-# scale), and the `plot_vpc_legend()` proxies. Their fixed aesthetics are read
-# out of the style_spec via `ggstylekit::series_aes()`; inline aesthetics take precedence
+# A few layers are built inline instead of tagged: the forest `ref_band`
+# annotation, the LLOQ line (its label maps to a manual linetype scale), and
+# the `plot_vpc_legend()` proxies. Their fixed aesthetics are read out of the
+# style_spec via `ggstylekit::series_aes()`; inline aesthetics take precedence
 # over ggstylekit's entity base fields, so `style_plot()` leaves them as set.
 # ---------------------------------------------------------------------------
 

@@ -139,7 +139,8 @@ df_vpcstats <- function(data,
   pred_var_str   <- resolve_var(rlang::enquo(pred_var), cols = data_cols)
   sim_dv_var_str <- resolve_var(rlang::enquo(sim_dv_var), cols = data_cols)
   obs_dv_var_str <- resolve_var(rlang::enquo(obs_dv_var), cols = data_cols)
-  strat_var_str  <- resolve_var(rlang::enquo(strat_var), nullable = TRUE, cols = data_cols)
+  strat_var_str  <- resolve_var(rlang::enquo(strat_var), nullable = TRUE,
+                                cols = data_cols, multiple = TRUE)
   rep_var_q <- rlang::enquo(rep_var)
   if (use_deprecated_arg(!missing(irep_name), !missing(rep_var), "df_vpcstats",
                          "irep_name", "rep_var")) {

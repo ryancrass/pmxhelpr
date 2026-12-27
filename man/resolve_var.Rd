@@ -4,7 +4,13 @@
 \alias{resolve_var}
 \title{Internal helper: Resolve function input conflicts to standard internal string constants}
 \usage{
-resolve_var(quo, nullable = FALSE, cols = NULL, call = rlang::caller_env())
+resolve_var(
+  quo,
+  nullable = FALSE,
+  cols = NULL,
+  multiple = FALSE,
+  call = rlang::caller_env()
+)
 }
 \arguments{
 \item{quo}{Function argument as a quosure (wrapped in rlang::ensym)}
@@ -16,10 +22,16 @@ Default is \code{FALSE}.}
 model's outputs), so a bare name matching one of them is never replaced
 by a same-named variable. \code{NULL} (default) skips that check.}
 
+\item{multiple}{Logical. When \code{FALSE} (default), the resolved value (unless
+\code{NULL} with \code{nullable = TRUE}) must be a single non-empty, non-\code{NA}
+string. Set \code{TRUE} for arguments that accept multiple columns (e.g.
+\code{strat_var}).}
+
 \item{call}{The call reported in the error.}
 }
 \value{
-A character vector of column names, usually length 1.
+A character vector of column names (length 1 unless \code{multiple = TRUE}),
+or \code{NULL} when \code{nullable = TRUE}.
 }
 \description{
 Resolves a column argument to a string, in this order: a string literal is
@@ -34,7 +46,8 @@ f <- function(x = DV) pmxhelpr:::resolve_var(rlang::enquo(x))
 f()
 f("ODV")
 f(CONC)
-f(c(FOOD, "DOSE"))
+fm <- function(x) pmxhelpr:::resolve_var(rlang::enquo(x), multiple = TRUE)
+fm(c(FOOD, "DOSE"))
 
 }
 \keyword{internal}

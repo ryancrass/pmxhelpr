@@ -792,6 +792,12 @@ test_that("strat_var rejects more than two or repeated variables", {
                class = "pmxhelpr_error_bad_arg")
   expect_error(df_vpcstats(sim, strat_var = c(DOSE, DOSE)), "twice",
                class = "pmxhelpr_error_bad_arg")
+  expect_error(df_vpcstats(sim, strat_var = character(0)),
+               class = "pmxhelpr_error_bad_arg")
+  expect_error(df_vpcstats(sim, strat_var = NA_character_),
+               class = "pmxhelpr_error_bad_arg")
+  expect_error(df_vpcstats(sim, strat_var = ""),
+               class = "pmxhelpr_error_bad_arg")
 })
 
 test_that("summary() coverage tables carry both strat columns", {

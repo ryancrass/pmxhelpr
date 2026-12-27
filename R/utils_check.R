@@ -158,6 +158,10 @@ check_single_cmt <- function(data, name = "data") {
 ## grid), never repeated.
 check_strat_var <- function(x, call = rlang::caller_env()) {
   if (is.null(x)) return(invisible(NULL))
+  if (!is.character(x) || length(x) == 0L || anyNA(x) || any(!nzchar(x))) {
+    pmx_abort("{.arg strat_var} must name one or two variables, or be {.code NULL}.",
+              "bad_arg", call = call)
+  }
   if (length(x) > 2L) {
     pmx_abort(c(
       "{.arg strat_var} takes one or two variables, not {length(x)}.",

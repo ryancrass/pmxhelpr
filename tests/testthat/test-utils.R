@@ -121,17 +121,33 @@ test_that("resolve_var resolves variable containing string", {
   expect_equal(pmxhelpr:::resolve_var(rlang::quo(val)), "DOSE")
 })
 
-test_that("resolve_var resolves each element of a c() call", {
-  expect_equal(pmxhelpr:::resolve_var(rlang::quo(c(FOOD, DOSE))), c("FOOD", "DOSE"))
-  expect_equal(pmxhelpr:::resolve_var(rlang::quo(c(FOOD, "DOSE"))), c("FOOD", "DOSE"))
-  expect_equal(pmxhelpr:::resolve_var(rlang::quo(c("FOOD", "DOSE"))), c("FOOD", "DOSE"))
+test_that("resolve_var resolves each element of a c() call when multiple = TRUE", {
+  expect_equal(pmxhelpr:::resolve_var(rlang::quo(c(FOOD, DOSE)), multiple = TRUE), c("FOOD", "DOSE"))
+  expect_equal(pmxhelpr:::resolve_var(rlang::quo(c(FOOD, "DOSE")), multiple = TRUE), c("FOOD", "DOSE"))
+  expect_equal(pmxhelpr:::resolve_var(rlang::quo(c("FOOD", "DOSE")), multiple = TRUE), c("FOOD", "DOSE"))
   ## each element follows the cols rule: a column name beats a same-named variable
   FOOD <- "WTBL"
   v <- "ODV"
-  expect_equal(pmxhelpr:::resolve_var(rlang::quo(c(FOOD, v)), cols = c("FOOD", "ODV")),
+  expect_equal(pmxhelpr:::resolve_var(rlang::quo(c(FOOD, v)), cols = c("FOOD", "ODV"), multiple = TRUE),
                c("FOOD", "ODV"))
-  f <- function(x) pmxhelpr:::resolve_var(rlang::enquo(x), cols = "DOSE")
+  f <- function(x) pmxhelpr:::resolve_var(rlang::enquo(x), cols = "DOSE", multiple = TRUE)
   expect_equal(f(c(DOSE, FOOD)), c("DOSE", "WTBL"))
+})
+
+test_that("resolve_var rejects multi-column, empty, and NA specs when multiple = FALSE", {
+  expect_error(pmxhelpr:::resolve_var(rlang::quo(c(FOOD, DOSE))),
+               class = "pmxhelpr_error_bad_arg")
+  expect_error(pmxhelpr:::resolve_var(rlang::quo(c("FOOD", "DOSE"))),
+               class = "pmxhelpr_error_bad_arg")
+  expect_error(pmxhelpr:::resolve_var(rlang::quo(character(0))),
+               class = "pmxhelpr_error_bad_arg")
+  expect_error(pmxhelpr:::resolve_var(rlang::quo(NA_character_)),
+               class = "pmxhelpr_error_bad_arg")
+  expect_error(pmxhelpr:::resolve_var(rlang::quo("")),
+               class = "pmxhelpr_error_bad_arg")
+  d <- dplyr::filter(data_sad, CMT == 2)
+  expect_error(plot_dvtime(d, dv_var = c(ODV, LDV)),
+               class = "pmxhelpr_error_bad_arg")
 })
 
 test_that("resolve_var: a bare name found in cols is that column, not a same-named variable", {

@@ -74,12 +74,13 @@ time_breaks <- function(limits, steps, n) {
   lo <- min(limits)
   hi <- max(limits)
   if (lo == hi) return(lo)
-  n_breaks <- function(step) floor(hi / step) - ceiling(lo / step) + 1
-  if (n_breaks(steps[1]) < 3) {
+  pretty_breaks <- function() {
     breaks <- pretty(c(lo, hi), n = min(n, 5))
     tol <- 1e-8 * (hi - lo)
-    return(breaks[breaks >= lo - tol & breaks <= hi + tol])
+    breaks[breaks >= lo - tol & breaks <= hi + tol]
   }
+  n_breaks <- function(step) floor(hi / step) - ceiling(lo / step) + 1
+  if (n_breaks(steps[1]) < 3) return(pretty_breaks())
   fits <- steps[n_breaks(steps) <= n]
   step <- if (length(fits) > 0) {
     fits[1]
@@ -89,7 +90,10 @@ time_breaks <- function(limits, steps, n) {
     while (n_breaks(k * largest) > n) k <- k + 1
     k * largest
   }
-  seq(ceiling(lo / step), floor(hi / step)) * step
+  first <- ceiling(lo / step)
+  last <- floor(hi / step)
+  if (first > last) return(pretty_breaks())
+  seq(first, last) * step
 }
 
 

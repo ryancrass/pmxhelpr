@@ -138,3 +138,17 @@ test_that("a span too short for the smallest step falls back to pretty breaks", 
   expect_equal(breaks_time()(c(0, 1)), c(0, 0.5, 1))
   expect_equal(breaks_time("days")(c(0, 2)), 0:2)
 })
+
+test_that("breaks_time() falls back to pretty breaks when the chosen step has no multiple in range", {
+  cases <- list(
+    list(unit = "days",  n = 2, limits = c(1, 6)),
+    list(unit = "hours", n = 2, limits = c(1, 5000)),
+    list(unit = "hours", n = 2, limits = c(8100, 12000))
+  )
+  for (case in cases) {
+    b <- breaks_time(case$unit, n = case$n)(case$limits)
+    expect_gt(length(b), 0)
+    expect_false(is.unsorted(b, strictly = TRUE))
+    expect_true(all(b >= case$limits[1] & b <= case$limits[2]))
+  }
+})

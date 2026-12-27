@@ -114,8 +114,8 @@ plot_gof(data = plot_data, dv_var = "ODV", dosenorm = TRUE, dose_var = DOSE) +
 Although, generally population goodness-of-fit plots are stratified by study design (extrinsic) factors (e.g., Dose and Food Status) in order to assess the adequacy of model fit in each unique study condition.
 
 ```{r plot-popgof-dosegrp, fig.height=4, fig.width=6, message=FALSE, warning=FALSE}
-plot_gof(data = plot_data, dv_var = "ODV") +
-  scale_x_continuous(breaks = c(0, 24, 72, 120, 168)) +
+plot_gof(data = plot_data, dv_var = "ODV",
+         style = style_gof(xbreaks = c(0, 24, 72, 120, 168))) +
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") +
   facet_wrap(~`Dose and Food`, scales = "free")
 ```
@@ -141,8 +141,8 @@ Some analysts prefer to only overlay the "typical value" in these plots and excl
 
 ```{r plot-gof-shown, fig.height=4, fig.width=6, message=FALSE, warning=FALSE}
 plot_gof(data = plot_data, dv_var = "ODV",
-         shown = plot_gof_shown(ipred = FALSE)) +
-  scale_x_continuous(breaks = c(0, 24, 72, 120, 168)) +
+         shown = plot_gof_shown(ipred = FALSE),
+         style = style_gof(xbreaks = c(0, 24, 72, 120, 168))) +
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") +
   facet_wrap(~`Dose and Food`, scales = "free")
 ```
@@ -151,8 +151,8 @@ The observed data points can also be removed with `obs = FALSE`. Notice how diff
 
 ```{r plot-popgof-dosegrp-noobs, fig.height=4, fig.width=6, message=FALSE, warning=FALSE}
 plot_gof(data = plot_data, dv_var = "ODV",
-         shown = plot_gof_shown(obs = FALSE)) +
-  scale_x_continuous(breaks = c(0, 24, 72, 120, 168)) +
+         shown = plot_gof_shown(obs = FALSE),
+         style = style_gof(xbreaks = c(0, 24, 72, 120, 168))) +
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") +
   facet_wrap(~`Dose and Food`, scales = "free") 
 ```
@@ -161,13 +161,13 @@ The `shown` object can be stored and reused across multiple `plot_gof()` calls t
 ```{r gof-shown-reuse, eval=FALSE}
 my_shown <- plot_gof_shown(ipred = FALSE)
 
-plot_gof(filter(plot_data, FOOD == 0), dv_var = ODV, shown = my_shown) +
-  scale_x_continuous(breaks = c(0, 24, 72, 120, 168)) +
+plot_gof(filter(plot_data, FOOD == 0), dv_var = ODV, shown = my_shown,
+         style = style_gof(xbreaks = c(0, 24, 72, 120, 168))) +
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") + 
   facet_wrap(~`Dose and Food`, scales = "free")  
 
-plot_gof(filter(plot_data, FOOD == 1), dv_var = ODV, shown = my_shown) +
-  scale_x_continuous(breaks = c(0, 24, 72, 120, 168)) +
+plot_gof(filter(plot_data, FOOD == 1), dv_var = ODV, shown = my_shown,
+         style = style_gof(xbreaks = c(0, 24, 72, 120, 168))) +
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") + 
   facet_wrap(~`Dose and Food`, scales = "free")
 ```
@@ -185,8 +185,8 @@ If the `log_y` argument is used to generate semi-log plots along with `show_capt
 
 ```{r plot-popgof-dosegrp-meansd, fig.height=4, fig.width=6, message=FALSE, warning=FALSE}
 plot_gof(data = plot_data, dv_var = "ODV", cent = "mean_sdl",
-         log_y = TRUE) +
-  scale_x_continuous(breaks = c(0, 24, 72, 120, 168)) +
+         log_y = TRUE,
+         style = style_gof(xbreaks = c(0, 24, 72, 120, 168))) +
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") + 
   facet_wrap(~`Dose and Food`, scales = "free")
 ```
@@ -194,8 +194,8 @@ plot_gof(data = plot_data, dv_var = "ODV", cent = "mean_sdl",
 The caption will *NOT* update if a new axis is added to the plot object outside of `plot_gof()` with `scale_y_log10()`.
 
 ```{r plot-popgof-dosegrp-logscale, fig.height=4, fig.width=6, message=FALSE, warning=FALSE}
-plot_gof(data = plot_data, dv_var = "ODV", cent = "mean_sdl") +
-  scale_x_continuous(breaks = c(0, 24, 72, 120, 168)) +
+plot_gof(data = plot_data, dv_var = "ODV", cent = "mean_sdl",
+         style = style_gof(xbreaks = c(0, 24, 72, 120, 168))) +
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") + 
   facet_wrap(~`Dose and Food`, scales = "free") +
   scale_y_log10()
@@ -269,16 +269,16 @@ Say we want to add points at the binned values for the central tendency lines. T
 
 ```{r new-style}
 gof_new_style <- style_gof(
-  shapes = c(cent_point = 16),
-  alphas = c(cent_point = 1),
-  sizes  = c(cent_point = 1.5)
+  shapes  = c(cent_point = 16),
+  alphas  = c(cent_point = 1),
+  sizes   = c(cent_point = 1.5),
+  xbreaks = c(0, 24, 72, 120, 168)
 )
 ```
 
 ```{r plot-popgof-new-style, fig.height=4, fig.width=6, message=FALSE, warning=FALSE}
 plot_gof(data = plot_data, dv_var = "ODV", cent = "mean",
             log_y = TRUE, style = gof_new_style) +
-  scale_x_continuous(breaks = c(0, 24, 72, 120, 168)) + 
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") +
   facet_wrap(~`Dose and Food`, scales = "free") 
 ```

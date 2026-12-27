@@ -244,9 +244,9 @@ from `mrgsolve::mrgsim()` at all timepoints; therefore, we will filter on input
 to mimic this common scenario.
 
 ```{r plot-gof, fig.width=8, fig.height=5, warning=FALSE, message=FALSE}
-plot_gof(data = filter(data_gof, MDV == 0), dv_var = ODV, log_y = TRUE) +
+plot_gof(data = filter(data_gof, MDV == 0), dv_var = ODV, log_y = TRUE,
+         style = style_gof(xlims = c(0, 168), xbreaks = c(0, 24, 72, 120, 168))) +
   facet_wrap(~Regimen) +
-  scale_x_continuous(limits = c(0, 168), breaks = c(0, 24, 72, 120, 168))+
   labs(y = "Concentration (ng/mL)", x = "Time (hours)")
 ```
 

@@ -50,8 +50,9 @@ reference:
       Per-plot-family presets returning a `ggstylekit::style_spec()` for the
       `style` argument (customize by passing fields, e.g.
       `style_dvtime(shapes = ...)`), plus the `ggstylekit` helpers
-      re-exported for surfacing variables and assembling plots: `reveal()`,
-      `combine_styled_plots()`, and `legend_spec()`.
+      re-exported for restyling, surfacing variables, labeling, and assembling
+      plots: `restyle_plot()`, `reveal()`, `place_text()`, `show_layer_ids()`,
+      `show_subplot_ids()`, `combine_styled_plots()`, and `legend_spec()`.
     contents:
       - style_dvtime
       - style_dvconc

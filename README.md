@@ -125,10 +125,12 @@ the prefix indicates what the function returns:
   - `df_mrgsim_replicate()` — simulated replicates of an input dataset
     via `mrgsolve`
   - `df_vpcstats()` — VPC summary statistics
-  - `plot_vpc_cont()` — VPC plot for continuous data range from
-    simulated data with exact time bins
-  - `plot_vpc_cens()` — VPC plot for censored data range from simulated
-    data with exact time bins
+  - `plot_vpc_cont()` — VPC plot for continuous data, binned by nominal
+    time or time interval (`bin_breaks`)
+  - `plot_vpc_cens()` — VPC plot for censored (BLQ-proportion) data,
+    binned by nominal time or time interval (`bin_breaks`)
+  - `bins_kmeans()`, `bins_quantile()`, `bins_equal()` —
+    interval-binning functions for `bin_breaks`
   - `plot_vpc_legend()` — legend for a VPC plot
 
 ### Model Application
@@ -150,6 +152,8 @@ a corresponding `style_*()` preset that returns a
   the matching plot function
 - `plot_vpc_shown()` / `plot_gof_shown()` — control which VPC / GOF
   layers are visible via the `shown` argument
+- `breaks_time()` — natural time-unit axis breaks (used by default on
+  time-axis plots via `time_unit`)
 
 Styling is based on *maps* for plot aesthetics, which are keyed by
 *roles* in the output plot (e.g. `obs_point`, `cent_line`,
@@ -157,9 +161,11 @@ Styling is based on *maps* for plot aesthetics, which are keyed by
 (`colors`, `shapes`, `sizes`, `linetypes`, `linewidths`, `alphas`) are
 keyed by *role*, and only the *roles* specified override the defaults.
 
-Additional variables in the dataset can be surfaced after the fact with
-`reveal()`, legends are described with `legend_spec()`, and styled plots
-are assembled with `combine_styled_plots()`.
+Finished plots can be adjusted after the fact with `restyle_plot()`,
+additional variables can be surfaced with `reveal()`, labels can be
+placed with `place_text()` (`show_layer_ids()` / `show_subplot_ids()`),
+legends are described with `legend_spec()`, and styled plots are
+assembled with `combine_styled_plots()`.
 
 ### S3 Class System
 
@@ -344,7 +350,6 @@ plot_obj_cens <- plot_vpc_cens(
   data = simout,
   strat_var = "DOSE"
 ) +
-scale_x_continuous(breaks = c(0,24,72,120,168)) +
 labs(y = "Proportion BLQ", x = "Time (hours)")
 
 plot_obj_cens
@@ -367,7 +372,6 @@ plot_obj_food <- plot_vpc_cont(
   strat_var = "Food",
   pcvpc = TRUE
 ) + 
- scale_x_continuous(breaks = c(0,24,72,120,168)) +
  scale_y_log10(guide = "axis_logticks") +
  labs(y = "Pred-corrected Conc. (ng/mL)", x = "Time (hours)")
 

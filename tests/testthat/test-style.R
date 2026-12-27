@@ -109,3 +109,12 @@ test_that("resolve_style aborts on a non-style_spec `style`", {
   expect_error(pmxhelpr:::resolve_style("blue", style_dvtime),
                regexp = "Got <character>")
 })
+
+test_that("style presets reject unnamed or partially unnamed map overrides", {
+  expect_error(style_dvconc(colors = c("red", "blue")),
+               class = "pmxhelpr_error_bad_style")
+  expect_error(style_dvconc(colors = c(loess = "red", "blue")),
+               class = "pmxhelpr_error_bad_style")
+  expect_error(style_vpc(shapes = 16),
+               class = "pmxhelpr_error_bad_style")
+})

@@ -150,6 +150,10 @@ build_style <- function(defaults, overrides = list(), level_maps = character(),
     } else if (is.function(ov) || is.function(base)) {
       merged[[nm]] <- merge_palette_map(nm, ov, base)
     } else {
+      if (length(ov) > 0L && (is.null(names(ov)) || anyNA(names(ov)) || any(!nzchar(names(ov))))) {
+        pmx_abort("{.arg {nm}} must be a named vector or a palette {.code function(n)}.",
+                  "bad_style", call = call)
+      }
       base[names(ov)] <- ov            # entry-wise merge; override wins per key
       merged[[nm]] <- base
     }

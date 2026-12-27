@@ -1406,3 +1406,20 @@ test_that("plot_build_forest() with style_forest_pumas() colors capped bars and 
   expect_equal(built$data[[which(is_pt)[1]]]$colour, built$data[[which(is_eb)]]$colour)
   expect_true(all(built$data[[which(is_pt)[1]]]$colour %in% style_forest_pumas()$colors(7)))
 })
+
+test_that("forest_color_plan() skips calling the palette when every covariate is pinned", {
+  strict_pal <- function(n) {
+    if (n < 1L) stop("n must be >= 1")
+    rep("steelblue", n)
+  }
+  pinned <- ggstylekit::with_defaults(
+    ggstylekit::style_spec(colors = c(FOOD = "red", WTBL = "green")),
+    ggstylekit::style_spec(colors = strict_pal)
+  )$colors
+  st <- ggstylekit::set_style(style_forest(), colors = pinned)
+  p <- expect_no_error(plot_build_forest(df_forest(data_sad_pkforest),
+                                         metric = "AUCRATIO", style = st))
+  built <- ggplot2::ggplot_build(p)
+  is_eb <- vapply(p$layers, function(L) inherits(L$geom, "GeomErrorbar"), logical(1))
+  expect_setequal(unique(built$data[[which(is_eb)]]$colour), c("red", "green"))
+})

@@ -447,15 +447,18 @@ forest_color_plan <- function(plotstyle, test_data, ref_data, cov_name_var_str) 
   if (is.function(plotstyle$colors)) {
     pins <- map_pins(plotstyle$colors)
     free <- setdiff(color_levels, names(pins))
-    pal <- plotstyle$colors(length(free))
-    if (is.null(names(pal))) pal <- stats::setNames(rep_len(pal, length(free)), free)
-    if (length(free) > 0L && !any(free %in% names(pal))) {
-      pmx_warn(c(
-        "The {.arg colors} palette function returned names matching no covariate ({.val {free}}); covariates are not colored.",
-        "i" = "Return an unnamed vector, or name entries by covariate."
-      ), "ignored_arg")
+    pal <- NULL
+    if (length(free) > 0L) {
+      pal <- plotstyle$colors(length(free))
+      if (is.null(names(pal))) pal <- stats::setNames(rep_len(pal, length(free)), free)
+      if (!any(free %in% names(pal))) {
+        pmx_warn(c(
+          "The {.arg colors} palette function returned names matching no covariate ({.val {free}}); covariates are not colored.",
+          "i" = "Return an unnamed vector, or name entries by covariate."
+        ), "ignored_arg")
+      }
+      pal <- pal[setdiff(names(pal), names(pins))]
     }
-    pal <- pal[setdiff(names(pal), names(pins))]
     plotstyle <- ggstylekit::set_style(plotstyle, colors = c(pins, pal))
   }
   has_panel_color <- any(color_levels %in% names(plotstyle$colors))

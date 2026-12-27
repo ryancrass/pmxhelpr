@@ -71,7 +71,8 @@ is_pmx_stats <- function(x, strict = FALSE) {
 #'
 #' The generic dispatches on the container class:
 #' * `vpc_stats`: the bin, count and quantile columns of `stats`; the
-#'   `OBSDV`/`PC_OBSDV`/`TIME` columns of `obs`; the `n_replicates`, `ci`,
+#'   `OBSDV`/`PC_OBSDV`/`TIME`/`BIN_MID` columns of `obs`; any `strat_var`
+#'   columns in both `stats` and `obs`; the `n_replicates`, `ci`,
 #'   `pi`, `loq` and `strat_var` config keys; and the `sim_prop_blq_*`
 #'   columns when `config$loq` is set.
 #' * `doseprop_stats`: the power-model columns of `stats`, an `obs` frame

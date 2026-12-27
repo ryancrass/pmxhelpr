@@ -64,7 +64,8 @@ building one by hand with \code{\link[=pmx_stats]{pmx_stats()}}; \code{\link[=is
 The generic dispatches on the container class:
 \itemize{
 \item \code{vpc_stats}: the bin, count and quantile columns of \code{stats}; the
-\code{OBSDV}/\code{PC_OBSDV}/\code{TIME} columns of \code{obs}; the \code{n_replicates}, \code{ci},
+\code{OBSDV}/\code{PC_OBSDV}/\code{TIME}/\code{BIN_MID} columns of \code{obs}; any \code{strat_var}
+columns in both \code{stats} and \code{obs}; the \code{n_replicates}, \code{ci},
 \code{pi}, \code{loq} and \code{strat_var} config keys; and the \verb{sim_prop_blq_*}
 columns when \code{config$loq} is set.
 \item \code{doseprop_stats}: the power-model columns of \code{stats}, an \code{obs} frame

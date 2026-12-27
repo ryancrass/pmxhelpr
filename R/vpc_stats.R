@@ -655,10 +655,24 @@ validate_vpc_stats <- function(x, arg = rlang::caller_arg(x),
                    "sim_low_med", "sim_med_med", "sim_hi_med",
                    "pc_obs_low", "pc_obs_med", "pc_obs_hi",
                    "pc_sim_low_med", "pc_sim_med_med", "pc_sim_hi_med"),
-    obs_cols = c("OBSDV", "PC_OBSDV", "TIME"),
+    obs_cols = c("OBSDV", "PC_OBSDV", "TIME", .vpc_bin_col),
     config_keys = c("n_replicates", "ci", "pi", "loq", "strat_var"),
     arg = arg, call = call
   )
+
+  strat <- x$config$strat_var
+  if (!is.null(strat)) {
+    miss_stats <- setdiff(strat, colnames(x$stats))
+    if (length(miss_stats) > 0) {
+      pmx_abort("{.code {arg}$stats} is missing {.code config$strat_var} column{?s}: {.var {miss_stats}}.",
+                "bad_stats", call = call)
+    }
+    miss_obs <- setdiff(strat, colnames(x$obs))
+    if (length(miss_obs) > 0) {
+      pmx_abort("{.code {arg}$obs} is missing {.code config$strat_var} column{?s}: {.var {miss_obs}}.",
+                "bad_stats", call = call)
+    }
+  }
 
   ## Cens invariant: if df_vpcstats() was called with a LOQ source, the
   ## sim_prop_blq_* columns must be present. Catches malformed

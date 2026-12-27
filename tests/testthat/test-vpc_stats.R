@@ -477,6 +477,22 @@ test_that("validate_vpc_stats accepts a valid df_vpcstats() output", {
   expect_identical(pmxhelpr:::validate_vpc_stats(out), out)
 })
 
+test_that("validate_vpc_stats requires BIN_MID in obs and strat_var in stats and obs", {
+  out <- df_vpcstats(testsim, strat_var = "FOOD")
+  no_bin <- out
+  no_bin$obs$BIN_MID <- NULL
+  expect_error(validate_pmx_stats(no_bin), "BIN_MID", class = "pmxhelpr_error_bad_stats")
+  expect_false(is_vpc_stats(no_bin, strict = TRUE))
+
+  no_strat_stats <- out
+  no_strat_stats$stats$FOOD <- NULL
+  expect_error(validate_pmx_stats(no_strat_stats), "FOOD", class = "pmxhelpr_error_bad_stats")
+
+  no_strat_obs <- out
+  no_strat_obs$obs$FOOD <- NULL
+  expect_error(validate_pmx_stats(no_strat_obs), "FOOD", class = "pmxhelpr_error_bad_stats")
+})
+
 test_that("validate_vpc_stats rejects a non-vpc_stats object", {
   expect_error(pmxhelpr:::validate_vpc_stats(list(stats = data.frame(),
                                                   obs   = data.frame())),

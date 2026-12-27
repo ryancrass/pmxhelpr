@@ -107,6 +107,10 @@ test_that("interval-binned stats carry BIN_LOW and BIN_HI around BIN_MID", {
 test_that("a bin_breaks function that returns too few breaks errors, naming the stratum", {
   sim <- sim_pk(5, carry_out = "FOOD")
   expect_error(df_vpcstats(sim, bin_breaks = function(x) 1), class = "pmxhelpr_error_bad_arg")
+  expect_error(df_vpcstats(sim, bin_breaks = function(x) c(0, NA_real_, 24, 168)),
+               class = "pmxhelpr_error_bad_arg")
+  expect_error(df_vpcstats(sim, bin_breaks = function(x) list(0, 24)),
+               class = "pmxhelpr_error_bad_arg")
   expect_error(df_vpcstats(sim, strat_var = FOOD, bin_breaks = function(x) NA_real_),
                "for FOOD = 0")
 })

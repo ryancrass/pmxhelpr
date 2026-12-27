@@ -174,7 +174,8 @@ vpc_interval_bins <- function(data, bin_breaks, rep_var_str, strat_var_str = NUL
     if (!is.function(bin_breaks)) return(bin_breaks)
     rows <- rows_by_group[[level]]
     times <- data$TIME[rows][timed[rows]]
-    resolved <- sort(unique(bin_breaks(data$TIME[rows][timed[rows] & first_rep[rows]])))
+    raw <- bin_breaks(data$TIME[rows][timed[rows] & first_rep[rows]])
+    resolved <- if (is.numeric(raw)) sort(unique(raw), na.last = TRUE) else raw
     stratum <- if (per_stratum) {
       values <- if (length(strat_var_str) == 1L) level else
         vapply(data[rows[1], strat_var_str, drop = FALSE], as.character, "")

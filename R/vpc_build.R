@@ -262,7 +262,11 @@ plot_build_vpc_cont <- function(stats, min_bin_count, shown, vpcstyle,
       ## line.
       if (is.null(loq)) next
       lines <- if (loq_inherited && !is.null(strat_var_str) && "LOQ" %in% colnames(obs)) {
-        loq_lines(data = obs, by = strat_var_str)
+        strata_keys <- unique(as.data.frame(stats$stats)[strat_var_str])
+        out <- dplyr::left_join(strata_keys, loq_lines(data = obs, by = strat_var_str),
+                                by = strat_var_str)
+        out$yintercept[is.na(out$yintercept)] <- max(loq, na.rm = TRUE)
+        out
       } else {
         loq_lines(loq)
       }

@@ -617,3 +617,13 @@ test_that("the inherited LLOQ line is drawn per strat combination", {
   expect_equal(nrow(hl[[1]]$data), 6L)
   expect_true(all(c("FOOD", "DOSE") %in% names(hl[[1]]$data)))
 })
+
+test_that("an all-BLQ stratum still gets an LLOQ line on a stratified VPC", {
+  sim <- sim_pk(5, carry_out = "FOOD")
+  sim$MDV[sim$FOOD == 1 & sim$EVID == 0] <- 1
+  sim$OBSDV[sim$FOOD == 1 & sim$EVID == 0] <- NA_real_
+  p <- plot_vpc_cont(sim, strat_var = FOOD, loq = 1)
+  hl <- Filter(function(l) inherits(l$geom, "GeomHline"), p$layers)[[1]]$data
+  expect_setequal(hl$FOOD, c(0, 1))
+  expect_equal(hl$yintercept, c(1, 1))
+})

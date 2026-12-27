@@ -399,10 +399,13 @@ is_first_rep <- function(data, rep_var) {
 ## df_mrgsim_replicate(params = ) output. Records are matched by position
 ## within each replicate; replicates of unequal size are not compared.
 pred_varies_by_rep <- function(data, rep_var) {
-  n_rec <- sum(is_first_rep(data, rep_var))
-  if (n_rec == 0 || nrow(data) %% n_rec != 0) return(FALSE)
-  pred <- matrix(data$PRED[order(data[[rep_var]])], nrow = n_rec)
-  any(pred != pred[, 1], na.rm = TRUE)
+  rep_id <- data[[rep_var]]
+  if (nrow(data) == 0L || anyNA(rep_id)) return(FALSE)
+  rep_f <- factor(rep_id)
+  counts <- tabulate(rep_f)
+  if (length(counts) < 2L || any(counts != counts[1L])) return(FALSE)
+  pred <- matrix(data$PRED[order(rep_f)], nrow = counts[1L])
+  any(is.na(pred) != is.na(pred[, 1L])) || any(pred != pred[, 1L], na.rm = TRUE)
 }
 
 
@@ -494,55 +497,58 @@ df_vpccompute <- function(data,
                                   has_loq = !is.null(loq), pcvpc = FALSE)
 
   ## ----- Prediction-corrected  -----
-  pc_mode <- if (mode == "auto") "drop" else mode
-  data_pc <- data
-  ## SIMDV BLQ encoding is required for pc so that censoring is applied
-  ## *before* prediction-correction. Std-VPC simulated quantiles intentionally
-  ## leave SIMDV uncensored, so this encoding is pc-only.
-  if (!is.null(loq)) {
-    data_pc$SIMDV <- var_loqcens(data_pc$SIMDV, loq = data_pc$LOQ)
-  } else {
-    data_pc$SIMDV <- var_loqcens(data_pc$SIMDV, mdv = data_pc$MDV)
-  }
-  if (pc_mode == "drop") {
-    data_pc$OBSDV <- var_infna(data_pc$OBSDV)
-    data_pc$SIMDV <- var_infna(data_pc$SIMDV)
-  }
-  pc_group_vars <- c(bin_var, strat_var)
-  if ("CMT" %in% colnames(data_pc)) pc_group_vars <- c(bin_var, "CMT", strat_var)
-  data_pc <- data_pc |>
-    dplyr::group_by(dplyr::across(dplyr::all_of(pc_group_vars))) |>
-    dplyr::mutate(OBSDV = var_predcorr(.data$OBSDV, .data$PRED, lower_bound),
-                  SIMDV = var_predcorr(.data$SIMDV, .data$PRED, lower_bound)) |>
-    dplyr::ungroup()
-  ## Pass has_loq = FALSE for pc so compute_vpcstat doesn't emit
-  ## sim_prop_blq_* (LOQ has no meaning on the pc scale).
-  stats_pc_full <- compute_vpcstat(data_pc, group_vars, rep_var,
-                                      pi, ci_bounds,
-                                      has_loq = FALSE, pcvpc = TRUE)
-
-  ## Keep only the quantile columns from the pc flavor; counts, BLQ
-  ## proportions, and any sim_prop_blq carry-over are std-only.
-  stats_pc <- stats_pc_full |>
-    dplyr::select(dplyr::all_of(c(group_vars, .vpc_quantile_cols))) |>
-    dplyr::rename_with(~ paste0("pc_", .x), -dplyr::all_of(group_vars))
-
-  stats <- dplyr::left_join(stats_std, stats_pc, by = group_vars)
-
-  ## Mask pc simulated quantiles in bins with no quantifiable observations.
-  ## Per-row LOQ censoring leaves only the few above-LOQ simulated values in
-  ## these bins, so their quantiles are biased toward the LOQ and have no
-  ## observed counterpart to compare against.
-  pc_sim_cols <- paste0("pc_", .vpc_sim_quantile_cols)
-  no_quant <- (stats$obs_n - stats$obs_n_blq) == 0
-  stats[no_quant, pc_sim_cols] <- NA_real_
-
   ## PRED that differs by replicate (parameter uncertainty) has no single
-  ## typical prediction to correct by, so the pc statistics are not reported.
+  ## typical prediction to correct by, so skip the pc calculation and leave
+  ## the pc_* columns and PC_OBSDV as NA.
   pred_corrected <- !pred_varies_by_rep(data, rep_var)
-  if (!pred_corrected) {
+  if (pred_corrected) {
+    pc_mode <- if (mode == "auto") "drop" else mode
+    data_pc <- data
+    ## SIMDV BLQ encoding is required for pc so that censoring is applied
+    ## *before* prediction-correction. Std-VPC simulated quantiles intentionally
+    ## leave SIMDV uncensored, so this encoding is pc-only.
+    if (!is.null(loq)) {
+      data_pc$SIMDV <- var_loqcens(data_pc$SIMDV, loq = data_pc$LOQ)
+    } else {
+      data_pc$SIMDV <- var_loqcens(data_pc$SIMDV, mdv = data_pc$MDV)
+    }
+    if (pc_mode == "drop") {
+      data_pc$OBSDV <- var_infna(data_pc$OBSDV)
+      data_pc$SIMDV <- var_infna(data_pc$SIMDV)
+    }
+    pc_group_vars <- c(bin_var, strat_var)
+    if ("CMT" %in% colnames(data_pc)) pc_group_vars <- c(bin_var, "CMT", strat_var)
+    data_pc <- data_pc |>
+      dplyr::group_by(dplyr::across(dplyr::all_of(pc_group_vars))) |>
+      dplyr::mutate(OBSDV = var_predcorr(.data$OBSDV, .data$PRED, lower_bound),
+                    SIMDV = var_predcorr(.data$SIMDV, .data$PRED, lower_bound)) |>
+      dplyr::ungroup()
+    ## Pass has_loq = FALSE for pc so compute_vpcstat doesn't emit
+    ## sim_prop_blq_* (LOQ has no meaning on the pc scale).
+    stats_pc_full <- compute_vpcstat(data_pc, group_vars, rep_var,
+                                        pi, ci_bounds,
+                                        has_loq = FALSE, pcvpc = TRUE)
+
+    ## Keep only the quantile columns from the pc flavor; counts, BLQ
+    ## proportions, and any sim_prop_blq carry-over are std-only.
+    stats_pc <- stats_pc_full |>
+      dplyr::select(dplyr::all_of(c(group_vars, .vpc_quantile_cols))) |>
+      dplyr::rename_with(~ paste0("pc_", .x), -dplyr::all_of(group_vars))
+
+    stats <- dplyr::left_join(stats_std, stats_pc, by = group_vars)
+
+    ## Mask pc simulated quantiles in bins with no quantifiable observations.
+    ## Per-row LOQ censoring leaves only the few above-LOQ simulated values in
+    ## these bins, so their quantiles are biased toward the LOQ and have no
+    ## observed counterpart to compare against.
+    pc_sim_cols <- paste0("pc_", .vpc_sim_quantile_cols)
+    no_quant <- (stats$obs_n - stats$obs_n_blq) == 0
+    stats[no_quant, pc_sim_cols] <- NA_real_
+    pc_obsdv <- var_infna(data_pc$OBSDV)
+  } else {
+    stats <- stats_std
     stats[paste0("pc_", .vpc_quantile_cols)] <- NA_real_
-    data_pc$OBSDV <- NA_real_
+    pc_obsdv <- rep(NA_real_, nrow(data_std))
   }
 
   stats <- stats |>
@@ -566,9 +572,8 @@ df_vpccompute <- function(data,
   ## and data_pc share row count + ordering (mutate doesn't reorder), so we
   ## can attach PC_OBSDV directly before filtering.
   data_std$OBSDV <- var_infna(data_std$OBSDV)
-  data_pc$OBSDV  <- var_infna(data_pc$OBSDV)
   data_full <- data_std
-  data_full[["PC_OBSDV"]] <- data_pc$OBSDV
+  data_full[["PC_OBSDV"]] <- pc_obsdv
   obs <- data_full[is_first_rep(data_full, rep_var) & data_full$MDV == 0, , drop = FALSE]
 
   pmx_stats(

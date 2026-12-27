@@ -659,3 +659,22 @@ test_that("stratified stats are ordered by stratum, then bin", {
     expect_equal(order(s$FOOD, s$BIN_MID), seq_len(nrow(s)))
   }
 })
+
+test_that("pred_varies_by_rep() handles unequal replicate sizes, NA differences, and single replicates", {
+  ## Equal replicates, identical PRED (including shared NA)
+  expect_false(pmxhelpr:::pred_varies_by_rep(
+    data.frame(SIM = c(1, 1, 2, 2), PRED = c(NA, 20, NA, 20)), "SIM"))
+  ## Equal replicates, finite PRED differs
+  expect_true(pmxhelpr:::pred_varies_by_rep(
+    data.frame(SIM = c(1, 1, 2, 2), PRED = c(10, 20, 11, 20)), "SIM"))
+  ## Equal replicates, NA in replicate 1 vs finite in replicate 2
+  expect_true(pmxhelpr:::pred_varies_by_rep(
+    data.frame(SIM = c(1, 1, 2, 2), PRED = c(NA, 20, 10, 20)), "SIM"))
+  ## Unequal replicate sizes whose total is divisible by n_rec are not compared
+  expect_false(pmxhelpr:::pred_varies_by_rep(
+    data.frame(SIM = c(rep(1, 3), rep(2, 2), rep(3, 4)),
+               PRED = c(10, 20, 30, 10, 20, 10, 20, 30, 40)), "SIM"))
+  ## Single replicate
+  expect_false(pmxhelpr:::pred_varies_by_rep(
+    data.frame(SIM = c(1, 1), PRED = c(10, 20)), "SIM"))
+})

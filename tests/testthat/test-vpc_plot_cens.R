@@ -326,6 +326,12 @@ test_that("logy is ignored with a warning on a cens VPC", {
   expect_warning(r <- restyle_plot(plot_vpc_cens(stats), logy = TRUE),
                  class = "pmxhelpr_warning_ignored_arg")
   expect_no_error(ggplot2::ggplot_build(r))
+  ## Still recognized as a cens VPC when only simulated layers are shown
+  sim_only <- plot_vpc_cens(stats, shown = plot_vpc_shown(obs_point = FALSE,
+                                                          obs_median_line = FALSE))
+  expect_warning(r_sim <- restyle_plot(sim_only, logy = TRUE),
+                 class = "pmxhelpr_warning_ignored_arg")
+  expect_no_error(ggplot2::ggplot_build(r_sim))
   expect_no_warning(plot_vpc_cens(stats))
   ## The continuous VPC keeps its log axis
   expect_no_warning(plot_vpc_cont(stats, style = style_vpc(logy = TRUE)),

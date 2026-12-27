@@ -109,10 +109,12 @@ adds_facet <- function(e2) {
 }
 
 ## Internal: TRUE for a censored VPC, the only VPC whose layers draw the
-## observed BLQ proportion (the `cens` columns in vpc_roles.R).
+## BLQ proportion columns (`obs_prop_blq` and `sim_prop_blq_*`).
 is_vpc_cens_plot <- function(p) {
+  cens_cols <- c("obs_prop_blq", .vpc_blq_cols)
   any(vapply(p$layers, function(L) {
-    !is.null(L$mapping$y) && identical(rlang::as_label(L$mapping$y), "obs_prop_blq")
+    mapped <- L$mapping[intersect(c("y", "ymin", "ymax"), names(L$mapping))]
+    any(vapply(mapped, function(q) rlang::as_label(q) %in% cens_cols, logical(1)))
   }, logical(1)))
 }
 

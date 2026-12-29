@@ -27,13 +27,12 @@ style_forest(...)
   Fields passed to
   [`ggstylekit::style_spec()`](https://rdrr.io/pkg/ggstylekit/man/style_spec.html),
   overriding the preset defaults; call the preset with no arguments to
-  view them. Per-series maps merge entry-wise onto the defaults (e.g.
+  view them. Per-series maps merge entry-wise onto the defaults (e.g.,
   `shapes = c(point = 18)` leaves the other roles unchanged;
   `colors = c(FOOD = "red")` adds a covariate color while keeping the
   role colors); all other fields replace their default wholesale. A
-  palette `function(n)` in `colors` colours every covariate (called with
-  the number of covariates); it replaces the role entries, which then
-  fall back to the ggplot2 defaults.
+  palette `function(n)` in `colors` colors every covariate (called with
+  the number of covariates); the role colors stay pinned.
 
 ## Value
 
@@ -43,16 +42,16 @@ A `ggstylekit_style_spec` object.
 
 Per-covariate coloring is opt-in through the same `colors` map: add
 entries keyed by covariate name (the values of the `cov_name_var`
-column, e.g. `colors = c(FOOD = "darkgreen", WTBL = "darkblue")`). When
+column, e.g., `colors = c(FOOD = "darkgreen", WTBL = "darkblue")`). When
 at least one covariate present in the plotted data has an entry, the
 builder maps point and error bar color to the covariate (facet) and
 suppresses the legend, since the facet strips already label each
-covariate. Covariates without an entry take colours from the house
+covariate. Covariates without an entry take colors from the house
 palette, as for `col_var` in
 [`plot_dvtime()`](https://ryancrass.github.io/pmxhelpr/reference/plot_dvtime.md).
-The `point`, `errorbar`, and `ref_point` role colours are then replaced
-by the covariate colour; the reference panel keeps the `ref_point`
-colour unless `colors` names it. `ref_line` is unaffected.
+The `point`, `errorbar`, and `ref_point` role colors are then replaced
+by the covariate color; the reference panel keeps the `ref_point` color
+unless `colors` names it. `ref_line` is unaffected.
 
 The builder draws the covariate row facet itself
 (`facet_grid(rows = cov_name, switch = "y")`), so the `facet*` fields
@@ -69,7 +68,7 @@ and `plot.subtitle`). Set `logx = TRUE` for a log x-axis.
 
 Intervals are drawn as uncapped lines. Set the `errorbar_width` field to
 draw capped error bars instead; it is the cap height in row heights
-(e.g. `style_forest(errorbar_width = 0.3)`, where 1 spans a full row).
+(e.g., `style_forest(errorbar_width = 0.3)`, where 1 spans a full row).
 The preset leaves it unset, which the builder back-fills to 0 (no cap).
 
 ## See also
@@ -109,6 +108,7 @@ style_forest()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -133,6 +133,7 @@ style_forest()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -162,6 +163,9 @@ style_forest()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_forest(shapes = c(point = 18), sizes = c(point = 3))
 #> <ggstylekit_style_spec>
 #>   colors                 black , black , black , grey30
@@ -175,6 +179,7 @@ style_forest(shapes = c(point = 18), sizes = c(point = 3))
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -199,6 +204,7 @@ style_forest(shapes = c(point = 18), sizes = c(point = 3))
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -228,6 +234,9 @@ style_forest(shapes = c(point = 18), sizes = c(point = 3))
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_forest(fill = c(ref_band = "skyblue"), alphas = c(ref_band = 0.2))
 #> <ggstylekit_style_spec>
 #>   colors                 black , black , black , grey30
@@ -241,6 +250,7 @@ style_forest(fill = c(ref_band = "skyblue"), alphas = c(ref_band = 0.2))
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -265,6 +275,7 @@ style_forest(fill = c(ref_band = "skyblue"), alphas = c(ref_band = 0.2))
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -294,6 +305,9 @@ style_forest(fill = c(ref_band = "skyblue"), alphas = c(ref_band = 0.2))
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_forest(shapes = c(ref_point = 16), colors = c(ref_point = "grey50"))
 #> <ggstylekit_style_spec>
 #>   colors                 black , black , grey50, grey30
@@ -307,6 +321,7 @@ style_forest(shapes = c(ref_point = 16), colors = c(ref_point = "grey50"))
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -331,6 +346,7 @@ style_forest(shapes = c(ref_point = 16), colors = c(ref_point = "grey50"))
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -360,6 +376,9 @@ style_forest(shapes = c(ref_point = 16), colors = c(ref_point = "grey50"))
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_forest(colors = c(FOOD = "firebrick", WTBL = "steelblue", Reference = "grey20"))
 #> <ggstylekit_style_spec>
 #>   colors                 black    , black    , black    , grey30   , firebrick, steelblue, grey20   
@@ -373,6 +392,7 @@ style_forest(colors = c(FOOD = "firebrick", WTBL = "steelblue", Reference = "gre
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -397,6 +417,7 @@ style_forest(colors = c(FOOD = "firebrick", WTBL = "steelblue", Reference = "gre
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -426,6 +447,9 @@ style_forest(colors = c(FOOD = "firebrick", WTBL = "steelblue", Reference = "gre
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_forest(logx = TRUE)
 #> <ggstylekit_style_spec>
 #>   colors                 black , black , black , grey30
@@ -439,6 +463,7 @@ style_forest(logx = TRUE)
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -463,6 +488,7 @@ style_forest(logx = TRUE)
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -492,6 +518,9 @@ style_forest(logx = TRUE)
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_forest(errorbar_width = 0.3)
 #> <ggstylekit_style_spec>
 #>   colors                 black , black , black , grey30
@@ -505,6 +534,7 @@ style_forest(errorbar_width = 0.3)
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -529,6 +559,7 @@ style_forest(errorbar_width = 0.3)
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -558,4 +589,7 @@ style_forest(errorbar_width = 0.3)
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```

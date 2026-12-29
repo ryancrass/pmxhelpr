@@ -31,6 +31,7 @@ df_vpcstats(
   mode = c("auto", "rank", "drop"),
   pi = c(0.05, 0.95),
   ci = 0.9,
+  bin_breaks = NULL,
   irep_name
 )
 ```
@@ -71,8 +72,20 @@ df_vpcstats(
 
 - strat_var:
 
-  Stratification variable. Accepts bare names or strings. Default is
-  `NULL`. Only a single stratifying variable is supported.
+  One or two stratification variables, as bare names or strings
+  (`c(FOOD, DOSE)`). Default is `NULL`. Statistics are computed per
+  stratum (per combination of the two variables), and the plots lay two
+  variables out as a grid, the first as rows and the second as columns
+  (see
+  [`plot_vpc_cont()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cont.md)
+  for nested designs). Each variable's strata are ordered for the
+  facets, the stats rows and
+  [`summary()`](https://rdrr.io/r/base/summary.html): a factor keeps its
+  levels, a numeric sorts by value, and a character is converted to a
+  factor whose labels sort by the number they carry (`"5 mg"` before
+  `"20 mg"`) when every label has a distinct one, and otherwise keep
+  their order of first appearance. Pass a factor to set the order
+  yourself.
 
 - loq:
 
@@ -94,8 +107,8 @@ df_vpcstats(
 
   One of `"auto"` (default), `"rank"`, or `"drop"`. See
   [`plot_vpc_cont()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cont.md)
-  for semantics. `"auto"` resolves to `"rank"` for the standard flavor
-  and `"drop"` for the prediction-corrected flavor.
+  for semantics. `"auto"` resolves to `"rank"` for the standard VPC and
+  `"drop"` for the prediction-corrected VPC.
 
 - pi:
 
@@ -107,6 +120,29 @@ df_vpcstats(
   Numeric scalar in `(0, 1)` specifying the simulation interval (e.g.,
   `0.90` for a 90% CI). Default is `0.90`.
 
+- bin_breaks:
+
+  Time-interval bins: a numeric vector of breaks, a function that
+  returns breaks, or `NULL` (default) to bin by nominal time
+  (`ntime_var`). With interval bins, the actual time (`time_var`) is cut
+  into intervals `[a, b)` (the last one closed), and each bin is plotted
+  at the median time of its records (`BIN_MID`), within each stratum.
+
+  - A numeric vector applies to every stratum. Records outside it are
+    dropped with a warning.
+
+  - A function, such as
+    [`bins_kmeans()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
+    [`bins_quantile()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
+    or
+    [`bins_equal()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
+    takes the observation times of one replicate and returns breaks.
+    With `strat_var`, it runs on each stratum's times, so the bins can
+    differ by stratum. Its outer breaks are widened to the data's time
+    range, so no record is dropped.
+
+  For data without nominal time, pass `ntime_var = time_var`.
+
 - irep_name:
 
   **\[deprecated\]** Use `rep_var`.
@@ -117,7 +153,10 @@ A `vpc_stats` container (subclass of `pmx_stats`) with three slots:
 
 - `stats`:
 
-  Wide summary statistics. Standard-VPC columns are unprefixed
+  Wide summary statistics, one row per bin (and stratum). `BIN_MID` is
+  the bin's x position: the nominal time, or the median time of the
+  bin's records with `bin_breaks`, in which case `BIN_LOW` and `BIN_HI`
+  follow it with the interval edges. Standard-VPC columns are unprefixed
   (`obs_low/med/hi`, `sim_low_low/med/hi`, etc.); prediction-corrected
   counterparts carry a `pc_` prefix (`pc_obs_low`, `pc_sim_low_med`,
   etc.). `obs_n`, `obs_n_blq`, `obs_prop_blq`, `sim_prop_blq_*`, `ci`,
@@ -125,7 +164,9 @@ A `vpc_stats` container (subclass of `pmx_stats`) with three slots:
   std-only — LOQ has no meaning on the prediction-corrected scale.
   `-Inf` quantile values from rank-mode fully-censored bins are masked
   to `NA`. `pc_sim_*` quantiles are `NA` in bins with no quantifiable
-  observations (`obs_n == obs_n_blq`).
+  observations (`obs_n == obs_n_blq`). All `pc_*` columns are `NA` when
+  `PRED` differs by replicate (simulations with parameter uncertainty):
+  prediction correction is not appropriate there.
 
 - `obs`:
 
@@ -138,10 +179,13 @@ A `vpc_stats` container (subclass of `pmx_stats`) with three slots:
 - `config`:
 
   Named list of the run configuration: `n_replicates`, `ci`, `pi`,
-  `mode` (as passed, before the per-flavor `"auto"` resolution), `loq`
-  (unique non-NA LOQ values, or `NULL`), `strat_var`, and the source
-  column names `rep_var`, `time_var`, `ntime_var`, `pred_var`,
-  `sim_dv_var`, and `obs_dv_var`.
+  `mode` (as passed, before `"auto"` is resolved for each VPC), `loq`
+  (unique non-NA LOQ values, or `NULL`), `strat_var`, `bin_breaks` (the
+  breaks used: a numeric vector, a list of them named by stratum when a
+  function binned each stratum, or `NULL` for nominal-time bins),
+  `pred_corrected` (`FALSE` when `PRED` differs by replicate and the
+  `pc_*` columns are `NA`), and the source column names `rep_var`,
+  `time_var`, `ntime_var`, `pred_var`, `sim_dv_var`, and `obs_dv_var`.
   [`plot_vpc_legend()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_legend.md)
   reads `ci`, `pi`, and `loq` from it via its `stats` argument.
 
@@ -155,6 +199,7 @@ to replot without recomputing.
 ## See also
 
 Other vpc:
+[`bins_kmeans()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
 [`is_pmx_vpc_plot()`](https://ryancrass.github.io/pmxhelpr/reference/is_pmx_vpc_plot.md),
 [`is_vpc_stats()`](https://ryancrass.github.io/pmxhelpr/reference/is_vpc_stats.md),
 [`plot_build_vpc()`](https://ryancrass.github.io/pmxhelpr/reference/plot_build_vpc.md),
@@ -178,8 +223,8 @@ head(result$stats)
 #>   BIN_MID obs_n obs_n_blq obs_prop_blq sim_prop_blq_low sim_prop_blq_med
 #>     <dbl> <int>     <int>        <dbl>            <dbl>            <dbl>
 #> 1     0      36        36       1                1                1     
-#> 2     0.5    36         2       0.0556           0.0681           0.111 
-#> 3     1      36         0       0                0                0.0278
+#> 2     0.5    36         4       0.111            0.0681           0.111 
+#> 3     1      36         1       0.0278           0                0.0278
 #> 4     1.5    36         0       0                0                0     
 #> 5     2      36         0       0                0                0     
 #> 6     3      36         0       0                0                0     
@@ -191,18 +236,18 @@ head(result$stats)
 #> #   pc_sim_low_hi <dbl>, pc_sim_med_low <dbl>, pc_sim_med_med <dbl>,
 #> #   pc_sim_med_hi <dbl>, pc_sim_hi_low <dbl>, pc_sim_hi_med <dbl>, …
 head(result$obs)
-#>   ID TIME BIN_MID      PRED     IPRED     SIMDV OBSDV EVID CMT MDV      GUT
-#> 1  1 0.81     1.0  2.393706 0.5659779 0.7298292  1.96    0   2   0 4.132762
-#> 2  1 1.49     1.5  5.590033 1.3880030 1.0785968  3.86    0   2   0 3.724851
-#> 3  1 2.11     2.0  8.176810 2.1407808 2.2112115  3.34    0   2   0 3.388126
-#> 4  1 3.05     3.0 10.974942 3.1429334 3.3036137  6.83    0   2   0 2.934755
-#> 5  1 4.14     4.0 12.666037 4.0503191 4.9213355  8.87    0   2   0 2.484441
-#> 6  1 5.14     5.0 13.168275 4.6617823 5.1588934 11.92    0   2   0 2.132351
-#>         CENT      PERIPH    TRANS1     TRANS2         Y SIM LOQ  PC_OBSDV
-#> 1 0.02308702 0.004109114 0.5115784 0.03166314 0.7298292   1   1  40.64147
-#> 2 0.05661856 0.019382671 0.8481680 0.09656615 1.0785968   1   1  67.33181
-#> 3 0.08732541 0.043617826 1.0925184 0.17614404 2.2112115   1   1  59.59779
-#> 4 0.12820460 0.095402436 1.3679129 0.31879759 3.3036137   1   1 132.56808
-#> 5 0.16521811 0.170075613 1.5718669 0.49724779 4.9213355   1   1 183.28737
-#> 6 0.19016054 0.244844700 1.6749763 0.65785251 5.1588934   1   1 259.15132
+#>   ID TIME BIN_MID      PRED    IPRED    SIMDV OBSDV EVID CMT MDV      GUT
+#> 4  1 1.49     1.5  5.590033 1.388003 1.078597  1.81    0   2   0 3.724851
+#> 5  1 2.11     2.0  8.176810 2.140781 2.211211  1.56    0   2   0 3.388126
+#> 6  1 3.05     3.0 10.974942 3.142933 3.303614  3.20    0   2   0 2.934755
+#> 7  1 4.14     4.0 12.666037 4.050319 4.921335  4.15    0   2   0 2.484441
+#> 8  1 5.14     5.0 13.168275 4.661782 5.158893  5.57    0   2   0 2.132351
+#> 9  1 7.81     8.0 12.063072 5.503293 5.732431  6.12    0   2   0 1.417918
+#>         CENT     PERIPH   TRANS1        Y SIM LOQ  PC_OBSDV
+#> 4 0.05661856 0.01938267 0.848168 1.078597   1   1  31.57269
+#> 5 0.08732541 0.04361783 1.092518 2.211211   1   1  27.83609
+#> 6 0.12820460 0.09540244 1.367913 3.303614   1   1  62.11096
+#> 7 0.16521811 0.17007561 1.571867 4.921335   1   1  85.75452
+#> 8 0.19016054 0.24484470 1.674976 5.158893   1   1 121.09671
+#> 9 0.22448692 0.43680228 1.692345 5.732431   1   1 160.71951
 ```

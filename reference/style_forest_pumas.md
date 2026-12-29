@@ -9,9 +9,9 @@ for
 that reproduces the look of the `table_forest_plot()` function of Pumas;
 see the [Pumas forest plot
 tutorial](https://tutorials.pumas.ai/html/forest_plots/forest.html):
-filled diamonds on thin capped error bars, coloured per covariate from
+filled diamonds on thin capped error bars, colored per covariate from
 Makie's default Wong palette, a dashed black reference line, a light
-grey equivalence band, and an open panel with no gridlines and only the
+gray equivalence band, and an open panel with no gridlines and only the
 x-axis line.
 
 ## Usage
@@ -27,13 +27,12 @@ style_forest_pumas(...)
   Fields passed to
   [`ggstylekit::style_spec()`](https://rdrr.io/pkg/ggstylekit/man/style_spec.html),
   overriding the preset defaults; call the preset with no arguments to
-  view them. Per-series maps merge entry-wise onto the defaults (e.g.
+  view them. Per-series maps merge entry-wise onto the defaults (e.g.,
   `sizes = c(point = 3)`). The default `colors` is a palette
-  `function(n)`, so passing `colors` replaces it wholesale: a different
-  palette function, or entries keyed by covariate name (covariates
-  without an entry take the house palette). A `colors` naming only roles
-  (e.g. `c(point = "red")`) turns covariate coloring off, with a
-  warning. `errorbar_width` sets the cap height in row heights.
+  `function(n)`: a named `colors` pins its entries on that palette
+  (e.g., `c(FOOD = "red")` colors one covariate, `c(point = "red")` one
+  role) and the palette colors the other covariates; a palette function
+  replaces it. `errorbar_width` sets the cap height in row heights.
 
 ## Value
 
@@ -80,6 +79,7 @@ style_forest_pumas()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -104,6 +104,7 @@ style_forest_pumas()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -133,6 +134,9 @@ style_forest_pumas()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_forest_pumas(errorbar_width = 0.5)
 #> <ggstylekit_style_spec>
 #>   colors                 <palette function>
@@ -146,6 +150,7 @@ style_forest_pumas(errorbar_width = 0.5)
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -170,6 +175,7 @@ style_forest_pumas(errorbar_width = 0.5)
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -199,6 +205,9 @@ style_forest_pumas(errorbar_width = 0.5)
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_forest_pumas(logx = TRUE)
 #> <ggstylekit_style_spec>
 #>   colors                 <palette function>
@@ -212,6 +221,7 @@ style_forest_pumas(logx = TRUE)
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -236,6 +246,7 @@ style_forest_pumas(logx = TRUE)
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -265,4 +276,7 @@ style_forest_pumas(logx = TRUE)
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```

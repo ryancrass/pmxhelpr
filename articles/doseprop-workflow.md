@@ -74,7 +74,7 @@ glimpse(data_sad_nca)
 #> $ start      <dbl> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,…
 #> $ end        <dbl> Inf, Inf, Inf, Inf, Inf, Inf, Inf, Inf, Inf, Inf, Inf, Inf,…
 #> $ PPTESTCD   <chr> "auclast", "cmax", "tmax", "tlast", "clast.obs", "lambda.z"…
-#> $ PPORRES    <dbl> 278.48468681530, 13.08000000000, 7.81000000000, 35.95000000…
+#> $ PPORRES    <dbl> 129.705946751, 6.120000000, 7.810000000, 35.950000000, 1.88…
 #> $ exclude    <chr> NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,…
 #> $ units_dose <chr> "mg", "mg", "mg", "mg", "mg", "mg", "mg", "mg", "mg", "mg",…
 #> $ units_conc <chr> "ng/mL", "ng/mL", "ng/mL", "ng/mL", "ng/mL", "ng/mL", "ng/m…
@@ -110,12 +110,12 @@ dose_prop_obj
 #>   config: metric_name_var = PPTESTCD, metric_value_var = PPORRES, dose_var = DOSE, ci = 0.9, method = normal
 #> 
 #>   stats body:
-#>   Intercept StandardError  CI Power   LCL  UCL Proportional
-#> 1      3.97        0.0437 90% 0.979 0.907 1.05         TRUE
-#> 2      1.02        0.0597 90% 1.060 0.959 1.16         TRUE
-#>                            PowerCI    Interpretation   PPTESTCD
-#> 1 Power: 0.979 (90% CI 0.907-1.05) Dose-proportional aucinf.obs
-#> 2  Power: 1.06 (90% CI 0.959-1.16) Dose-proportional       cmax
+#>   Intercept StandardError  CI Power  LCL  UCL Proportional
+#> 1     2.450        0.0438 90%  1.31 1.24 1.38        FALSE
+#> 2    -0.499        0.0597 90%  1.39 1.29 1.49        FALSE
+#>                          PowerCI                 Interpretation   PPTESTCD
+#> 1 Power: 1.31 (90% CI 1.24-1.38) Greater than dose-proportional aucinf.obs
+#> 2 Power: 1.39 (90% CI 1.29-1.49) Greater than dose-proportional       cmax
 #> 
 #>   Use `x$obs` for the observation overlay.
 ```
@@ -134,12 +134,12 @@ The default argument for the numeric dose variable `dose_var` is `DOSE`.
 
 stats <- dose_prop_obj$stats
 stats
-#>   Intercept StandardError  CI Power   LCL  UCL Proportional
-#> 1      3.97        0.0437 90% 0.979 0.907 1.05         TRUE
-#> 2      1.02        0.0597 90% 1.060 0.959 1.16         TRUE
-#>                            PowerCI    Interpretation   PPTESTCD
-#> 1 Power: 0.979 (90% CI 0.907-1.05) Dose-proportional aucinf.obs
-#> 2  Power: 1.06 (90% CI 0.959-1.16) Dose-proportional       cmax
+#>   Intercept StandardError  CI Power  LCL  UCL Proportional
+#> 1     2.450        0.0438 90%  1.31 1.24 1.38        FALSE
+#> 2    -0.499        0.0597 90%  1.39 1.29 1.49        FALSE
+#>                          PowerCI                 Interpretation   PPTESTCD
+#> 1 Power: 1.31 (90% CI 1.24-1.38) Greater than dose-proportional aucinf.obs
+#> 2 Power: 1.39 (90% CI 1.29-1.49) Greater than dose-proportional       cmax
 ```
 
 The `stats` slot holds the per-metric estimates from the log log
@@ -177,12 +177,12 @@ dose_prop_obj_95ci_tdist
 #>   config: metric_name_var = PPTESTCD, metric_value_var = PPORRES, dose_var = DOSE, ci = 0.95, method = tdist
 #> 
 #>   stats body:
-#>   Intercept StandardError  CI Power  LCL UCL Proportional
-#> 1         4         0.044 95%  0.98 0.89 1.1         TRUE
-#> 2         1         0.060 95%  1.10 0.94 1.2         TRUE
-#>                         PowerCI    Interpretation   PPTESTCD
-#> 1 Power: 0.98 (95% CI 0.89-1.1) Dose-proportional aucinf.obs
-#> 2  Power: 1.1 (95% CI 0.94-1.2) Dose-proportional       cmax
+#>   Intercept StandardError  CI Power LCL UCL Proportional
+#> 1       2.5         0.044 95%   1.3 1.2 1.4        FALSE
+#> 2      -0.5         0.060 95%   1.4 1.3 1.5        FALSE
+#>                       PowerCI                 Interpretation   PPTESTCD
+#> 1 Power: 1.3 (95% CI 1.2-1.4) Greater than dose-proportional aucinf.obs
+#> 2 Power: 1.4 (95% CI 1.3-1.5) Greater than dose-proportional       cmax
 #> 
 #>   Use `x$obs` for the observation overlay.
 ```
@@ -207,7 +207,7 @@ plot_doseprop(data_nca1, metrics = c("aucinf.obs", "cmax"))
 ![](doseprop-workflow_files/figure-html/plot-raw-1.png)
 
 The default appearance uses open circles at `alpha = 0.7` for the
-observation points and a black regression line with a grey SE ribbon.
+observation points and a black regression line with a gray SE ribbon.
 This matches the package design language for exploratory plots. To
 restore filled black circles with full opacity, override `obs_point` via
 the `style` argument (see [Styling](#styling) below).
@@ -302,12 +302,12 @@ print(dose_prop_obj)
 #>   config: metric_name_var = PPTESTCD, metric_value_var = PPORRES, dose_var = DOSE, ci = 0.9, method = normal
 #> 
 #>   stats body:
-#>   Intercept StandardError  CI Power   LCL  UCL Proportional
-#> 1      3.97        0.0437 90% 0.979 0.907 1.05         TRUE
-#> 2      1.02        0.0597 90% 1.060 0.959 1.16         TRUE
-#>                            PowerCI    Interpretation   PPTESTCD
-#> 1 Power: 0.979 (90% CI 0.907-1.05) Dose-proportional aucinf.obs
-#> 2  Power: 1.06 (90% CI 0.959-1.16) Dose-proportional       cmax
+#>   Intercept StandardError  CI Power  LCL  UCL Proportional
+#> 1     2.450        0.0438 90%  1.31 1.24 1.38        FALSE
+#> 2    -0.499        0.0597 90%  1.39 1.29 1.49        FALSE
+#>                          PowerCI                 Interpretation   PPTESTCD
+#> 1 Power: 1.31 (90% CI 1.24-1.38) Greater than dose-proportional aucinf.obs
+#> 2 Power: 1.39 (90% CI 1.29-1.49) Greater than dose-proportional       cmax
 #> 
 #>   Use `x$obs` for the observation overlay.
 ```
@@ -326,8 +326,8 @@ summary(dose_prop_obj)
 #>   config: metric_name_var = PPTESTCD, metric_value_var = PPORRES, dose_var = DOSE, ci = 0.9, method = normal
 #> 
 #>   per-metric:
-#>     aucinf.obs: Power: 0.979 (90% CI 0.907-1.05) -- Dose-proportional
-#>     cmax: Power: 1.06 (90% CI 0.959-1.16) -- Dose-proportional
+#>     aucinf.obs: Power: 1.31 (90% CI 1.24-1.38) -- Greater than dose-proportional
+#>     cmax: Power: 1.39 (90% CI 1.29-1.49) -- Greater than dose-proportional
 ```
 
 [`as.data.frame()`](https://rdrr.io/r/base/as.data.frame.html) returns
@@ -388,6 +388,7 @@ style_doseprop()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -412,6 +413,7 @@ style_doseprop()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -441,6 +443,9 @@ style_doseprop()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```
 
 A typical override:

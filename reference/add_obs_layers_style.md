@@ -8,7 +8,7 @@ does), mapped at the layer level to a column via `col_var_str` (as
 does, so only the points are colored while trend lines stay
 unstratified), or mapped to a literal label via `color_aes` (as
 [`plot_gof()`](https://ryancrass.github.io/pmxhelpr/reference/plot_gof.md)
-does, keying its manual overlay legend, e.g. `"OBS"`). The
+does, keying its manual overlay legend, e.g., `"OBS"`). The
 `obs_point`/`obs_line` series aesthetics are filled by
 [`ggstylekit::style_plot()`](https://rdrr.io/pkg/ggstylekit/man/style_plot.html),
 which leaves a mapped color channel to the plot's scale.

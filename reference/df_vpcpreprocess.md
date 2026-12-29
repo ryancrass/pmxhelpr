@@ -3,9 +3,16 @@
 Internal function. Validates columns, resolves `loq` (inheritance from
 an `LLOQ` column when not explicitly supplied), filters dose rows
 (`EVID == 0`), renames simulation-output columns to standard internal
-names, and applies BLQ encoding to `OBSDV`. Prediction-correction and
-the (mode-aware) BLQ-encoding of `SIMDV` are handled per-flavor in
+names, assigns bins (`BIN_MID`), and applies BLQ encoding to `OBSDV`.
+Prediction-correction and the (mode-aware) BLQ-encoding of `SIMDV` are
+handled per-flavor in
 [`df_vpccompute()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpccompute.md).
+
+Bins: without `bin_breaks`, each nominal time (`NTIME`) is a bin and
+`BIN_MID` is that time. With `bin_breaks`, actual time (`TIME`) is cut
+into intervals (`[a, b)`, the last closed): `BIN_LOW` and `BIN_HI` are
+the interval edges and `BIN_MID` the median time of the bin's records
+(see `vpc_interval_bins()`).
 
 BLQ encoding (in this stage):
 
@@ -26,6 +33,7 @@ df_vpcpreprocess(
   strat_var_str = NULL,
   rep_var_str = "SIM",
   loq = NULL,
+  bin_breaks = NULL,
   call = rlang::caller_env()
 )
 ```
@@ -72,6 +80,11 @@ df_vpcpreprocess(
   `data`, per-row `LLOQ` values are used as the censoring threshold. A
   scalar `loq` broadcasts to a constant threshold across rows.
 
+- bin_breaks:
+
+  Numeric vector of interval breaks on actual time, a function returning
+  them, or `NULL` (default) to bin by nominal time.
+
 - call:
 
   The call reported in errors.
@@ -80,4 +93,5 @@ df_vpcpreprocess(
 
 A preprocessed data.frame with standardized columns and (when a LOQ
 source exists) a row-aligned `LOQ` column. The unique non-NA LOQ values
-are attached as `attr(., "loq")`.
+are attached as `attr(., "loq")`, and the resolved interval breaks (or
+`NULL`) as `attr(., "bin_breaks")`.

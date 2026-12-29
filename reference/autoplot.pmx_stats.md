@@ -7,7 +7,7 @@ container's builder with every other argument passed through:
 - `vpc_stats`
   ([`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md)):
   [`plot_build_vpc()`](https://ryancrass.github.io/pmxhelpr/reference/plot_build_vpc.md),
-  e.g. `autoplot(stats, type = "cens")` or
+  e.g., `autoplot(stats, type = "cens")` or
   `autoplot(stats, pcvpc = TRUE)`. `loq` still defaults from
   `stats$config$loq` unless passed.
 
@@ -20,7 +20,7 @@ container's builder with every other argument passed through:
   [`plot_build_forest()`](https://ryancrass.github.io/pmxhelpr/reference/plot_build_forest.md);
   pass `metric` when the container holds several metrics.
 
-Errors are reported by the builder (e.g.
+Errors are reported by the builder (e.g.,
 `` Error in `plot_build_vpc()`  ``).
 [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html) is
 re-exported from ggplot2, so it is available under

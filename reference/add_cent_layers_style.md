@@ -38,7 +38,7 @@ add_cent_layers_style(
 
 - y_var:
 
-  Y variable name (e.g. `"DV"`).
+  Y variable name (e.g., `"DV"`).
 
 - color_aes:
 

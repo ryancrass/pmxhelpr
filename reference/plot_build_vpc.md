@@ -36,7 +36,9 @@ plot_build_vpc(
   shown = NULL,
   style = NULL,
   pcvpc = FALSE,
-  loq = NULL
+  loq = NULL,
+  time_unit = "hours",
+  bin_style = c("line", "rect")
 )
 ```
 
@@ -109,7 +111,9 @@ plot_build_vpc(
   Logical. When `TRUE`, plot the prediction-corrected columns (`pc_*`
   for stats, `PC_OBSDV` for the obs scatter) and suppress the LOQ
   reference line. Default is `FALSE` (standard VPC). Only meaningful
-  when `type = "cont"`.
+  when `type = "cont"`. Not available when `PRED` differs by replicate
+  (simulations with parameter uncertainty, see the `params` argument of
+  [`df_mrgsim_replicate()`](https://ryancrass.github.io/pmxhelpr/reference/df_mrgsim_replicate.md)).
 
 - loq:
 
@@ -134,6 +138,28 @@ plot_build_vpc(
   populated the container. Forced to `NULL` when `pcvpc = TRUE` (LOQ has
   no meaning on the prediction-corrected scale).
 
+- time_unit:
+
+  Time unit of the x-axis, which places the axis breaks on natural steps
+  of that unit (see
+  [`breaks_time()`](https://ryancrass.github.io/pmxhelpr/reference/breaks_time.md)):
+  `"hours"` (default), `"days"`, `"weeks"`, or `"months"`. A style that
+  sets `xbreaks` or `logx` takes precedence. For a log x-axis added
+  later with
+  [`restyle_plot()`](https://rdrr.io/pkg/ggstylekit/man/restyle_plot.html),
+  also pass `xbreaks = NULL` to drop the time-unit breaks:
+  `restyle_plot(p, logx = TRUE, xbreaks = NULL)`.
+
+- bin_style:
+
+  How the simulated intervals are drawn: `"line"` (default) as shaded
+  ribbons through the bin positions (`BIN_MID`); `"rect"` as shaded
+  rectangles spanning each bin (`BIN_LOW` to `BIN_HI`). The observed and
+  simulated lines are drawn through the bin positions either way; with
+  `"rect"`, each line also gets a point at every bin position, in the
+  line's color. `"rect"` needs interval bins: compute the stats with
+  `bin_breaks`.
+
 ## Value
 
 A `ggplot2` object.
@@ -144,6 +170,7 @@ A `ggplot2` object.
 which draws a container with its builder.
 
 Other vpc:
+[`bins_kmeans()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
 [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md),
 [`is_pmx_vpc_plot()`](https://ryancrass.github.io/pmxhelpr/reference/is_pmx_vpc_plot.md),
 [`is_vpc_stats()`](https://ryancrass.github.io/pmxhelpr/reference/is_vpc_stats.md),

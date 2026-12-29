@@ -50,11 +50,11 @@ glimpse(data_sad_pkfit)
 #> $ DOSE    <dbl> 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10…
 #> $ AMT     <dbl> NA, 10, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
 #> $ EVID    <dbl> 0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,…
-#> $ ODV     <dbl> NA, NA, NA, 1.96, 3.86, 3.34, 6.83, 8.87, 11.92, 13.08, 12.09,…
-#> $ LDV     <dbl> NA, NA, NA, 0.6729, 1.3507, 1.2060, 1.9213, 2.1827, 2.4782, 2.…
+#> $ ODV     <dbl> NA, NA, NA, NA, 1.81, 1.56, 3.20, 4.15, 5.57, 6.12, 5.65, 5.28…
+#> $ LDV     <dbl> NA, NA, NA, NA, 0.5933, 0.4447, 1.1632, 1.4231, 1.7174, 1.8116…
 #> $ CMT     <dbl> 2, 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2,…
-#> $ MDV     <dbl> 1, NA, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1…
-#> $ BLQ     <dbl> -1, NA, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, …
+#> $ MDV     <dbl> 1, NA, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1…
+#> $ BLQ     <dbl> -1, NA, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, …
 #> $ LLOQ    <dbl> 1, NA, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1…
 #> $ FOOD    <dbl> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,…
 #> $ SEXF    <dbl> 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,…
@@ -133,7 +133,7 @@ mrgsolve::see(model)
 #> DOSE = 100
 #> FOOD = 0
 #> 
-#> $CMT GUT CENT PERIPH TRANS1 TRANS2
+#> $CMT GUT CENT PERIPH TRANS1
 #> 
 #> $MAIN
 #> double CL = TVCL*pow(WT/70,WT_CL)*exp(ETA_CL);
@@ -150,7 +150,6 @@ mrgsolve::see(model)
 #> dxdt_CENT = KA*TRANS1 - (CL/VC)*CENT + (Q/VP)*PERIPH - (Q/VC)*CENT;
 #> dxdt_PERIPH = (Q/VC)*CENT - (Q/VP)*PERIPH;
 #> dxdt_TRANS1 = KA*GUT - KA*TRANS1;
-#> dxdt_TRANS2 = KA*TRANS1 - KA*TRANS2;
 #> 
 #> $OMEGA @labels ETA_CL ETA_VC ETA_KA ETA_Q ETA_VP
 #> 0.075 0.1 0.2 0 0
@@ -196,7 +195,6 @@ basic population GOF plot can be obtained with:
 ``` r
 
 plot_gof(data = plot_data, dv_var = "ODV") + 
-  scale_x_continuous(breaks = seq(0, 168, 24)) +
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)")
 ```
 
@@ -213,7 +211,6 @@ fasted and fed portions:
 ``` r
 
 plot_gof(data = plot_data, dv_var = "ODV", dosenorm = TRUE, dose_var = DOSE) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) +
   labs(y = "Dose-normalized Conc. (ng/mL/mg)", x = "Time Since First Dose (hours)") +
   facet_wrap(~`Food Status`)
 ```
@@ -228,8 +225,8 @@ to assess the adequacy of model fit in each unique study condition.
 
 ``` r
 
-plot_gof(data = plot_data, dv_var = "ODV") +
-  scale_x_continuous(breaks = c(0, 24, 72, 120, 168)) +
+plot_gof(data = plot_data, dv_var = "ODV",
+         style = style_gof(xbreaks = c(0, 24, 72, 120, 168))) +
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") +
   facet_wrap(~`Dose and Food`, scales = "free")
 ```
@@ -272,8 +269,8 @@ and exclude IPRED:
 ``` r
 
 plot_gof(data = plot_data, dv_var = "ODV",
-         shown = plot_gof_shown(ipred = FALSE)) +
-  scale_x_continuous(breaks = c(0, 24, 72, 120, 168)) +
+         shown = plot_gof_shown(ipred = FALSE),
+         style = style_gof(xbreaks = c(0, 24, 72, 120, 168))) +
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") +
   facet_wrap(~`Dose and Food`, scales = "free")
 ```
@@ -286,8 +283,8 @@ how different this plot appears when only visualizing central tendency!
 ``` r
 
 plot_gof(data = plot_data, dv_var = "ODV",
-         shown = plot_gof_shown(obs = FALSE)) +
-  scale_x_continuous(breaks = c(0, 24, 72, 120, 168)) +
+         shown = plot_gof_shown(obs = FALSE),
+         style = style_gof(xbreaks = c(0, 24, 72, 120, 168))) +
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") +
   facet_wrap(~`Dose and Food`, scales = "free") 
 ```
@@ -301,13 +298,13 @@ calls to maintain consistent visibility settings throughout a workflow:
 
 my_shown <- plot_gof_shown(ipred = FALSE)
 
-plot_gof(filter(plot_data, FOOD == 0), dv_var = ODV, shown = my_shown) +
-  scale_x_continuous(breaks = c(0, 24, 72, 120, 168)) +
+plot_gof(filter(plot_data, FOOD == 0), dv_var = ODV, shown = my_shown,
+         style = style_gof(xbreaks = c(0, 24, 72, 120, 168))) +
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") + 
   facet_wrap(~`Dose and Food`, scales = "free")  
 
-plot_gof(filter(plot_data, FOOD == 1), dv_var = ODV, shown = my_shown) +
-  scale_x_continuous(breaks = c(0, 24, 72, 120, 168)) +
+plot_gof(filter(plot_data, FOOD == 1), dv_var = ODV, shown = my_shown,
+         style = style_gof(xbreaks = c(0, 24, 72, 120, 168))) +
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") + 
   facet_wrap(~`Dose and Food`, scales = "free")
 ```
@@ -345,8 +342,8 @@ and geometric means are being returned.
 ``` r
 
 plot_gof(data = plot_data, dv_var = "ODV", cent = "mean_sdl",
-         log_y = TRUE) +
-  scale_x_continuous(breaks = c(0, 24, 72, 120, 168)) +
+         log_y = TRUE,
+         style = style_gof(xbreaks = c(0, 24, 72, 120, 168))) +
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") + 
   facet_wrap(~`Dose and Food`, scales = "free")
 ```
@@ -361,8 +358,8 @@ with
 
 ``` r
 
-plot_gof(data = plot_data, dv_var = "ODV", cent = "mean_sdl") +
-  scale_x_continuous(breaks = c(0, 24, 72, 120, 168)) +
+plot_gof(data = plot_data, dv_var = "ODV", cent = "mean_sdl",
+         style = style_gof(xbreaks = c(0, 24, 72, 120, 168))) +
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") + 
   facet_wrap(~`Dose and Food`, scales = "free") +
   scale_y_log10()
@@ -394,8 +391,8 @@ inherit the BLQ handling pipeline from
 which controls whether the imputation extends to the prediction layers
 (`PRED`, `IPRED`) or stays scoped to the observed layer (`DV`) only.
 
-The example dataset `data_sad_pkfit` carries an `LLOQ = 1` ng/mL and 178
-BLQ rows (142 post-dose). Without BLQ handling, the observed line drops
+The example dataset `data_sad_pkfit` carries an `LLOQ = 1` ng/mL and 183
+BLQ rows (147 post-dose). Without BLQ handling, the observed line drops
 or terminates at late times because those records are filtered out of
 the central tendency.
 
@@ -504,6 +501,7 @@ style_gof()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -528,6 +526,7 @@ style_gof()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -557,6 +556,9 @@ style_gof()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```
 
 Say we want to add points at the binned values for the central tendency
@@ -568,9 +570,10 @@ argument of
 ``` r
 
 gof_new_style <- style_gof(
-  shapes = c(cent_point = 16),
-  alphas = c(cent_point = 1),
-  sizes  = c(cent_point = 1.5)
+  shapes  = c(cent_point = 16),
+  alphas  = c(cent_point = 1),
+  sizes   = c(cent_point = 1.5),
+  xbreaks = c(0, 24, 72, 120, 168)
 )
 ```
 
@@ -578,7 +581,6 @@ gof_new_style <- style_gof(
 
 plot_gof(data = plot_data, dv_var = "ODV", cent = "mean",
             log_y = TRUE, style = gof_new_style) +
-  scale_x_continuous(breaks = c(0, 24, 72, 120, 168)) + 
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") +
   facet_wrap(~`Dose and Food`, scales = "free") 
 ```
@@ -621,7 +623,6 @@ for(i in 1:n_ids){
                             shown = plot_gof_shown(pred = FALSE, dv = FALSE),
                             show_caption = FALSE) +
   facet_wrap(~DoseFood) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) + 
   labs(title = paste0("ID = ", ids[i]), y = "Concentration (ng/mL)", x = "Time (hours)") +
   theme(legend.position="none")
 }

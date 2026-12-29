@@ -7,7 +7,9 @@ for
 Series names: `obs_point`, `linear`. The builder draws the log-log axes
 and the per-metric facet itself, so the `logx`, `logy`, and `facet`
 fields are ignored; the facet layout fields `facet_scales` (default
-`"free"`), `facet_nrow`, and `facet_ncol` are honored.
+`"free"`), `facet_nrow`, and `facet_ncol` are honored, and
+[`restyle_plot()`](https://rdrr.io/pkg/ggstylekit/man/restyle_plot.html)
+can change them later.
 
 ## Usage
 
@@ -24,10 +26,11 @@ style_doseprop(...)
   overriding the preset defaults; call the preset with no arguments to
   view them. Per-series maps merge entry-wise onto the defaults; all
   other fields replace their default wholesale. A per-series map may
-  instead be a palette `function(n)` (e.g.
+  instead be a palette `function(n)` (e.g.,
   `function(n) grDevices::hcl.colors(n, "Viridis")`), which `ggstylekit`
-  calls with the number of mapped groups; a palette has no entries to
-  merge, so it replaces the default map.
+  calls with the number of mapped groups; the preset's named entries
+  (e.g., role colors) stay pinned and every other group draws from the
+  palette.
 
 ## Value
 
@@ -64,6 +67,7 @@ style_doseprop()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -88,6 +92,7 @@ style_doseprop()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -117,6 +122,9 @@ style_doseprop()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_doseprop(colors = c(linear = "navy"), facet_ncol = 1)
 #> <ggstylekit_style_spec>
 #>   colors                 navy
@@ -130,6 +138,7 @@ style_doseprop(colors = c(linear = "navy"), facet_ncol = 1)
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -154,6 +163,7 @@ style_doseprop(colors = c(linear = "navy"), facet_ncol = 1)
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -183,4 +193,7 @@ style_doseprop(colors = c(linear = "navy"), facet_ncol = 1)
 #>   facet_nrow             NULL
 #>   facet_ncol             1
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```

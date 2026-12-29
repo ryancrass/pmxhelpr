@@ -73,6 +73,14 @@ model <- model_mread_load("pkmodel")
   new data variable to an aesthetic or facet, then re-style
 - [`combine_styled_plots()`](https://rdrr.io/pkg/ggstylekit/man/combine_styled_plots.html):
   combine styled plots and collect legends
+- [`place_text()`](https://rdrr.io/pkg/ggstylekit/man/place_text.html):
+  add fixed or calculated text labels to a finished plot
+- [`show_layer_ids()`](https://rdrr.io/pkg/ggstylekit/man/show_layer_ids.html)
+  /
+  [`show_subplot_ids()`](https://rdrr.io/pkg/ggstylekit/man/show_subplot_ids.html):
+  show what
+  [`place_text()`](https://rdrr.io/pkg/ggstylekit/man/place_text.html)
+  can target in a plot or a combined plot
 - [`legend_spec()`](https://rdrr.io/pkg/ggstylekit/man/legend_spec.html):
   describe one legend, for the `legends` style field
 
@@ -128,6 +136,7 @@ style_dvtime()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -152,6 +161,7 @@ style_dvtime()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -181,6 +191,9 @@ style_dvtime()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```
 
 ### Maps within the `style_spec`
@@ -327,7 +340,6 @@ plot_dvtime(
   cent = "mean_sdl", log_y = TRUE, loq_method = 2, show_obs = FALSE,
   style = style_dvtime(linewidths = c(cent_line = 1.5))
 ) +
-  scale_x_continuous(breaks = seq(0, 168, 24))+
   labs(y = "Concentration (ng/mL)", x = "Time (hours)")
 ```
 
@@ -545,9 +557,9 @@ plot_dvtime(
 
 ![](plot-styling_files/figure-html/ex-palette-1.png)
 
-Any `function(n)` returning `n` values works. A palette has no names to
-merge entry-wise, so it replaces the preset default map rather than
-merging onto it.
+Any `function(n)` returning `n` values works. The preset’s named entries
+(its role colors, e.g., the reference line) stay pinned, and every other
+group draws from the palette.
 
 ### Trend line customization (`plot_dvconc()`)
 
@@ -796,6 +808,22 @@ reveal(p_sdl, `Food Status`, on = "point",
 
 ![](plot-styling_files/figure-html/reveal-on-values-1.png)
 
+A series name targets one layer where an entity word would catch
+several. On a VPC, `on = "obs_point"` maps only the observed points;
+with `bin_style = "rect"`, `on = "point"` would also catch the
+bin-midpoint markers drawn on the summary lines. The variable must be in
+the observations behind the plot, so carry it through the simulation
+with `df_mrgsim_replicate(carry_out = )`, as `FOOD` is in `sim` above.
+
+``` r
+
+reveal(plot_vpc_cont(sim, loq = 1), FOOD, on = "obs_point",
+       colors = c(`0` = "#3388cc", `1` = "firebrick"),
+       labels = c(`0` = "Fasted", `1` = "Fed"))
+```
+
+![](plot-styling_files/figure-html/reveal-on-series-1.png)
+
 `on` is also how a channel that is already in use is revealed onto. A
 plot built with `col_var` already maps color, and revealing a second
 variable onto color without `on` returns the plot unchanged, with a
@@ -931,3 +959,101 @@ combine_styled_plots(p_pk, p_pd, ncol = 2) +
 ```
 
 ![](plot-styling_files/figure-html/combine-annotate-1.png)
+
+## Labeling plots with `place_text()`
+
+[`place_text()`](https://rdrr.io/pkg/ggstylekit/man/place_text.html)
+adds text to a finished plot. A label can be fixed text or an expression
+evaluated on the data behind the plot, in the style of
+[`dplyr::summarise()`](https://dplyr.tidyverse.org/reference/summarise.html).
+Labels are calculated when the plot is drawn, so they follow later
+changes to the plot.
+
+### Finding a target with `show_layer_ids()`
+
+[`show_layer_ids()`](https://rdrr.io/pkg/ggstylekit/man/show_layer_ids.html)
+numbers each layer of a plot and prints a key listing each layer’s geom,
+role name, mapping, and the positions (`at`) it accepts.
+`show_layer_ids(p)$key` returns the key as a data frame.
+
+``` r
+
+show_layer_ids(p)
+```
+
+![](plot-styling_files/figure-html/label-ids-1.png)
+
+| id | geom | name | mapping | variables | at | setting | supported |
+|---:|:---|:---|:---|:---|:---|:---|:---|
+| 1 | geom_hline | NA | yintercept = .data$`yintercept, linetype = .data`$.loq_label | yintercept, .loq_label | start, middle, end, 0 to 1 | yintercept = 1 | TRUE |
+| 2 | geom_point | obs_point | x = .data\[\[“TIME”\]\], y = .data\[\[“DV”\]\] | ID, TIME, NTIME, NDAY, DOSE, AMT, EVID, DV, LDV, CFB, CONC, LINE, CMT, MDV, BLQ, LLOQ, FOOD, SEXF, RACE, AGEBL, WTBL, SCRBL, CRCLBL, USUBJID, PART, Food Status, DoseFood, Dose and Food, LOQ | above, below, top, bottom, left, right | NA | TRUE |
+| 3 | geom_point | cent_point | x = .data\$NTIME, y = .data\[\["DV"\]\] \|ID, TIME, NTIME, NDAY, DOSE, AMT, EVID, DV, LDV, CFB, CONC, LINE, CMT, MDV, BLQ, LLOQ, FOOD, SEXF, RACE, AGEBL, WTBL, SCRBL, CRCLBL, USUBJID, PART, Food Status, DoseFood, Dose and Food, LOQ \|above, below, top, bottom, left, right \|NA \|TRUE \| \| 4\|geom_line \|cent_line \|x = .data\$NTIME, y = .data\[\[“DV”\]\] | ID, TIME, NTIME, NDAY, DOSE, AMT, EVID, DV, LDV, CFB, CONC, LINE, CMT, MDV, BLQ, LLOQ, FOOD, SEXF, RACE, AGEBL, WTBL, SCRBL, CRCLBL, USUBJID, PART, Food Status, DoseFood, Dose and Food, LOQ | start, middle, end, 0 to 1 | NA | TRUE |
+| NA | panel | NA | x = .data\[\[“TIME”\]\], y = .data\[\[“DV”\]\] | ID, TIME, NTIME, NDAY, DOSE, AMT, EVID, DV, LDV, CFB, CONC, LINE, CMT, MDV, BLQ, LLOQ, FOOD, SEXF, RACE, AGEBL, WTBL, SCRBL, CRCLBL, USUBJID, PART, Food Status, DoseFood, Dose and Food, LOQ | top-left, top-right, bottom-left, bottom-right | NA | TRUE |
+
+### Labeling a reference line and a panel
+
+`on` picks what the text sits on: `"panel"`, an entity word such as
+`"hline"` or `"point"`, a role name, or a layer number from
+[`show_layer_ids()`](https://rdrr.io/pkg/ggstylekit/man/show_layer_ids.html).
+`at` picks the spot on it. Here the LLOQ line is labeled at its start,
+and the panel is labeled with the number of subjects.
+
+``` r
+
+p_lab <- p |>
+  place_text("LLOQ", on = "hline", at = "start") |>
+  place_text(paste("N =", n_distinct(ID)), on = "panel", at = "top-right")
+p_lab
+```
+
+![](plot-styling_files/figure-html/label-lloq-1.png)
+
+Calculated labels are evaluated per panel, so faceting the labeled plot
+with [`reveal()`](https://rdrr.io/pkg/ggstylekit/man/reveal.html) gives
+each panel its own count.
+
+``` r
+
+reveal(p_lab, `Food Status`, as = "facet")
+```
+
+![](plot-styling_files/figure-html/label-facet-1.png)
+
+Text settings are style fields (`text_size`, `text_color`,
+`text_fontface`), so
+[`restyle_plot()`](https://rdrr.io/pkg/ggstylekit/man/restyle_plot.html)
+can change them later. Arguments given directly to
+[`place_text()`](https://rdrr.io/pkg/ggstylekit/man/place_text.html)
+take precedence.
+
+``` r
+
+restyle_plot(p_lab, text_color = "firebrick", text_fontface = "bold")
+```
+
+![](plot-styling_files/figure-html/label-restyle-1.png)
+
+### Labeling combined plots
+
+On a combined plot,
+[`show_subplot_ids()`](https://rdrr.io/pkg/ggstylekit/man/show_subplot_ids.html)
+shows the letter of each subplot. A label with a named target goes on
+every subplot that has it; `subplot_id` selects one.
+
+``` r
+
+p_combo2 <- combine_styled_plots(p_pk, p_pd, ncol = 2)
+show_subplot_ids(p_combo2)
+```
+
+![](plot-styling_files/figure-html/label-subplots-1.png)
+
+``` r
+
+
+p_combo2 |>
+  place_text(paste("N =", n_distinct(ID)), on = "panel", at = "bottom-right") |>
+  place_text("No change", on = "hline", at = "middle", subplot_id = "B")
+```
+
+![](plot-styling_files/figure-html/label-subplots-2.png)

@@ -36,7 +36,7 @@ orientation: it keeps `panel.grid.major.x` as a faint ruler aligned with
 the point estimates and blanks `panel.grid.major.y` (the
 [`facet_grid()`](https://ggplot2.tidyverse.org/reference/facet_grid.html)
 rows group the y-axis by covariate name instead). Panels are transparent
-with a thin grey border and no vertical spacing, so the row facets stack
+with a thin gray border and no vertical spacing, so the row facets stack
 into one frame with their shared borders acting as separator lines. The
 covariate row strips are styled for `switch = "y"`: placed outside the
 y-axis, no background fill, bold horizontal text aligned to the top-left

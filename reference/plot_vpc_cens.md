@@ -1,4 +1,4 @@
-# Plot a censoring (BLQ-proportion) VPC with exact time bins
+# Plot a censoring (BLQ-proportion) VPC
 
 `plot_vpc_cens()` generates a VPC plot of the proportion of
 below-limit-of-quantification (BLQ) observations over time and returns a
@@ -35,7 +35,10 @@ plot_vpc_cens(
   show_rep = TRUE,
   shown = NULL,
   style = NULL,
+  time_unit = "hours",
+  bin_style = c("line", "rect"),
   ci = 0.9,
+  bin_breaks = NULL,
   irep_name
 )
 ```
@@ -81,9 +84,15 @@ plot_vpc_cens(
 
 - strat_var:
 
-  Stratification variable. Accepts bare names or strings. Currently,
-  only a single stratifying variable is supported. Facet layout is taken
-  from the `style`: `facet_scales`, `facet_nrow`, and `facet_ncol`.
+  One or two stratification variables, as bare names or strings
+  (`c(FOOD, DOSE)`). One variable wraps the panels. Two give a grid with
+  the first as rows and the second as columns when every combination has
+  data; otherwise (a nested design, such as food tested at one dose
+  only) the panels wrap over the observed combinations. Strata are
+  ordered as in
+  [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md).
+  The style's `facet_scales` applies to every layout; `facet_nrow` and
+  `facet_ncol` to the wraps.
 
 - loq:
 
@@ -103,7 +112,7 @@ plot_vpc_cens(
 
 - min_bin_count:
 
-  Minimum number of observations per exact bin required for inclusion in
+  Minimum number of observations per bin required for inclusion in
   binned plot layers. Applied to total obs (`obs_n` in the summary
   statistics frame); BLQ-encoded records *do* count toward this
   threshold, in contrast to
@@ -140,7 +149,30 @@ plot_vpc_cens(
   [`plot_vpc_legend()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_legend.md)
   so the legend matches. The cens builder reads the same four keys
   listed above (`obs_point`, `obs_median_line`, `sim_median_line`,
-  `sim_median_ci`); other keys are ignored.
+  `sim_median_ci`); other keys are ignored. The style's `logy` is
+  ignored, with a warning.
+
+- time_unit:
+
+  Time unit of the x-axis, which places the axis breaks on natural steps
+  of that unit (see
+  [`breaks_time()`](https://ryancrass.github.io/pmxhelpr/reference/breaks_time.md)):
+  `"hours"` (default), `"days"`, `"weeks"`, or `"months"`. A style that
+  sets `xbreaks` or `logx` takes precedence. For a log x-axis added
+  later with
+  [`restyle_plot()`](https://rdrr.io/pkg/ggstylekit/man/restyle_plot.html),
+  also pass `xbreaks = NULL` to drop the time-unit breaks:
+  `restyle_plot(p, logx = TRUE, xbreaks = NULL)`.
+
+- bin_style:
+
+  How the simulated intervals are drawn: `"line"` (default) as shaded
+  ribbons through the bin positions (`BIN_MID`); `"rect"` as shaded
+  rectangles spanning each bin (`BIN_LOW` to `BIN_HI`). The observed and
+  simulated lines are drawn through the bin positions either way; with
+  `"rect"`, each line also gets a point at every bin position, in the
+  line's color. `"rect"` needs interval bins: compute the stats with
+  `bin_breaks`.
 
 - ci:
 
@@ -151,6 +183,29 @@ plot_vpc_cens(
   The container's stored `ci` (set when
   [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md)
   was called) is the source of truth on that path.
+
+- bin_breaks:
+
+  Time-interval bins: a numeric vector of breaks, a function that
+  returns breaks, or `NULL` (default) to bin by nominal time
+  (`ntime_var`). With interval bins, the actual time (`time_var`) is cut
+  into intervals `[a, b)` (the last one closed), and each bin is plotted
+  at the median time of its records (`BIN_MID`), within each stratum.
+
+  - A numeric vector applies to every stratum. Records outside it are
+    dropped with a warning.
+
+  - A function, such as
+    [`bins_kmeans()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
+    [`bins_quantile()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
+    or
+    [`bins_equal()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
+    takes the observation times of one replicate and returns breaks.
+    With `strat_var`, it runs on each stratum's times, so the bins can
+    differ by stratum. Its outer breaks are widened to the data's time
+    range, so no record is dropped.
+
+  For data without nominal time, pass `ntime_var = time_var`.
 
 - irep_name:
 
@@ -167,6 +222,7 @@ and inspect the `obs_prop_blq` and `sim_prop_blq_*` columns of the
 ## See also
 
 Other vpc:
+[`bins_kmeans()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
 [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md),
 [`is_pmx_vpc_plot()`](https://ryancrass.github.io/pmxhelpr/reference/is_pmx_vpc_plot.md),
 [`is_vpc_stats()`](https://ryancrass.github.io/pmxhelpr/reference/is_vpc_stats.md),

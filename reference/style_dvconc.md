@@ -24,10 +24,11 @@ style_dvconc(...)
   overriding the preset defaults; call the preset with no arguments to
   view them. Per-series maps merge entry-wise onto the defaults; all
   other fields replace their default wholesale. A per-series map may
-  instead be a palette `function(n)` (e.g.
+  instead be a palette `function(n)` (e.g.,
   `function(n) grDevices::hcl.colors(n, "Viridis")`), which `ggstylekit`
-  calls with the number of mapped groups; a palette has no entries to
-  merge, so it replaces the default map.
+  calls with the number of mapped groups; the preset's named entries
+  (e.g., role colors) stay pinned and every other group draws from the
+  palette.
 
 ## Value
 
@@ -63,6 +64,7 @@ style_dvconc()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -87,6 +89,7 @@ style_dvconc()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -116,6 +119,9 @@ style_dvconc()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_dvconc(colors = c(loess = "blue", linear = "red"))
 #> <ggstylekit_style_spec>
 #>   colors                 blue, red 
@@ -129,6 +135,7 @@ style_dvconc(colors = c(loess = "blue", linear = "red"))
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -153,6 +160,7 @@ style_dvconc(colors = c(loess = "blue", linear = "red"))
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -182,4 +190,7 @@ style_dvconc(colors = c(loess = "blue", linear = "red"))
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```

@@ -77,7 +77,7 @@ df_forest(
 
 - cov_level_ref:
 
-  Optional named vector of per-covariate reference labels, e.g.
+  Optional named vector of per-covariate reference labels, e.g.,
   `c(FOOD = "Fasted", WTBL = "70 kg")`. When given, the reference row is
   also drawn inside each named covariate panel under that label, and
   this becomes the default `ref_layout`. Unnamed covariates show no
@@ -96,7 +96,7 @@ A `forest_stats` container (subclass of `pmx_stats`) with three slots:
   `(1 - ci) / 2` and `1 - (1 - ci) / 2` percentiles), the integer `n`
   (the number of non-`NA` draws behind the row), the character columns
   `est_label`, `lo_label`, and `hi_label` (those values formatted per
-  `sigdigits`), `ci_label` (the three combined for tables, e.g.
+  `sigdigits`), `ci_label` (the three combined for tables, e.g.,
   `"1.12 (0.95, 1.32)"`), the logical `is_ref`, and `layout`, the
   reference layout(s) a row draws in: `"both"` (covariate rows),
   `"consolidated"` (the reference panel), or `"distributed"` (the

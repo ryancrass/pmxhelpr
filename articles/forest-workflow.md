@@ -2,7 +2,7 @@
 
 This vignette demonstrates the `pmxhelpr` forest plot workflow for
 visualizing the univariate impact of covariate effects in a model on the
-integrated model output (e.g. exposure metrics, response metrics, ratio
+integrated model output (e.g., exposure metrics, response metrics, ratio
 to reference)
 
 The pipeline mirrors the
@@ -109,7 +109,7 @@ glimpse(data_sad_pkforest)
 #> $ FOOD      <dbl> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, …
 #> $ DOSE      <dbl> 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, …
 #> $ metric    <chr> "CMAX", "CMIN", "AUC", "CAVG", "CMAXRATIO", "CMINRATIO", "AU…
-#> $ value     <dbl> 844.8669, 200.0502, 12006.2897, 500.2621, 1.0000, 1.0000, 1.…
+#> $ value     <dbl> 844.8669, 200.0502, 12006.2898, 500.2621, 1.0000, 1.0000, 1.…
 #> $ cov_name  <chr> "Reference", "Reference", "Reference", "Reference", "Referen…
 #> $ cov_level <chr> "Reference", "Reference", "Reference", "Reference", "Referen…
 ```
@@ -165,7 +165,7 @@ glimpse(simsum)
 #> $ FOOD      <dbl> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, …
 #> $ DOSE      <dbl> 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, …
 #> $ metric    <chr> "CMAX", "CMIN", "AUC", "CAVG", "CMAXRATIO", "CMINRATIO", "AU…
-#> $ value     <dbl> 844.8669, 200.0502, 12006.2897, 500.2621, 1.0000, 1.0000, 1.…
+#> $ value     <dbl> 844.8669, 200.0502, 12006.2898, 500.2621, 1.0000, 1.0000, 1.…
 #> $ cov_name  <chr> "Reference", "Reference", "Reference", "Reference", "Referen…
 #> $ cov_level <chr> "Reference", "Reference", "Reference", "Reference", "Referen…
 ```
@@ -356,29 +356,29 @@ drawn](#where-the-reference-row-is-drawn)). Edit `est_label`,
 forest_obj$stats
 #>       metric  cov_name cov_level           est            lo            hi   n
 #> 1       CMAX Reference Reference   861.3750994   741.2410080  1005.2045867 500
-#> 2       CMAX      FOOD       Fed  1465.1054176  1180.1762553  1830.2213691 500
+#> 2       CMAX      FOOD       Fed  1465.1054162  1180.1762555  1830.2213692 500
 #> 3       CMAX      WTBL     50 kg  1118.5361190   936.4437765  1306.0338117 500
 #> 4       CMAX      WTBL     60 kg   971.2402766   824.2664189  1129.1458559 500
 #> 5       CMAX      WTBL     80 kg   776.4423820   669.8907596   916.7885283 500
 #> 6       CMAX      WTBL     90 kg   708.0895493   608.5112952   841.5354644 500
-#> 7       CMIN Reference Reference   219.0686436   157.6645590   287.2615988 500
-#> 8       CMIN      FOOD       Fed   818.1375026   573.4613217  1128.5121716 500
-#> 9       CMIN      WTBL     50 kg   269.1555134   187.3158389   375.0697115 500
-#> 10      CMIN      WTBL     60 kg   241.3125053   172.7303956   327.6239892 500
-#> 11      CMIN      WTBL     80 kg   200.8846609   143.8317810   261.7982474 500
+#> 7       CMIN Reference Reference   219.0686436   157.6645587   287.2615988 500
+#> 8       CMIN      FOOD       Fed   818.1375005   573.4613165  1128.5121720 500
+#> 9       CMIN      WTBL     50 kg   269.1555134   187.3158388   375.0697114 500
+#> 10      CMIN      WTBL     60 kg   241.3125051   172.7303957   327.6239892 500
+#> 11      CMIN      WTBL     80 kg   200.8846609   143.8317810   261.7982469 500
 #> 12      CMIN      WTBL     90 kg   185.3940547   135.0522034   249.6487099 500
-#> 13       AUC Reference Reference 12540.1499642 10481.3622800 14629.1085550 500
-#> 14       AUC      FOOD       Fed 28815.2687976 23413.5097890 35996.7028666 500
-#> 15       AUC      WTBL     50 kg 16187.3034385 13481.2322820 19372.8077113 500
-#> 16       AUC      WTBL     60 kg 14110.3919678 11835.1395435 16475.0464049 500
-#> 17       AUC      WTBL     80 kg 11328.0537406  9468.8424024 13333.9102429 500
-#> 18       AUC      WTBL     90 kg 10337.0855959  8685.3364436 12300.9044300 500
-#> 19      CAVG Reference Reference   522.5062485   436.7234283   609.5461898 500
-#> 20      CAVG      FOOD       Fed  1200.6361999   975.5629079  1499.8626194 500
-#> 21      CAVG      WTBL     50 kg   674.4709766   561.7180118   807.2003213 500
-#> 22      CAVG      WTBL     60 kg   587.9329987   493.1308143   686.4602669 500
-#> 23      CAVG      WTBL     80 kg   472.0022392   394.5351001   555.5795935 500
-#> 24      CAVG      WTBL     90 kg   430.7118998   361.8890185   512.5376846 500
+#> 13       AUC Reference Reference 12540.1499693 10481.3622807 14629.1085633 500
+#> 14       AUC      FOOD       Fed 28815.2688063 23413.5097623 35996.7028752 500
+#> 15       AUC      WTBL     50 kg 16187.3034363 13481.2322719 19372.8077009 500
+#> 16       AUC      WTBL     60 kg 14110.3919534 11835.1395482 16475.0464109 500
+#> 17       AUC      WTBL     80 kg 11328.0537465  9468.8424067 13333.9102364 500
+#> 18       AUC      WTBL     90 kg 10337.0855959  8685.3364451 12300.9044365 500
+#> 19      CAVG Reference Reference   522.5062487   436.7234284   609.5461901 500
+#> 20      CAVG      FOOD       Fed  1200.6362003   975.5629068  1499.8626198 500
+#> 21      CAVG      WTBL     50 kg   674.4709765   561.7180113   807.2003209 500
+#> 22      CAVG      WTBL     60 kg   587.9329981   493.1308145   686.4602671 500
+#> 23      CAVG      WTBL     80 kg   472.0022394   394.5351003   555.5795932 500
+#> 24      CAVG      WTBL     90 kg   430.7118998   361.8890185   512.5376849 500
 #> 25 CMAXRATIO Reference Reference     1.0000000     1.0000000     1.0000000 500
 #> 26 CMAXRATIO      FOOD       Fed     1.7029977     1.4446801     2.0214743 500
 #> 27 CMAXRATIO      WTBL     50 kg     1.2976226     1.2166269     1.3887267 500
@@ -608,9 +608,9 @@ need to be specified and the metric is selected automatically.
 
 The output is a `ggplot` object with one facet row per covariate, the
 covariate level on the y-axis, and a right-hand estimate column
-(`1.29 (1.19, 1.41)`) under a header built from `ci`
-(e.g. `Estimate (90% CI)`). The rendered metric labels the x-axis; there
-is no title by default.
+(`1.29 (1.19, 1.41)`) under a header built from `ci` (e.g.,
+`Estimate (90% CI)`). The rendered metric labels the x-axis; there is no
+title by default.
 
 ``` r
 
@@ -834,6 +834,7 @@ style_forest()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -858,6 +859,7 @@ style_forest()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -887,6 +889,9 @@ style_forest()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```
 
 A typical override example is provided below using the style to change
@@ -913,7 +918,7 @@ entries keyed by covariate name.
 When at least one plotted covariate is named, points and error bars are
 colored by covariate and the legend is suppressed, since the panel
 strips already label each covariate. Covariates without an entry take
-colours from the house palette.
+colors from the house palette.
 
 ``` r
 
@@ -945,7 +950,7 @@ with fixed limits) so the looks can be compared directly.
 reproduces the default look of Metrum’s
 [pmforest](https://github.com/metrumresearchgroup/pmforest/) package:
 diamonds filled per covariate from the ggplot2 hue palette with black
-outlines, a dot-dash reference line, and grey vertical gridlines. It is
+outlines, a dot-dash reference line, and gray vertical gridlines. It is
 a regular preset, so its fields can be overridden the same way.
 
 ``` r
@@ -962,8 +967,8 @@ plot_forest(forest_obj, metric = "AUCRATIO", ref_band = c(0.8, 1.25),
 [`style_forest_coveffectsplot()`](https://ryancrass.github.io/pmxhelpr/reference/style_forest_coveffectsplot.md)
 reproduces the default look of the `forest_plot()` function of the
 [coveffectsplot](https://github.com/smouksassi/coveffectsplot/) package:
-blue points on thick blue intervals, a dashed reference line, grey
-gridlines on both axes, and grey-filled covariate strips.
+blue points on thick blue intervals, a dashed reference line, gray
+gridlines on both axes, and gray-filled covariate strips.
 
 ``` r
 
@@ -980,7 +985,7 @@ plot_forest(forest_obj, metric = "AUCRATIO", ref_band = c(0.8, 1.25),
 reproduces the default look of the `forestPlot()` function of
 Pharmetheus’ [PMXForest](https://github.com/pharmetheus/PMXForest/)
 package, the forest plot of the FREM workflow: black points on uncapped
-black intervals, a dotted reference line, and the grey
+black intervals, a dotted reference line, and the gray
 [`theme_grey()`](https://ggplot2.tidyverse.org/reference/ggtheme.html)
 panel.
 

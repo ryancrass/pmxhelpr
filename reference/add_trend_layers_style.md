@@ -43,7 +43,7 @@ add_trend_layers_style(
 
 - series:
 
-  Series/role name for the style (e.g. `"loess"`, `"linear"`).
+  Series/role name for the style (e.g., `"loess"`, `"linear"`).
 
 - col_var_str:
 
@@ -57,7 +57,7 @@ add_trend_layers_style(
 
   Passed to
   [`ggplot2::geom_smooth()`](https://ggplot2.tidyverse.org/reference/geom_smooth.html)
-  (e.g. `formula`, `level`, `span`).
+  (e.g., `formula`, `level`, `span`).
 
 ## Value
 

@@ -33,12 +33,12 @@ pmx_stats(stats, obs = NULL, config = list(), subclass)
 
 - config:
 
-  A named `list` of run configuration (e.g. column names, CI width,
+  A named `list` of run configuration (e.g., column names, CI width,
   replicate count).
 
 - subclass:
 
-  Character scalar naming the concrete subclass (e.g. `"vpc_stats"`,
+  Character scalar naming the concrete subclass (e.g., `"vpc_stats"`,
   `"doseprop_stats"`, `"forest_stats"`).
 
 ## Value

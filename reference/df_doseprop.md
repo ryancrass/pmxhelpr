@@ -37,7 +37,8 @@ df_doseprop(
 
 - metrics:
 
-  character vector of exposure metrics in `data` to plot
+  character vector of exposure metrics in `data` to plot. The stats
+  rows, and the plot panels built from them, follow this order.
 
 - metric_name_var:
 
@@ -62,7 +63,7 @@ df_doseprop(
 - ci:
 
   confidence interval to be calculated: a single numeric value in
-  `(0, 1)`, e.g. `0.90` (default) or `0.95`.
+  `(0, 1)`, e.g., `0.90` (default) or `0.95`.
 
 - sigdigits:
 
@@ -121,12 +122,12 @@ df_doseprop(dplyr::filter(data_sad_nca, PART == "Part 1-SAD"),
 #>   config: metric_name_var = PPTESTCD, metric_value_var = PPORRES, dose_var = DOSE, ci = 0.9, method = normal
 #> 
 #>   stats body:
-#>   Intercept StandardError  CI Power   LCL  UCL Proportional
-#> 1      3.97        0.0437 90% 0.979 0.907 1.05         TRUE
-#> 2      1.02        0.0597 90% 1.060 0.959 1.16         TRUE
-#>                            PowerCI    Interpretation   PPTESTCD
-#> 1 Power: 0.979 (90% CI 0.907-1.05) Dose-proportional aucinf.obs
-#> 2  Power: 1.06 (90% CI 0.959-1.16) Dose-proportional       cmax
+#>   Intercept StandardError  CI Power  LCL  UCL Proportional
+#> 1     2.450        0.0438 90%  1.31 1.24 1.38        FALSE
+#> 2    -0.499        0.0597 90%  1.39 1.29 1.49        FALSE
+#>                          PowerCI                 Interpretation   PPTESTCD
+#> 1 Power: 1.31 (90% CI 1.24-1.38) Greater than dose-proportional aucinf.obs
+#> 2 Power: 1.39 (90% CI 1.29-1.49) Greater than dose-proportional       cmax
 #> 
 #>   Use `x$obs` for the observation overlay.
 ```

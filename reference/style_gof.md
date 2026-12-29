@@ -4,7 +4,7 @@ Default
 [`ggstylekit::style_spec()`](https://rdrr.io/pkg/ggstylekit/man/style_spec.html)
 for
 [`plot_gof()`](https://ryancrass.github.io/pmxhelpr/reference/plot_gof.md).
-The DV/PRED/IPRED (and OBS) overlays are colour-mapped by label via the
+The DV/PRED/IPRED (and OBS) overlays are color-mapped by label via the
 `colors` map; the remaining fixed aesthetics use the role series names
 as in
 [`style_dvtime()`](https://ryancrass.github.io/pmxhelpr/reference/style_dvtime.md).
@@ -22,13 +22,15 @@ style_gof(...)
   Fields passed to
   [`ggstylekit::style_spec()`](https://rdrr.io/pkg/ggstylekit/man/style_spec.html),
   overriding the preset defaults; call the preset with no arguments to
-  view them. Per-series maps merge entry-wise (e.g.
+  view them. Per-series maps merge entry-wise (e.g.,
   `colors = c(DV = "black")` leaves the other overlay colors unchanged);
   all other fields replace their default wholesale. A per-series map may
-  instead be a palette `function(n)` (e.g.
+  instead be a palette `function(n)` (e.g.,
   `function(n) grDevices::hcl.colors(n, "Viridis")`), which `ggstylekit`
-  calls with the number of mapped groups; a palette has no entries to
-  merge, so it replaces the default map.
+  calls with the number of mapped groups. A palette in `colors` replaces
+  the `OBS`/`DV`/`PRED`/`IPRED` colors; in the other maps the preset's
+  named entries stay pinned and every other group draws from the
+  palette.
 
 ## Value
 
@@ -36,7 +38,7 @@ A `ggstylekit_style_spec` object.
 
 ## Details
 
-The error bar cap width is the `errorbar_width` field (e.g.
+The error bar cap width is the `errorbar_width` field (e.g.,
 `style_gof(errorbar_width = 10)`, in x-axis units). The preset leaves it
 unset, and
 [`plot_gof()`](https://ryancrass.github.io/pmxhelpr/reference/plot_gof.md)
@@ -69,6 +71,7 @@ style_gof()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -93,6 +96,7 @@ style_gof()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -122,6 +126,9 @@ style_gof()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_gof(colors = c(OBS = "darkgrey", DV = "blue", PRED = "purple", IPRED = "green"))
 #> <ggstylekit_style_spec>
 #>   colors                 darkgrey, blue    , purple  , green   
@@ -135,6 +142,7 @@ style_gof(colors = c(OBS = "darkgrey", DV = "blue", PRED = "purple", IPRED = "gr
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -159,6 +167,7 @@ style_gof(colors = c(OBS = "darkgrey", DV = "blue", PRED = "purple", IPRED = "gr
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -188,4 +197,7 @@ style_gof(colors = c(OBS = "darkgrey", DV = "blue", PRED = "purple", IPRED = "gr
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```

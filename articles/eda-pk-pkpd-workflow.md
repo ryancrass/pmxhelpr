@@ -38,14 +38,14 @@ glimpse(data_sad)
 #> $ DOSE    <dbl> 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10…
 #> $ AMT     <dbl> 10, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
 #> $ EVID    <dbl> 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,…
-#> $ ODV     <dbl> NA, NA, 100.00000, NA, 99.87700, 1.96000, 99.44932, 3.86000, 9…
-#> $ LDV     <dbl> NA, NA, 100.00000, NA, 99.87700, 0.67290, 99.44932, 1.35070, 9…
-#> $ CFB     <dbl> NA, NA, 0.0000000, NA, -0.1229974, NA, -0.5506789, NA, -2.3928…
-#> $ CONC    <dbl> NA, NA, 0.00, NA, 0.00, NA, 1.96, NA, 3.86, NA, 3.34, NA, 6.83…
+#> $ ODV     <dbl> NA, NA, 100.00000, NA, 99.87947, NA, 99.46458, 1.81000, 97.688…
+#> $ LDV     <dbl> NA, NA, 100.00000, NA, 99.87947, NA, 99.46458, 0.59330, 97.688…
+#> $ CFB     <dbl> NA, NA, 0.0000000, NA, -0.1205258, NA, -0.5354169, NA, -2.3119…
+#> $ CONC    <dbl> NA, NA, 0.00, NA, 0.00, NA, 0.00, NA, 1.81, NA, 1.56, NA, 3.20…
 #> $ LINE    <dbl> 2, 1, 1, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11,…
 #> $ CMT     <dbl> 1, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3,…
-#> $ MDV     <dbl> NA, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0…
-#> $ BLQ     <dbl> NA, -1, -1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,…
+#> $ MDV     <dbl> NA, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0…
+#> $ BLQ     <dbl> NA, -1, -1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,…
 #> $ LLOQ    <dbl> NA, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1…
 #> $ FOOD    <dbl> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,…
 #> $ SEXF    <dbl> 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,…
@@ -86,7 +86,7 @@ following compartments and data types:
 - `CMT=2`: drug concentration observations (`EVID=0`)
 - `CMT=3`: pharmacodynamic response observations (`EVID=0`)
 
-Dose events are input based on `AMT`. The nominal (e.g. protocol
+Dose events are input based on `AMT`. The nominal (e.g., protocol
 assigned) dose associated with each observation is captured in `DOSE`.
 
 Plasma drug concentration and pharmacodynamic response observations are
@@ -297,17 +297,24 @@ plot_dvtime(data = plot_data_pk, dv_var = ODV, log_y = TRUE)
 
 ![](eda-pk-pkpd-workflow_files/figure-html/plot-dvtime-logy-1.png)
 
-The x-axis breaks and axis labels can always be customized by adding
+The x-axis breaks fall on natural steps of the time unit rather than
+ggplot’s default multiples of 5: with the default `time_unit = "hours"`,
+these data break every 24 hours. Set `time_unit` (`"days"`, `"weeks"`,
+or `"months"`) when time is in other units;
+[`breaks_time()`](https://ryancrass.github.io/pmxhelpr/reference/breaks_time.md)
+provides the same breaks for any other plot. Other breaks can be set
+through the style’s `xbreaks` (e.g.,
+`style = style_dvtime(xbreaks = c(0, 24, 72, 168))`), which keeps the
+rest of the style intact, or by adding a
 [`scale_x_continuous()`](https://ggplot2.tidyverse.org/reference/scale_continuous.html)
-and/or [`labs()`](https://ggplot2.tidyverse.org/reference/labs.html)
-layers to the returned `ggplot` object. The default for ggplot is to
-break the x-axis in units divisible by 5, which do not often map well to
-time units and should routinely be overwritten.
+layer, which replaces the styled x scale. The axis labels can be
+customized by adding
+[`labs()`](https://ggplot2.tidyverse.org/reference/labs.html) to the
+returned `ggplot` object.
 
 ``` r
 
 plot_dvtime(data = plot_data_pk, dv_var = ODV, log_y = TRUE) + 
-  scale_x_continuous(breaks = seq(0, 168, 24)) + 
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)")
 ```
 
@@ -327,7 +334,6 @@ earlier with sample size counts using
 
 plot_dvtime(data = plot_data_pk, dv_var = ODV, log_y = TRUE, 
             col_var = `Dose and Food`) + 
-  scale_x_continuous(breaks = seq(0, 168, 24)) + 
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)")
 ```
 
@@ -348,7 +354,6 @@ where arithmetic and geometric means are being returned.
 ``` r
 
 plot_dvtime(data = plot_data_pk, dv_var = ODV, col_var = `Dose and Food`, cent = "mean") +
-  scale_x_continuous(breaks = seq(0, 168, 24)) + 
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)")
 ```
 
@@ -363,7 +368,6 @@ another layer to our `ggplot` object.
 
 plot_dvtime(data = plot_data_pk, dv_var = ODV, col_var = `Dose and Food`, cent = "mean",
             log_y = TRUE) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) + 
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") +
   facet_wrap(~PART)
 ```
@@ -380,7 +384,6 @@ combined with error bars and can be hidden by setting
 plot_dvtime(data = plot_data_pk, dv_var = ODV, col_var = `Dose and Food`, 
             cent = "mean_sdl",log_y = TRUE,
             show_obs = FALSE) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) + 
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") +
   facet_wrap(~PART)
 ```
@@ -396,7 +399,6 @@ requested by specifying `cent = "mean_sdl_upper"`.
 plot_dvtime(data = plot_data_pk, dv_var = ODV, col_var = `Dose and Food`, 
             cent = "mean_sdl_upper",
             show_obs = FALSE) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) + 
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") +
   facet_wrap(~PART)
 ```
@@ -412,7 +414,6 @@ specifying `cent = "median_iqr"`.
 plot_dvtime(data = plot_data_pk, dv_var = ODV, col_var = `Dose and Food`, 
             cent = "median_iqr",log_y = TRUE,
             show_obs = FALSE) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) + 
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") +
   facet_wrap(~PART)
 ```
@@ -434,7 +435,6 @@ bare names or strings.
 
 plot_dvtime(data = plot_data_pk, dv_var = ODV, col_var = `Dose and Food`, cent = "median",
             log_y = TRUE,id_var = ID) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) + 
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") +
   facet_wrap(~PART)
 ```
@@ -468,7 +468,6 @@ of `loq` will be inherited from the data.
 
 plot_dvtime(plot_data_pk, dv_var = ODV, col_var = `Dose and Food`, 
             cent = "mean",log_y = TRUE,loq_method = "all") +
-  scale_x_continuous(breaks = seq(0, 168, 24)) + 
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") +
   facet_wrap(~PART)
 ```
@@ -481,7 +480,6 @@ The same plot is obtained by specifying `loq_method = 2` and `loq = 1`
 
 plot_dvtime(plot_data_pk, dv_var = ODV, col_var = `Dose and Food`, 
             cent = "mean", log_y = TRUE,loq_method = 2, loq = 1) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) + 
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") +
   facet_wrap(~PART)
 ```
@@ -504,7 +502,6 @@ plots by specifying `dosenorm = TRUE`.
 plot_dvtime(plot_data_pk, dv_var = ODV, col_var = `Dose and Food`, cent = "mean",
             log_y = TRUE,
             dosenorm = TRUE) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) + 
   labs(y = "Dose-normalized Conc. (ng/mL/mg)", x = "Time Since First Dose (hours)") +
   facet_wrap(~PART)
 ```
@@ -571,6 +568,7 @@ style_dvtime()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -595,6 +593,7 @@ style_dvtime()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -624,6 +623,9 @@ style_dvtime()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```
 
 Say we want to update the errorbar cap width to be more visible in our
@@ -644,7 +646,6 @@ dvtime_new_style <- style_dvtime(
 plot_dvtime(data = plot_data_pk, dv_var = ODV, col_var = `Dose and Food`,
             cent = "mean_sdl",log_y = TRUE, show_obs = FALSE,
             style = dvtime_new_style) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) + 
   labs(y = "Concentration (ng/mL)", x = "Time Since First Dose (hours)") +
   facet_wrap(~PART)
 ```
@@ -1007,6 +1008,7 @@ style_dvconc()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -1031,6 +1033,7 @@ style_dvconc()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -1060,6 +1063,9 @@ style_dvconc()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```
 
 Say we want to update the color of the trend line and its standard-error

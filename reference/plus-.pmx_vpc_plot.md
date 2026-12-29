@@ -25,6 +25,7 @@ the same way.
 and [`reveal()`](https://rdrr.io/pkg/ggstylekit/man/reveal.html) keep
 the `pmx_vpc_plot` class, and `reveal(as = "facet")` and
 `restyle_plot(facet = )` warn like `+ facet_*()`.
+`restyle_plot(logy = TRUE)` on a censored VPC is ignored with a warning.
 
 The `pmx_vpc_plot` class is preserved on the result so that subsequent
 `+` calls are also intercepted. Combining plots (patchwork `+`, `|`,

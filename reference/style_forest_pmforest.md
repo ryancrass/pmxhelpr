@@ -9,11 +9,11 @@ for
 that reproduces the default look of Metrum Research Group's
 [pmforest](https://github.com/metrumresearchgroup/pmforest/) package:
 black-outlined filled diamonds (shape 23, size 3.5) and uncapped
-interval lines coloured per covariate with the ggplot2 default hue
+interval lines colored per covariate with the ggplot2 default hue
 palette, a dot-dash reference line, a `grey35` equivalence band at alpha
 0.2, and a
 [`theme_bw()`](https://ggplot2.tidyverse.org/reference/ggtheme.html)
-panel with grey major vertical gridlines, ~9.9 pt text, a ~7.9 pt
+panel with gray major vertical gridlines, ~9.9 pt text, a ~7.9 pt
 estimate column, and no legend.
 
 ## Usage
@@ -29,14 +29,13 @@ style_forest_pmforest(...)
   Fields passed to
   [`ggstylekit::style_spec()`](https://rdrr.io/pkg/ggstylekit/man/style_spec.html),
   overriding the preset defaults; call the preset with no arguments to
-  view them. Per-series maps merge entry-wise onto the defaults (e.g.
+  view them. Per-series maps merge entry-wise onto the defaults (e.g.,
   `sizes = c(point = 3)`). The default `colors` is a hue palette
-  `function(n)`, so passing `colors` replaces it wholesale: a different
-  palette function, or entries keyed by covariate name (covariates
-  without an entry take the house palette). A `colors` naming only roles
-  (e.g. `c(point = "red")`) turns covariate coloring off, with a
-  warning. The point fill follows the covariate colour while the point
-  shape is a fill shape (21-25); the `point` colour is the outline.
+  `function(n)`: a named `colors` pins its entries on that palette
+  (e.g., `c(FOOD = "red")` colors one covariate, `c(point = "red")` one
+  role) and the palette colors the other covariates; a palette function
+  replaces it. The point fill follows the covariate color while the
+  point shape is a fill shape (21-25); the `point` color is the outline.
 
 ## Value
 
@@ -83,6 +82,7 @@ style_forest_pmforest()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -107,6 +107,7 @@ style_forest_pmforest()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -136,6 +137,9 @@ style_forest_pmforest()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_forest_pmforest(fill = c(ref_band = "skyblue"))
 #> <ggstylekit_style_spec>
 #>   colors                 <palette function>
@@ -149,6 +153,7 @@ style_forest_pmforest(fill = c(ref_band = "skyblue"))
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -173,6 +178,7 @@ style_forest_pmforest(fill = c(ref_band = "skyblue"))
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -202,6 +208,9 @@ style_forest_pmforest(fill = c(ref_band = "skyblue"))
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_forest_pmforest(logx = TRUE)
 #> <ggstylekit_style_spec>
 #>   colors                 <palette function>
@@ -215,6 +224,7 @@ style_forest_pmforest(logx = TRUE)
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -239,6 +249,7 @@ style_forest_pmforest(logx = TRUE)
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -268,4 +279,7 @@ style_forest_pmforest(logx = TRUE)
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```

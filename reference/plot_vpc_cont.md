@@ -1,7 +1,8 @@
-# Plot a visual predictive check (VPC) for continuous data with exact time bins
+# Plot a visual predictive check (VPC) for continuous data
 
-`plot_vpc_cont()` generates a VPC plot using exact time bins and returns
-a `ggplot2` object. Thin wrapper that delegates to
+`plot_vpc_cont()` generates a VPC plot, binned by nominal time or by
+time interval (`bin_breaks`), and returns a `ggplot2` object. Thin
+wrapper that delegates to
 [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md)
 for computation and an internal builder for plot construction.
 
@@ -25,8 +26,11 @@ plot_vpc_cont(
   mode = c("auto", "rank", "drop"),
   shown = NULL,
   style = NULL,
+  time_unit = "hours",
+  bin_style = c("line", "rect"),
   pi = c(0.05, 0.95),
   ci = 0.9,
+  bin_breaks = NULL,
   irep_name
 )
 ```
@@ -35,7 +39,7 @@ plot_vpc_cont(
 
 - data:
 
-  Simulated replicate data (e.g. from
+  Simulated replicate data (e.g., from
   [`df_mrgsim_replicate()`](https://ryancrass.github.io/pmxhelpr/reference/df_mrgsim_replicate.md)),
   or a `vpc_stats` object from
   [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md).
@@ -67,13 +71,26 @@ plot_vpc_cont(
 
 - strat_var:
 
-  Stratification variable. Accepts bare names or strings. Currently,
-  only a single stratifying variable is supported. Facet layout is taken
-  from the `style`: `facet_scales`, `facet_nrow`, and `facet_ncol`.
+  One or two stratification variables, as bare names or strings
+  (`c(FOOD, DOSE)`). One variable wraps the panels. Two give a grid with
+  the first as rows and the second as columns when every combination has
+  data; otherwise (a nested design, such as food tested at one dose
+  only) the panels wrap over the observed combinations. Strata are
+  ordered as in
+  [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md).
+  The style's `facet_scales` applies to every layout; `facet_nrow` and
+  `facet_ncol` to the wraps.
 
 - pcvpc:
 
-  logical for prediction correction. Default is `FALSE`.
+  logical for prediction correction. Default is `FALSE`. Not available
+  when `PRED` differs by replicate (simulations with parameter
+  uncertainty, see the `params` argument of
+  [`df_mrgsim_replicate()`](https://ryancrass.github.io/pmxhelpr/reference/df_mrgsim_replicate.md)).
+  Assumes the observed values, simulated values, and `PRED` are on their
+  natural scale; back-transform a log-transformed dependent variable
+  first (see
+  [`var_predcorr()`](https://ryancrass.github.io/pmxhelpr/reference/var_predcorr.md)).
 
 - loq:
 
@@ -100,11 +117,10 @@ plot_vpc_cont(
 - min_bin_count:
 
   Minimum number of quantifiable observations (`obs_n - obs_n_blq` in
-  the summary statistics frame) per exact bin required for inclusion in
-  binned plot layers. BLQ-encoded records (`obs_n_blq`) do not count
-  toward this threshold. This argument drops small bins from summary
-  statistic plotting but retains the underlying observations as data
-  points.
+  the summary statistics frame) per bin required for inclusion in binned
+  plot layers. BLQ-encoded records (`obs_n_blq`) do not count toward
+  this threshold. This argument drops small bins from summary statistic
+  plotting but retains the underlying observations as data points.
 
 - show_rep:
 
@@ -147,6 +163,28 @@ plot_vpc_cont(
   [`plot_vpc_legend()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_legend.md)
   so the legend matches.
 
+- time_unit:
+
+  Time unit of the x-axis, which places the axis breaks on natural steps
+  of that unit (see
+  [`breaks_time()`](https://ryancrass.github.io/pmxhelpr/reference/breaks_time.md)):
+  `"hours"` (default), `"days"`, `"weeks"`, or `"months"`. A style that
+  sets `xbreaks` or `logx` takes precedence. For a log x-axis added
+  later with
+  [`restyle_plot()`](https://rdrr.io/pkg/ggstylekit/man/restyle_plot.html),
+  also pass `xbreaks = NULL` to drop the time-unit breaks:
+  `restyle_plot(p, logx = TRUE, xbreaks = NULL)`.
+
+- bin_style:
+
+  How the simulated intervals are drawn: `"line"` (default) as shaded
+  ribbons through the bin positions (`BIN_MID`); `"rect"` as shaded
+  rectangles spanning each bin (`BIN_LOW` to `BIN_HI`). The observed and
+  simulated lines are drawn through the bin positions either way; with
+  `"rect"`, each line also gets a point at every bin position, in the
+  line's color. `"rect"` needs interval bins: compute the stats with
+  `bin_breaks`.
+
 - pi:
 
   Numeric vector of length 2 specifying prediction interval quantiles.
@@ -156,6 +194,29 @@ plot_vpc_cont(
 
   Numeric scalar in `(0, 1)` for simulation interval (e.g., `0.90` for
   90% CI). Default is `0.90`.
+
+- bin_breaks:
+
+  Time-interval bins: a numeric vector of breaks, a function that
+  returns breaks, or `NULL` (default) to bin by nominal time
+  (`ntime_var`). With interval bins, the actual time (`time_var`) is cut
+  into intervals `[a, b)` (the last one closed), and each bin is plotted
+  at the median time of its records (`BIN_MID`), within each stratum.
+
+  - A numeric vector applies to every stratum. Records outside it are
+    dropped with a warning.
+
+  - A function, such as
+    [`bins_kmeans()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
+    [`bins_quantile()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
+    or
+    [`bins_equal()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
+    takes the observation times of one replicate and returns breaks.
+    With `strat_var`, it runs on each stratum's times, so the bins can
+    differ by stratum. Its outer breaks are widened to the data's time
+    range, so no record is dropped.
+
+  For data without nominal time, pass `ntime_var = time_var`.
 
 - irep_name:
 
@@ -176,6 +237,7 @@ via `strat_var` at call time.
 ## See also
 
 Other vpc:
+[`bins_kmeans()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
 [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md),
 [`is_pmx_vpc_plot()`](https://ryancrass.github.io/pmxhelpr/reference/is_pmx_vpc_plot.md),
 [`is_vpc_stats()`](https://ryancrass.github.io/pmxhelpr/reference/is_vpc_stats.md),

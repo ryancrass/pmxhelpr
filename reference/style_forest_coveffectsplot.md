@@ -9,9 +9,9 @@ for
 that reproduces the default look of the `forest_plot()` function of the
 [coveffectsplot](https://github.com/smouksassi/coveffectsplot/) package:
 blue points (shape 16, size 4) on thick blue interval lines, blue
-reference points, a thick dashed black reference line, a grey
-equivalence band at alpha 80/255, grey major gridlines on both axes,
-grey-filled covariate strips placed between the level labels and the
+reference points, a thick dashed black reference line, a gray
+equivalence band at alpha 80/255, gray major gridlines on both axes,
+gray-filled covariate strips placed between the level labels and the
 panels, separated panels, and a centered estimate column.
 
 ## Usage
@@ -27,7 +27,7 @@ style_forest_coveffectsplot(...)
   Fields passed to
   [`ggstylekit::style_spec()`](https://rdrr.io/pkg/ggstylekit/man/style_spec.html),
   overriding the preset defaults; call the preset with no arguments to
-  view them. Per-series maps merge entry-wise onto the defaults (e.g.
+  view them. Per-series maps merge entry-wise onto the defaults (e.g.,
   `colors = c(point = "darkred")` leaves the other roles blue); `colors`
   entries keyed by covariate name opt into per-covariate coloring as in
   [`style_forest()`](https://ryancrass.github.io/pmxhelpr/reference/style_forest.md).
@@ -81,6 +81,7 @@ style_forest_coveffectsplot()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -105,6 +106,7 @@ style_forest_coveffectsplot()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -134,6 +136,9 @@ style_forest_coveffectsplot()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_forest_coveffectsplot(colors = c(point = "darkred", errorbar = "darkred"))
 #> <ggstylekit_style_spec>
 #>   colors                 darkred, darkred, blue   , black  
@@ -147,6 +152,7 @@ style_forest_coveffectsplot(colors = c(point = "darkred", errorbar = "darkred"))
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -171,6 +177,7 @@ style_forest_coveffectsplot(colors = c(point = "darkred", errorbar = "darkred"))
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -200,6 +207,9 @@ style_forest_coveffectsplot(colors = c(point = "darkred", errorbar = "darkred"))
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_forest_coveffectsplot(logx = TRUE)
 #> <ggstylekit_style_spec>
 #>   colors                 blue , blue , blue , black
@@ -213,6 +223,7 @@ style_forest_coveffectsplot(logx = TRUE)
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -237,6 +248,7 @@ style_forest_coveffectsplot(logx = TRUE)
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -266,4 +278,7 @@ style_forest_coveffectsplot(logx = TRUE)
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```

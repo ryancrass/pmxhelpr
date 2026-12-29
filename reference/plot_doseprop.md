@@ -6,8 +6,8 @@ for computation and
 [`plot_build_doseprop()`](https://ryancrass.github.io/pmxhelpr/reference/plot_build_doseprop.md)
 for rendering. Accepts either:
 
-- raw observation data (e.g. PKNCA output) plus a `metrics` vector — the
-  common one-shot mode; or
+- raw observation data (e.g., PKNCA output) plus a `metrics` vector —
+  the common one-shot mode; or
 
 - a precomputed `doseprop_stats` object returned by
   [`df_doseprop()`](https://ryancrass.github.io/pmxhelpr/reference/df_doseprop.md)
@@ -51,6 +51,9 @@ plot_doseprop(
 
   character vector of exposure metrics in `data` to plot. Required on
   the raw-data path; must not be passed with a `doseprop_stats` object.
+  Panels appear in this order (on the precomputed path, in the order
+  given to
+  [`df_doseprop()`](https://ryancrass.github.io/pmxhelpr/reference/df_doseprop.md)).
 
 - metric_name_var:
 
@@ -75,7 +78,7 @@ plot_doseprop(
 - ci:
 
   confidence interval to be calculated: a single numeric value in
-  `(0, 1)`, e.g. `0.90` (default) or `0.95`.
+  `(0, 1)`, e.g., `0.90` (default) or `0.95`.
 
 - sigdigits:
 

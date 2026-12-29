@@ -22,7 +22,7 @@ resolve_style(style, default, call = rlang::caller_env())
 
 - default:
 
-  A function returning the family preset (e.g.
+  A function returning the family preset (e.g.,
   [style_dvtime](https://ryancrass.github.io/pmxhelpr/reference/style_dvtime.md)),
   called only when `style` is `NULL`.
 

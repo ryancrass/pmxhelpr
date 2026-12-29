@@ -34,7 +34,7 @@ check_pipeline_args_dropped(
 - plot_only_args:
 
   Character vector of argument names that ARE honored on the
-  precomputed-stats path (e.g. `"style"`, `"shown"`, `"pcvpc"`). The
+  precomputed-stats path (e.g., `"style"`, `"shown"`, `"pcvpc"`). The
   matched data argument should also be included.
 
 - fn_name:
@@ -44,7 +44,7 @@ check_pipeline_args_dropped(
 - stats_fn:
 
   Character scalar, the stats function the caller should run instead
-  (e.g. `"df_forest"`), used in the error message.
+  (e.g., `"df_forest"`), used in the error message.
 
 - call:
 

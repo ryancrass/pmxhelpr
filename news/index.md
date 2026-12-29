@@ -1,15 +1,194 @@
 # Changelog
 
+## pmxhelpr 0.9.0
+
+### New features
+
+- `strat_var` in
+  [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md),
+  [`plot_vpc_cont()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cont.md),
+  and
+  [`plot_vpc_cens()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cens.md)
+  takes up to two variables (e.g., `strat_var = c(FOOD, DOSE)`).
+  Statistics are computed per combination. The panels form a grid with
+  the first variable as rows and the second variable as columns when
+  every combination has data. When some combinations have no data, the
+  panels wrap over the combinations present. Facet strips read
+  `variable: value` (e.g., `FOOD: 0`). The style’s `facet_scales`
+  applies to either layout, and
+  [`restyle_plot()`](https://rdrr.io/pkg/ggstylekit/man/restyle_plot.html)
+  can change it.
+- [`summary()`](https://rdrr.io/r/base/summary.html) on a `vpc_stats`
+  container reports VPC coverage, per stratum and across strata, for the
+  standard and prediction-corrected VPC side by side. The tables print
+  after the column groups.
+  - CI coverage: whether each observed quantile falls inside the
+    simulated confidence interval of that quantile in each bin, and the
+    share of bins where it does. When the LLOQ is known, the observed
+    proportion BLQ is also checked against its simulated interval.
+    `summary(x)$ci_coverage` holds the per-bin flags (`$bins`) and the
+    shares (`$strata`, `$overall`).
+  - PI coverage: the share of observations below and above the simulated
+    prediction interval (the `sim_pi_area` band), against the expected
+    `pi[1]` and `1 - pi[2]`. `summary(x)$pi_coverage` holds the counts
+    and shares per bin (`$bins`), per stratum (`$strata`), and overall
+    (`$overall`).
+- Time-axis plots
+  ([`plot_dvtime()`](https://ryancrass.github.io/pmxhelpr/reference/plot_dvtime.md),
+  [`plot_gof()`](https://ryancrass.github.io/pmxhelpr/reference/plot_gof.md),
+  [`plot_vpc_cont()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cont.md),
+  [`plot_vpc_cens()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cens.md),
+  [`plot_build_vpc()`](https://ryancrass.github.io/pmxhelpr/reference/plot_build_vpc.md))
+  place x-axis breaks on natural steps of the time unit, set by the new
+  `time_unit` argument (`"hours"` \[default\], `"days"`, `"weeks"`, or
+  `"months"`). A style that sets `xbreaks` or `logx` still takes
+  precedence. The breaks are part of the plot’s style, so
+  [`restyle_plot()`](https://rdrr.io/pkg/ggstylekit/man/restyle_plot.html)
+  keeps them. The new helper
+  [`breaks_time()`](https://ryancrass.github.io/pmxhelpr/reference/breaks_time.md)
+  gives the same breaks for any continuous time axis, and can be passed
+  to a style’s `xbreaks`.
+- [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md),
+  [`plot_vpc_cont()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cont.md),
+  and
+  [`plot_vpc_cens()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cens.md)
+  can bin by time interval with the new `bin_breaks` argument: actual
+  time is cut into intervals `[a, b)` and each bin is plotted at the
+  median time of its records. The default (`NULL`) keeps binning by
+  nominal time.
+  - `bin_breaks` takes a numeric vector of breaks, shared by all strata
+    (records outside them are dropped with a warning), or a binning
+    function that runs on each stratum’s observation times and keeps
+    every record.
+  - The new
+    [`bins_kmeans()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
+    [`bins_quantile()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
+    and
+    [`bins_equal()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md)
+    return binning functions (k-means clusters, equal counts, equal
+    widths);
+    [`bins_kmeans()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md)
+    can cluster on log time (`log_time = TRUE`).
+  - Interval-binned stats carry the bin edges as `BIN_LOW` and `BIN_HI`,
+    and the breaks used are recorded in `config$bin_breaks`.
+- VPC plots of interval-binned stats can draw each bin’s simulated
+  intervals as shaded rectangles spanning the interval, with the new
+  `bin_style = "rect"` argument of
+  [`plot_vpc_cont()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cont.md),
+  [`plot_vpc_cens()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cens.md),
+  and
+  [`plot_build_vpc()`](https://ryancrass.github.io/pmxhelpr/reference/plot_build_vpc.md).
+  The observed and simulated lines stay lines through the bin positions,
+  with a point at each in the line’s color. The default (`"line"`) draws
+  the intervals as ribbons through the bin positions.
+- [`df_mrgsim_replicate()`](https://ryancrass.github.io/pmxhelpr/reference/df_mrgsim_replicate.md)
+  can run each replicate with a unique parameter set with the new
+  `params` argument: a data.frame with one row of parameter values per
+  replicate (e.g., bootstrap estimates), for a VPC that includes
+  parameter estimation uncertainty or forest plot application. Each
+  replicate’s `PRED` is simulated with its own parameters, and
+  `replicates` defaults to `nrow(params)`. Prediction correction is not
+  appropriate with parameter uncertainty:
+  [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md)
+  returns the `pc_*` statistics as `NA` for this output
+  (`config$pred_corrected` is `FALSE`), and `pcvpc = TRUE` is an error.
+  Columns must be parameters of the model and not also columns of
+  `data`.
+- [`place_text()`](https://rdrr.io/pkg/ggstylekit/man/place_text.html),
+  [`show_layer_ids()`](https://rdrr.io/pkg/ggstylekit/man/show_layer_ids.html),
+  and
+  [`show_subplot_ids()`](https://rdrr.io/pkg/ggstylekit/man/show_subplot_ids.html)
+  are re-exported from ggstylekit.
+  [`place_text()`](https://rdrr.io/pkg/ggstylekit/man/place_text.html)
+  adds fixed or calculated labels (e.g., `paste("N =", n_distinct(ID))`)
+  to a finished plot, per panel, and the labels survive
+  [`restyle_plot()`](https://rdrr.io/pkg/ggstylekit/man/restyle_plot.html)
+  and [`reveal()`](https://rdrr.io/pkg/ggstylekit/man/reveal.html).
+  [`show_layer_ids()`](https://rdrr.io/pkg/ggstylekit/man/show_layer_ids.html)
+  and
+  [`show_subplot_ids()`](https://rdrr.io/pkg/ggstylekit/man/show_subplot_ids.html)
+  show what it can target. Requires ggstylekit 0.5.0.
+
+### Minor improvements
+
+- [`plot_doseprop()`](https://ryancrass.github.io/pmxhelpr/reference/plot_doseprop.md)
+  panels follow the order of `metrics`. Previously they were sorted
+  alphabetically.
+- Stratified
+  [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md)
+  stats are ordered by stratum, then bin (one block per stratum in time
+  order). Previously they were ordered by bin, then stratum. The values
+  are unchanged.
+- A character `strat_var` in
+  [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md)
+  (and the VPC plots) is ordered the way `col_var` is in
+  [`plot_dvtime()`](https://ryancrass.github.io/pmxhelpr/reference/plot_dvtime.md):
+  labels that all carry a number sort by it (`"5 mg"`, `"20 mg"`,
+  `"200 mg"`), and other labels keep their order of first appearance.
+  Panels, stats rows and
+  [`summary()`](https://rdrr.io/r/base/summary.html) tables follow it.
+  The column comes back as a factor. A factor `strat_var` keeps its
+  levels.
+- A palette `function(n)` passed to a `style_*()` preset no longer
+  replaces the preset’s role colors: e.g., `style_vpc(fill = pal)` keeps
+  the VPC interval fills and `style_dvconc(colors = pal)` keeps the
+  trend line colors, while the palette colors every other group.
+  `style_gof(colors = )` is unchanged, since its colors are keyed by
+  series (`OBS`, `DV`, `PRED`, `IPRED`), not roles.
+- In
+  [`style_forest_pmforest()`](https://ryancrass.github.io/pmxhelpr/reference/style_forest_pmforest.md)
+  and
+  [`style_forest_pumas()`](https://ryancrass.github.io/pmxhelpr/reference/style_forest_pumas.md),
+  a named `colors` now sets those entries and keeps the covariate
+  palette for the rest: `colors = c(FOOD = "red")` colors one covariate,
+  and `colors = c(point = "red")` sets the role color without switching
+  covariate coloring off.
+- Some invalid inputs that were accepted are now errors:
+  - [`df_doseprop()`](https://ryancrass.github.io/pmxhelpr/reference/df_doseprop.md)
+    and
+    [`plot_doseprop()`](https://ryancrass.github.io/pmxhelpr/reference/plot_doseprop.md)
+    reject duplicate values in `metrics`.
+  - A `style_*()` preset rejects an unnamed vector for a per-series
+    field (e.g., `colors = c("red", "blue")`): name the entries or pass
+    a palette `function(n)`.
+  - `replicates` and `seed` in
+    [`df_mrgsim_replicate()`](https://ryancrass.github.io/pmxhelpr/reference/df_mrgsim_replicate.md)
+    must be length 1.
+- pmxhelpr now requires R \>= 4.3 and ggplot2 \>= 4.0.0. With an older R
+  or ggplot2, adding a scale or layer to a VPC plot (e.g.,
+  `plot_vpc_cont(...) + scale_y_log10()`) failed with “non-numeric
+  argument to binary operator”.
+- pmxhelpr now requires ggstylekit \>= 0.5.0 (was 0.4.1), which accepts
+  a breaks function in a style’s `xbreaks`.
+
+### Bug fixes
+
+- [`plot_vpc_cens()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cens.md)
+  and `plot_build_vpc(type = "cens")` ignore the style’s `logy`, with a
+  warning, instead of failing with “‘from’ must be a finite number”; so
+  does `restyle_plot(logy = TRUE)` on a censored VPC.
+- Stratified continuous VPCs draw the LLOQ reference line in every
+  panel. A stratum whose observations were all BLQ previously had no
+  line.
+- An `LLOQ` column that is `NA` on every observation row is treated as
+  no LOQ source in
+  [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md)
+  and the VPC plots: `config$loq` is `NULL` rather than empty.
+- The bundled models and example datasets are consistent with each
+  other, with drift tests to keep them so.
+  [`?model_mread_load`](https://ryancrass.github.io/pmxhelpr/reference/model_mread_load.md)
+  now describes the models.
+
 ## pmxhelpr 0.8.1
 
 ### Minor improvements
 
 - [`restyle_plot()`](https://rdrr.io/pkg/ggstylekit/man/restyle_plot.html)
-  on a censored VPC now recolours the observed points along with the
+  on a censored VPC now recolors the observed points along with the
   observed line (`colors = c(obs_median_line = )`), matching how
   [`plot_vpc_cens()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cens.md)
   draws them. Setting `obs_point` in the same call still gives the
-  points their own colour.
+  points their own color.
 - VPC statistics
   ([`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md),
   [`plot_vpc_cont()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cont.md),
@@ -42,7 +221,7 @@
 - [`autoplot()`](https://ggplot2.tidyverse.org/reference/autoplot.html)
   is re-exported from ggplot2. It draws a `vpc_stats`, `doseprop_stats`,
   or `forest_stats` container with its builder. Pass other arguments
-  through, e.g. `autoplot(stats, type = "cens")`.
+  through, e.g., `autoplot(stats, type = "cens")`.
 
 ### Minor improvements
 
@@ -58,14 +237,14 @@
   [`plot_gof_shown()`](https://ryancrass.github.io/pmxhelpr/reference/plot_gof_shown.md)
   return `vpc_shown` / `gof_shown` objects (still named lists) with a
   print method. A `shown` value that is not `TRUE` or `FALSE`, or is the
-  wrong plot family object (e.g.
+  wrong plot family object (e.g.,
   [`plot_gof_shown()`](https://ryancrass.github.io/pmxhelpr/reference/plot_gof_shown.md)
   passed to a VPC), now errors.
 - [`summary()`](https://rdrr.io/r/base/summary.html) on a `vpc_stats`,
   `doseprop_stats`, or `forest_stats` container now returns a
-  `summary.*` object holding the values it prints
-  (e.g. `summary(dp)$metrics$Power`, `summary(vs)$column_groups`)
-  instead of the container itself. The printed output is unchanged.
+  `summary.*` object holding the values it prints (e.g.,
+  `summary(dp)$metrics$Power`, `summary(vs)$column_groups`) instead of
+  the container itself. The printed output is unchanged.
 - VPC plots label their axes `TIME` and `DV` (`Prediction-corrected DV`,
   `Proportion BLQ`) by default instead of internal column names. The
   censored-VPC legend’s `Obs` key now matches the plot’s point color.
@@ -93,10 +272,10 @@
   lifecycle is a new direct import; it was already required by ggplot2
   and dplyr.
 - Errors, warnings, and messages use cli formatting and name the
-  function you called (e.g. `` Error in `plot_dvtime()` `` instead of an
-  internal helper). They carry classes for programmatic handling: a base
-  class (`pmxhelpr_error`, `pmxhelpr_warning`, `pmxhelpr_message`) plus
-  a kind, such as `pmxhelpr_error_bad_arg`,
+  function you called (e.g., `` Error in `plot_dvtime()` `` instead of
+  an internal helper). They carry classes for programmatic handling: a
+  base class (`pmxhelpr_error`, `pmxhelpr_warning`, `pmxhelpr_message`)
+  plus a kind, such as `pmxhelpr_error_bad_arg`,
   `pmxhelpr_error_missing_var`, or `pmxhelpr_warning_ignored_arg`, so
   they can be caught with
   `tryCatch(..., pmxhelpr_error_missing_var = function(e) ...)`. cli is
@@ -207,7 +386,7 @@ imputed every BLQ row at the first row’s `LLOQ` when `loq = NULL` and
   [`mrgsolve::zero_re()`](https://mrgsolve.org/docs/reference/zero_re.html),
   so any extra argument left the random effects in and `PRED` was
   stochastic. A `carry_out` in `...` is merged with `output_var`, and
-  arguments that change the number of rows (e.g. `obsonly`) now abort.
+  arguments that change the number of rows (e.g., `obsonly`) now abort.
 - [`plot_dvtime()`](https://ryancrass.github.io/pmxhelpr/reference/plot_dvtime.md)
   and
   [`plot_gof()`](https://ryancrass.github.io/pmxhelpr/reference/plot_gof.md)
@@ -234,8 +413,8 @@ imputed every BLQ row at the first row’s `LLOQ` when `loq = NULL` and
   change, and `data_sad`, `data_sad_nca`, and `data_sad_pkfit` are
   regenerated with the corrected model.
 - [`df_doseprop()`](https://ryancrass.github.io/pmxhelpr/reference/df_doseprop.md)
-  `PowerCI` labels pad to `sigdigits` significant digits
-  (e.g. `Power: 1.00 (90% CI 0.900-1.20)`) and no longer use scientific
+  `PowerCI` labels pad to `sigdigits` significant digits (e.g.,
+  `Power: 1.00 (90% CI 0.900-1.20)`) and no longer use scientific
   notation.
 - [`df_doseprop()`](https://ryancrass.github.io/pmxhelpr/reference/df_doseprop.md)
   /
@@ -250,8 +429,8 @@ imputed every BLQ row at the first row’s `LLOQ` when `loq = NULL` and
 - The
   [`plot_dvconc()`](https://ryancrass.github.io/pmxhelpr/reference/plot_dvconc.md)
   caption no longer drops the fit description when the `se_*` flag of a
-  fit that is not drawn is `TRUE`
-  (e.g. `linear = TRUE, loess = FALSE, se_loess = TRUE`).
+  fit that is not drawn is `TRUE` (e.g.,
+  `linear = TRUE, loess = FALSE, se_loess = TRUE`).
 
 ### New features
 
@@ -279,7 +458,7 @@ imputed every BLQ row at the first row’s `LLOQ` when `loq = NULL` and
 - [`df_forest()`](https://ryancrass.github.io/pmxhelpr/reference/df_forest.md)
   summarizes replicate draws into medians and `ci` percentile intervals
   with formatted labels, in plot order. `cov_level_ref` also draws the
-  reference row inside each covariate panel under its own label (e.g.
+  reference row inside each covariate panel under its own label (e.g.,
   `Fasted`, `70 kg`).
 
 - [`df_forest_preprocess()`](https://ryancrass.github.io/pmxhelpr/reference/df_forest_preprocess.md)
@@ -378,8 +557,8 @@ imputed every BLQ row at the first row’s `LLOQ` when `loq = NULL` and
   [`plot_dvtime()`](https://ryancrass.github.io/pmxhelpr/reference/plot_dvtime.md),
   and
   [`plot_gof()`](https://ryancrass.github.io/pmxhelpr/reference/plot_gof.md)
-  now order by a number anywhere in the label (e.g. `"Dose 5 mg"` before
-  `"Dose 10 mg"`), not only a leading one. Label sets with any
+  now order by a number anywhere in the label (e.g., `"Dose 5 mg"`
+  before `"Dose 10 mg"`), not only a leading one. Label sets with any
   number-free value keep first-appearance order; factors are unaffected.
 - `min_bin_count` in
   [`plot_vpc_cont()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cont.md),
@@ -398,7 +577,7 @@ imputed every BLQ row at the first row’s `LLOQ` when `loq = NULL` and
   [`plot_doseprop()`](https://ryancrass.github.io/pmxhelpr/reference/plot_doseprop.md),
   and
   [`plot_build_doseprop()`](https://ryancrass.github.io/pmxhelpr/reference/plot_build_doseprop.md)
-  abort when a logical argument (e.g. `log_y`, `show_caption`, `pcvpc`,
+  abort when a logical argument (e.g., `log_y`, `show_caption`, `pcvpc`,
   `show_rep`, `se`) is not `TRUE` or `FALSE`, instead of silently
   treating it as `FALSE` or failing later with an unclear error.
 
@@ -449,7 +628,7 @@ bespoke `pmx_*` element/theme system introduced in 0.5.0.
   not a
   [`ggstylekit::style_spec()`](https://rdrr.io/pkg/ggstylekit/man/style_spec.html)
   object.
-- Character `col_var` values with numeric labels (e.g. `"5 mg"`,
+- Character `col_var` values with numeric labels (e.g., `"5 mg"`,
   `"20 mg"`, `"100 mg"`) are ordered by value, not alphabetically, in
   legends and per-series color assignment
   ([`plot_dvtime()`](https://ryancrass.github.io/pmxhelpr/reference/plot_dvtime.md),
@@ -563,7 +742,8 @@ proportion of data BLQ over time.
   (arguments revised — see “Removed and renamed arguments”).
 - `plot_vpclegend()` is renamed to
   [`plot_vpc_legend()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_legend.md).
-- `breaks_time()` is now an internal helper (`var_timebreaks()`).
+- [`breaks_time()`](https://ryancrass.github.io/pmxhelpr/reference/breaks_time.md)
+  is now an internal helper (`var_timebreaks()`).
 
 #### Removed and renamed arguments
 
@@ -616,7 +796,7 @@ proportion of data BLQ over time.
 - `vpc` is removed from `Imports` (VPC pipeline no longer depends on
   it).
 - `patchwork` moves from `Imports` to `Suggests` — install explicitly if
-  you compose multi-panel layouts (e.g. the legend + VPC pattern in the
+  you compose multi-panel layouts (e.g., the legend + VPC pattern in the
   README).
 - [`var_addn()`](https://ryancrass.github.io/pmxhelpr/reference/var_addn.md)
   now derives factor levels from the order of first appearance in
@@ -746,16 +926,16 @@ proportion of data BLQ over time.
   `pmx_point()`, `pmx_line()`, `pmx_ribbon()`, `pmx_errorbar()`, and
   `pmx_trend()` — replace the previous flat list of role- and
   geometry-based theme elements.
-- Theme factory keys follow a `layer_element` convention
-  (e.g. `obs_point`, `cent_errorbar`, `ref_line`, `loq_line`). VPC keys
-  follow an `element_statistic` convention aligned with the `shown`
-  argument (e.g. `obs_median_line`, `sim_pi_ci`).
+- Theme factory keys follow a `layer_element` convention (e.g.,
+  `obs_point`, `cent_errorbar`, `ref_line`, `loq_line`). VPC keys follow
+  an `element_statistic` convention aligned with the `shown` argument
+  (e.g., `obs_median_line`, `sim_pi_ci`).
 - New `pmx_color()` constructor sets overlay colors for DV, PRED, and
-  IPRED in `plot_gof_theme()` —
-  e.g. `plot_gof_theme(cent_color = pmx_color(pred = "purple"))`.
+  IPRED in `plot_gof_theme()` — e.g.,
+  `plot_gof_theme(cent_color = pmx_color(pred = "purple"))`.
 - New `pmx_style()` convenience constructor applies shared aesthetics
-  (color, alpha) to both point and line elements of a role —
-  e.g. `plot_dvtime_theme(obs = pmx_style(alpha = 0.3))`.
+  (color, alpha) to both point and line elements of a role — e.g.,
+  `plot_dvtime_theme(obs = pmx_style(alpha = 0.3))`.
 - `+.pmx_theme()` and `+.pmx_element()` methods compose partial themes;
   `pmx_style()` shortcuts are applied first and explicit element-level
   overrides win.
@@ -1082,7 +1262,7 @@ proportion of data BLQ over time.
   diagnostics.
 
 - `plot_vpc_exactbins` vpc wrapper function to using an exact time
-  binning variable in the input dataset (e.g. nominal time) with
+  binning variable in the input dataset (e.g., nominal time) with
   plotting of observed data points using actual time.
 
 - `VPC Plots with Exact Bins` vignette demonstrating use case for

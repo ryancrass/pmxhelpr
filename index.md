@@ -11,12 +11,12 @@ forest plot model applications.
 
 Full narrative documentation, including worked examples for every
 plotting workflow, lives on the [pmxhelpr
-website](https://ryancrass.github.io/pmxhelpr/). Start with the
-articles:
+website](https://ryancrass.github.io/pmxhelpr/).
+
+Start with the articles:
 
 - [Getting Started with
   pmxhelpr](https://ryancrass.github.io/pmxhelpr/articles/getting-started.html)
-  — a lean tour of every core workflow in one sitting.
 - [Exploratory Analyses of PK and PK/PD
   Data](https://ryancrass.github.io/pmxhelpr/articles/eda-pk-pkpd-workflow.html)
 - [Dose-Proportionality
@@ -44,8 +44,8 @@ pmxhelpr to your project’s `rproject.toml`, then run `rv sync`:
 ``` toml
 repositories = [
     { alias = "CRAN", url = "https://packagemanager.posit.co/cran/latest" },
-    { alias = "pmxhelpr", url = "https://prism.dev.a2-ai.cloud/rpkgs/pmxhelpr/0.8.1/" },
-    { alias = "ggstylekit", url = "https://prism.dev.a2-ai.cloud/rpkgs/ggstylekit/0.4.1/" }
+    { alias = "pmxhelpr", url = "https://prism.dev.a2-ai.cloud/rpkgs/pmxhelpr/0.9.0/" },
+    { alias = "ggstylekit", url = "https://prism.dev.a2-ai.cloud/rpkgs/ggstylekit/0.5.0/" }
 ]
 
 dependencies = [
@@ -59,8 +59,8 @@ Alternatively, install from the same repositories with
 ``` r
 
 install.packages("pmxhelpr",
-                 repos = c("https://prism.dev.a2-ai.cloud/rpkgs/pmxhelpr/0.8.1",
-                           "https://prism.dev.a2-ai.cloud/rpkgs/ggstylekit/0.4.1",
+                 repos = c("https://prism.dev.a2-ai.cloud/rpkgs/pmxhelpr/0.9.0",
+                           "https://prism.dev.a2-ai.cloud/rpkgs/ggstylekit/0.5.0",
                            getOption("repos")))
 ```
 
@@ -72,9 +72,9 @@ install `ggstylekit` from PRISM first, then use `devtools`:
 
 # install.packages("devtools")
 install.packages("ggstylekit",
-                 repos = c("https://prism.dev.a2-ai.cloud/rpkgs/ggstylekit/0.4.1",
+                 repos = c("https://prism.dev.a2-ai.cloud/rpkgs/ggstylekit/0.5.0",
                            getOption("repos")))
-devtools::install_github("ryancrass/pmxhelpr@v0.8.1")
+devtools::install_github("ryancrass/pmxhelpr@v0.9.0")
 ```
 
 The README examples use a package from `Suggests` that isn’t installed
@@ -126,11 +126,15 @@ the prefix indicates what the function returns:
   - [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md)
     — VPC summary statistics
   - [`plot_vpc_cont()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cont.md)
-    — VPC plot for continuous data range from simulated data with exact
-    time bins
+    — VPC plot for continuous data, binned by nominal time or time
+    interval (`bin_breaks`)
   - [`plot_vpc_cens()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cens.md)
-    — VPC plot for censored data range from simulated data with exact
-    time bins
+    — VPC plot for censored (BLQ-proportion) data, binned by nominal
+    time or time interval (`bin_breaks`)
+  - [`bins_kmeans()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
+    [`bins_quantile()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
+    [`bins_equal()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md)
+    — interval-binning functions for `bin_breaks`
   - [`plot_vpc_legend()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_legend.md)
     — legend for a VPC plot
 
@@ -138,11 +142,12 @@ the prefix indicates what the function returns:
 
 - Forest Plots:
   - [`df_forest_preprocess()`](https://ryancrass.github.io/pmxhelpr/reference/df_forest_preprocess.md)
-    — Reshape replicate simulation output into forest plot draws
+    — reshape replicate simulation output for calculation of forest plot
+    summary statistics
   - [`df_forest()`](https://ryancrass.github.io/pmxhelpr/reference/df_forest.md)
-    — Forest plot summary statistics
+    — forest plot summary statistics
   - [`plot_forest()`](https://ryancrass.github.io/pmxhelpr/reference/plot_forest.md)
-    — Forest plot of covariate impact
+    — forest plot of covariate impact
 
 ### Styling
 
@@ -162,18 +167,28 @@ pre-filled with the plot family defaults:
   /
   [`plot_gof_shown()`](https://ryancrass.github.io/pmxhelpr/reference/plot_gof_shown.md)
   — control which VPC / GOF layers are visible via the `shown` argument
+- [`breaks_time()`](https://ryancrass.github.io/pmxhelpr/reference/breaks_time.md)
+  — natural time-unit axis breaks (used by default on time-axis plots
+  via `time_unit`)
 
-Styling is based on *maps* for plot aesthetics, which are keyed by
-*roles* in the output plot (e.g. `obs_point`, `cent_line`,
-`cent_errorbar`, `ref_line`, `loq_line`). The per-series *maps*
-(`colors`, `shapes`, `sizes`, `linetypes`, `linewidths`, `alphas`) are
-keyed by *role*, and only the *roles* specified override the defaults.
+Styling is based on *maps* for plot aesthetics (`colors`, `shapes`,
+`sizes`, `linetypes`, `linewidths`, `alphas`), which are keyed by
+*roles* in the output plot (e.g., `obs_point`, `cent_line`,
+`cent_errorbar`, `ref_line`, `loq_line`). Only the *roles* specified
+override the defaults.
 
-Additional variables in the dataset can be surfaced after the fact with
-[`reveal()`](https://rdrr.io/pkg/ggstylekit/man/reveal.html), legends
-are described with
-[`legend_spec()`](https://rdrr.io/pkg/ggstylekit/man/legend_spec.html),
-and styled plots are assembled with
+Finished plots can be adjusted after the fact with
+[`restyle_plot()`](https://rdrr.io/pkg/ggstylekit/man/restyle_plot.html),
+and additional variables can be surfaced with
+[`reveal()`](https://rdrr.io/pkg/ggstylekit/man/reveal.html). Labels can
+be placed with
+[`place_text()`](https://rdrr.io/pkg/ggstylekit/man/place_text.html)
+([`show_layer_ids()`](https://rdrr.io/pkg/ggstylekit/man/show_layer_ids.html)
+/
+[`show_subplot_ids()`](https://rdrr.io/pkg/ggstylekit/man/show_subplot_ids.html)),
+and legends are described with
+[`legend_spec()`](https://rdrr.io/pkg/ggstylekit/man/legend_spec.html).
+Styled plots are combined with
 [`combine_styled_plots()`](https://rdrr.io/pkg/ggstylekit/man/combine_styled_plots.html).
 
 ### S3 Class System
@@ -205,7 +220,7 @@ methods for interactive inspection and programmatic validation.
   [`plot_forest()`](https://ryancrass.github.io/pmxhelpr/reference/plot_forest.md)
   accept either raw input data or a precomputed stats object. The
   precomputed path skips the summarization / regression refit, enabling
-  compute-once / replot-many workflows (e.g. flipping
+  compute-once / replot-many workflows (e.g., flipping
   `pcvpc = TRUE/FALSE`, varying `style`, trying different
   `min_bin_count`, or switching the forest `metric` / `ref_layout`). The
   lower-level renderers
@@ -217,9 +232,9 @@ methods for interactive inspection and programmatic validation.
   are exported for custom workflows that produce class-compatible
   objects outside `pmxhelpr`.
 
-`pmxhelpr` returns a class tagged object for VPC plot outputs to warn
+`pmxhelpr` returns a class-tagged object for VPC plot outputs to warn
 users via the `+.pmx_vpc_plot` method when `facet_*()` layers are added
-outside the returned object directing users to the correct
+outside the returned object, directing users to the correct
 stratification method using the `strat_var` argument.
 
 See the [Plot Styling and
@@ -261,16 +276,16 @@ workflow articles for worked examples.
 - `data_sad_pkforest_sim` — `data_sad` PK model replicate simulation
   output: exposure metrics across covariate scenarios, one row per
   scenario per replicate
-- `data_sad_pkforest` — long-format replicate draws of absolute and
+- `data_sad_pkforest` — long-format replicates of absolute and
   test/reference ratio exposure metrics for a forest plot
 
 **Note on bundled data.** `data_sad` and `data_sad_pkfit` use `ODV`
 (original DV), to note that it is provided in original units from the
 source data. Functions like
 [`plot_dvtime()`](https://ryancrass.github.io/pmxhelpr/reference/plot_dvtime.md)
-default `dv_var = DV` to match the standard NONMEM convention; when
+default `dv_var = DV` to match the standard NONMEM convention. When
 running examples on the bundled data, one may derive a variable `DV` or
-pass the argument `dv_var = "ODV"` (as every example below does).
+pass the argument `dv_var = "ODV"` (as below).
 
 ## Example Exploratory Data Analysis Workflow
 
@@ -370,9 +385,11 @@ data <- data_sad %>%
 
 #Simulated replicates of the dataset using mrgsim
   #The input `dv_var` is preserved in the output as `OBSDV` (observed) and the
-  #simulated values are written to `SIMDV` --- these are the columns `plot_vpc_cont()` reads.
-  #Pass any input columns you want carried to the output via `carry_out` (numeric)
-  #and `recover` (character / factor), which flow through to `mrgsolve::mrgsim_df()`.
+  #simulated values are written to `SIMDV`. These are the default inputs to
+  #`plot_vpc_cont()`.
+  #Pass any input columns you want carried to the output via `carry_out`
+  #(numeric) and `recover` (character / factor), which flow through to
+  #`mrgsolve::mrgsim_df()`.
 simout <- df_mrgsim_replicate(data = data, model = model, replicates = 100,
                               dv_var = "ODV",
                               carry_out = c("DOSE", "FOOD", "BLQ", "LLOQ"),
@@ -385,7 +402,6 @@ plot_obj_cens <- plot_vpc_cens(
   data = simout,
   strat_var = "DOSE"
 ) +
-scale_x_continuous(breaks = c(0,24,72,120,168)) +
 labs(y = "Proportion BLQ", x = "Time (hours)")
 
 plot_obj_cens
@@ -408,7 +424,6 @@ plot_obj_food <- plot_vpc_cont(
   strat_var = "Food",
   pcvpc = TRUE
 ) + 
- scale_x_continuous(breaks = c(0,24,72,120,168)) +
  scale_y_log10(guide = "axis_logticks") +
  labs(y = "Pred-corrected Conc. (ng/mL)", x = "Time (hours)")
 

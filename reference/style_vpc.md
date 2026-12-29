@@ -11,7 +11,7 @@ from `fill`/`alphas`) from these maps, and
 / [`reveal()`](https://rdrr.io/pkg/ggstylekit/man/reveal.html) can
 change them afterwards. The `loq_line` role styles the LLOQ reference
 line. On a censored VPC the observed points take the `obs_median_line`
-colour, so they match the observed line.
+color, so they match the observed line.
 
 ## Usage
 
@@ -28,10 +28,11 @@ style_vpc(...)
   overriding the preset defaults; call the preset with no arguments to
   view them. Per-series maps merge entry-wise onto the defaults; all
   other fields replace their default wholesale. A per-series map may
-  instead be a palette `function(n)` (e.g.
+  instead be a palette `function(n)` (e.g.,
   `function(n) grDevices::hcl.colors(n, "Viridis")`), which `ggstylekit`
-  calls with the number of mapped groups; a palette has no entries to
-  merge, so it replaces the default map.
+  calls with the number of mapped groups; the preset's named entries
+  (e.g., role colors) stay pinned and every other group draws from the
+  palette.
 
 ## Value
 
@@ -40,9 +41,12 @@ A `ggstylekit_style_spec` object.
 ## Details
 
 Stratification facets are built by the VPC plotting functions from
-`strat_var` (not by `style_plot()`), but the `facet_scales`,
-`facet_nrow`, and `facet_ncol` fields are honored; `facet` is ignored
-when `strat_var` is supplied.
+`strat_var` (not by `style_plot()`): a wrap for one variable; for two, a
+rows x cols grid, or a wrap over the observed combinations when some
+have no data. `facet_scales` is honored on every layout, and
+`facet_nrow` and `facet_ncol` on the wraps;
+[`restyle_plot()`](https://rdrr.io/pkg/ggstylekit/man/restyle_plot.html)
+can change them later. `facet` is ignored when `strat_var` is supplied.
 
 Like every pmxhelpr preset, it places legend titles above the keys
 (`legend.title.position = "top"`) and applies the house
@@ -52,6 +56,7 @@ theme.
 ## See also
 
 Other vpc:
+[`bins_kmeans()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md),
 [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md),
 [`is_pmx_vpc_plot()`](https://ryancrass.github.io/pmxhelpr/reference/is_pmx_vpc_plot.md),
 [`is_vpc_stats()`](https://ryancrass.github.io/pmxhelpr/reference/is_vpc_stats.md),
@@ -77,6 +82,7 @@ style_vpc()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -101,6 +107,7 @@ style_vpc()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -130,6 +137,9 @@ style_vpc()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_vpc(fill = c(sim_pi_ci = "#3388cc"), facet_scales = "free_y")
 #> <ggstylekit_style_spec>
 #>   colors                 #0000FF, #FF0000, #0000FF, #000000, #000000, #990000
@@ -143,6 +153,7 @@ style_vpc(fill = c(sim_pi_ci = "#3388cc"), facet_scales = "free_y")
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -167,6 +178,7 @@ style_vpc(fill = c(sim_pi_ci = "#3388cc"), facet_scales = "free_y")
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -196,4 +208,7 @@ style_vpc(fill = c(sim_pi_ci = "#3388cc"), facet_scales = "free_y")
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```

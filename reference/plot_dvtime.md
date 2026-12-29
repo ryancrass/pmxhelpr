@@ -21,6 +21,7 @@ plot_dvtime(
   dosenorm = FALSE,
   ref = NULL,
   log_y = NULL,
+  time_unit = "hours",
   show_caption = TRUE,
   style = NULL
 )
@@ -140,6 +141,18 @@ plot_dvtime(
   the caption reports arithmetic or geometric mean when
   `show_caption = TRUE`.
 
+- time_unit:
+
+  Time unit of the x-axis, which places the axis breaks on natural steps
+  of that unit (see
+  [`breaks_time()`](https://ryancrass.github.io/pmxhelpr/reference/breaks_time.md)):
+  `"hours"` (default), `"days"`, `"weeks"`, or `"months"`. A style that
+  sets `xbreaks` or `logx` takes precedence. For a log x-axis added
+  later with
+  [`restyle_plot()`](https://rdrr.io/pkg/ggstylekit/man/restyle_plot.html),
+  also pass `xbreaks = NULL` to drop the time-unit breaks:
+  `restyle_plot(p, logx = TRUE, xbreaks = NULL)`.
+
 - show_caption:
 
   Logical indicating if a caption should be shown describing the data
@@ -175,11 +188,11 @@ Other exploratory analysis:
 data_sad_pk <- dplyr::filter(data_sad, CMT %in% c(1,2))
 data <- dplyr::mutate(data_sad_pk, Dose = var_addn(DOSE, ID, sep = "mg"))
 plot_dvtime(data, dv_var = ODV, cent = "median", col_var = Dose)
-#> Warning: Removed 178 rows containing non-finite outside the scale range
+#> Warning: Removed 183 rows containing non-finite outside the scale range
 #> (`stat_summary()`).
-#> Warning: Removed 178 rows containing non-finite outside the scale range
+#> Warning: Removed 183 rows containing non-finite outside the scale range
 #> (`stat_summary()`).
-#> Warning: Removed 178 rows containing missing values or values outside the scale range
+#> Warning: Removed 183 rows containing missing values or values outside the scale range
 #> (`geom_point()`).
 
 ```

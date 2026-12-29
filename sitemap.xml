@@ -21,6 +21,8 @@
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/add_trend_layers_style.html</loc></url>
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/as.data.frame.pmx_stats.html</loc></url>
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/autoplot.pmx_stats.html</loc></url>
+<url><loc>https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.html</loc></url>
+<url><loc>https://ryancrass.github.io/pmxhelpr/reference/breaks_time.html</loc></url>
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/build_style.html</loc></url>
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/check_pipeline_args_dropped.html</loc></url>
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/check_single_cmt.html</loc></url>
@@ -50,7 +52,6 @@
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/is_pmx_stats.html</loc></url>
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/is_pmx_vpc_plot.html</loc></url>
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/is_vpc_stats.html</loc></url>
-<url><loc>https://ryancrass.github.io/pmxhelpr/reference/legend_style_theme.html</loc></url>
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/level_order.html</loc></url>
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/model_mread_load.html</loc></url>
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/plot_build_doseprop.html</loc></url>
@@ -78,7 +79,6 @@
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/reexports.html</loc></url>
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/resolve_style.html</loc></url>
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/resolve_var.html</loc></url>
-<url><loc>https://ryancrass.github.io/pmxhelpr/reference/series_aes.html</loc></url>
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/style_doseprop.html</loc></url>
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/style_dvconc.html</loc></url>
 <url><loc>https://ryancrass.github.io/pmxhelpr/reference/style_dvtime.html</loc></url>

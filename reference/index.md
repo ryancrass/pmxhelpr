@@ -11,10 +11,9 @@ Top-level functions returning a `ggplot` object.
 - [`plot_gof()`](https://ryancrass.github.io/pmxhelpr/reference/plot_gof.md)
   : Plot population overlay goodness-of-fit (GOF) plots
 - [`plot_vpc_cont()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cont.md)
-  : Plot a visual predictive check (VPC) for continuous data with exact
-  time bins
+  : Plot a visual predictive check (VPC) for continuous data
 - [`plot_vpc_cens()`](https://ryancrass.github.io/pmxhelpr/reference/plot_vpc_cens.md)
-  : Plot a censoring (BLQ-proportion) VPC with exact time bins
+  : Plot a censoring (BLQ-proportion) VPC
 - [`plot_doseprop()`](https://ryancrass.github.io/pmxhelpr/reference/plot_doseprop.md)
   : Plot a dose-proportionality assessment via power law (log-log)
   regression
@@ -56,8 +55,13 @@ Per-plot-family presets returning a
 [`ggstylekit::style_spec()`](https://rdrr.io/pkg/ggstylekit/man/style_spec.html)
 for the `style` argument (customize by passing fields,
 e.g. `style_dvtime(shapes = ...)`), plus the `ggstylekit` helpers
-re-exported for surfacing variables and assembling plots:
+re-exported for restyling, surfacing variables, labeling, and assembling
+plots:
+[`restyle_plot()`](https://rdrr.io/pkg/ggstylekit/man/restyle_plot.html),
 [`reveal()`](https://rdrr.io/pkg/ggstylekit/man/reveal.html),
+[`place_text()`](https://rdrr.io/pkg/ggstylekit/man/place_text.html),
+[`show_layer_ids()`](https://rdrr.io/pkg/ggstylekit/man/show_layer_ids.html),
+[`show_subplot_ids()`](https://rdrr.io/pkg/ggstylekit/man/show_subplot_ids.html),
 [`combine_styled_plots()`](https://rdrr.io/pkg/ggstylekit/man/combine_styled_plots.html),
 and
 [`legend_spec()`](https://rdrr.io/pkg/ggstylekit/man/legend_spec.html).
@@ -116,9 +120,19 @@ and
   [`restyle_plot`](https://ryancrass.github.io/pmxhelpr/reference/reexports.md)
   [`reveal`](https://ryancrass.github.io/pmxhelpr/reference/reexports.md)
   [`combine_styled_plots`](https://ryancrass.github.io/pmxhelpr/reference/reexports.md)
+  [`place_text`](https://ryancrass.github.io/pmxhelpr/reference/reexports.md)
+  [`show_layer_ids`](https://ryancrass.github.io/pmxhelpr/reference/reexports.md)
+  [`show_subplot_ids`](https://ryancrass.github.io/pmxhelpr/reference/reexports.md)
   [`legend_spec`](https://ryancrass.github.io/pmxhelpr/reference/reexports.md)
   [`autoplot`](https://ryancrass.github.io/pmxhelpr/reference/reexports.md)
   : Objects exported from other packages
+
+## Axis Helpers
+
+Breaks for continuous time axes on natural steps of the time unit.
+
+- [`breaks_time()`](https://ryancrass.github.io/pmxhelpr/reference/breaks_time.md)
+  : Time-axis breaks on natural time steps
 
 ## Layer Visibility
 
@@ -137,6 +151,15 @@ Compute observed and simulated quantile summaries for VPC plotting.
 
 - [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md)
   : Compute VPC summary statistics from raw simulation data
+
+## VPC Binning
+
+Binning functions for the `bin_breaks` argument of interval-binned VPCs.
+
+- [`bins_kmeans()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md)
+  [`bins_quantile()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md)
+  [`bins_equal()`](https://ryancrass.github.io/pmxhelpr/reference/bins_kmeans.md)
+  : Binning functions for interval-binned VPCs
 
 ## Dose-Proportionality Statistics
 

@@ -35,7 +35,7 @@ df_mrgsim_addpred(data, model, ipred_output = "IPRED", ..., output_var)
   Additional arguments passed to
   [`mrgsolve::mrgsim_df()`](https://mrgsolve.org/docs/reference/mrgsim.html).
   A `carry_out` is merged with `ipred_output`. Arguments that change the
-  number of output rows (e.g. `obsonly`) are an error, since `PRED` is
+  number of output rows (e.g., `obsonly`) are an error, since `PRED` is
   matched to `data` by row.
 
 - output_var:

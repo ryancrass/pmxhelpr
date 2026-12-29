@@ -60,14 +60,14 @@ glimpse(data_sad)
 #> $ DOSE    <dbl> 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10…
 #> $ AMT     <dbl> 10, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA…
 #> $ EVID    <dbl> 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,…
-#> $ ODV     <dbl> NA, NA, 100.00000, NA, 99.87700, 1.96000, 99.44932, 3.86000, 9…
-#> $ LDV     <dbl> NA, NA, 100.00000, NA, 99.87700, 0.67290, 99.44932, 1.35070, 9…
-#> $ CFB     <dbl> NA, NA, 0.0000000, NA, -0.1229974, NA, -0.5506789, NA, -2.3928…
-#> $ CONC    <dbl> NA, NA, 0.00, NA, 0.00, NA, 1.96, NA, 3.86, NA, 3.34, NA, 6.83…
+#> $ ODV     <dbl> NA, NA, 100.00000, NA, 99.87947, NA, 99.46458, 1.81000, 97.688…
+#> $ LDV     <dbl> NA, NA, 100.00000, NA, 99.87947, NA, 99.46458, 0.59330, 97.688…
+#> $ CFB     <dbl> NA, NA, 0.0000000, NA, -0.1205258, NA, -0.5354169, NA, -2.3119…
+#> $ CONC    <dbl> NA, NA, 0.00, NA, 0.00, NA, 0.00, NA, 1.81, NA, 1.56, NA, 3.20…
 #> $ LINE    <dbl> 2, 1, 1, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 10, 11,…
 #> $ CMT     <dbl> 1, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3, 2, 3,…
-#> $ MDV     <dbl> NA, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0…
-#> $ BLQ     <dbl> NA, -1, -1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,…
+#> $ MDV     <dbl> NA, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0…
+#> $ BLQ     <dbl> NA, -1, -1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,…
 #> $ LLOQ    <dbl> NA, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1…
 #> $ FOOD    <dbl> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,…
 #> $ SEXF    <dbl> 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,…
@@ -122,7 +122,7 @@ glimpse(data_sad_nca)
 #> $ start      <dbl> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,…
 #> $ end        <dbl> Inf, Inf, Inf, Inf, Inf, Inf, Inf, Inf, Inf, Inf, Inf, Inf,…
 #> $ PPTESTCD   <chr> "auclast", "cmax", "tmax", "tlast", "clast.obs", "lambda.z"…
-#> $ PPORRES    <dbl> 278.48468681530, 13.08000000000, 7.81000000000, 35.95000000…
+#> $ PPORRES    <dbl> 129.705946751, 6.120000000, 7.810000000, 35.950000000, 1.88…
 #> $ exclude    <chr> NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA, NA,…
 #> $ units_dose <chr> "mg", "mg", "mg", "mg", "mg", "mg", "mg", "mg", "mg", "mg",…
 #> $ units_conc <chr> "ng/mL", "ng/mL", "ng/mL", "ng/mL", "ng/mL", "ng/mL", "ng/m…
@@ -162,7 +162,7 @@ see(pkmodel)
 #> DOSE = 100
 #> FOOD = 0
 #> 
-#> $CMT GUT CENT PERIPH TRANS1 TRANS2
+#> $CMT GUT CENT PERIPH TRANS1
 #> 
 #> $MAIN
 #> double CL = TVCL*pow(WT/70,WT_CL)*exp(ETA_CL);
@@ -179,7 +179,6 @@ see(pkmodel)
 #> dxdt_CENT = KA*TRANS1 - (CL/VC)*CENT + (Q/VP)*PERIPH - (Q/VC)*CENT;
 #> dxdt_PERIPH = (Q/VC)*CENT - (Q/VP)*PERIPH;
 #> dxdt_TRANS1 = KA*GUT - KA*TRANS1;
-#> dxdt_TRANS2 = KA*TRANS1 - KA*TRANS2;
 #> 
 #> $OMEGA @labels ETA_CL ETA_VC ETA_KA ETA_Q ETA_VP
 #> 0.075 0.1 0.2 0 0
@@ -224,7 +223,7 @@ glimpse(data_sad_pkforest)
 #> $ FOOD      <dbl> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, …
 #> $ DOSE      <dbl> 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, …
 #> $ metric    <chr> "CMAX", "CMIN", "AUC", "CAVG", "CMAXRATIO", "CMINRATIO", "AU…
-#> $ value     <dbl> 844.8669, 200.0502, 12006.2897, 500.2621, 1.0000, 1.0000, 1.…
+#> $ value     <dbl> 844.8669, 200.0502, 12006.2898, 500.2621, 1.0000, 1.0000, 1.…
 #> $ cov_name  <chr> "Reference", "Reference", "Reference", "Reference", "Referen…
 #> $ cov_level <chr> "Reference", "Reference", "Reference", "Reference", "Referen…
 ```
@@ -353,12 +352,12 @@ tab
 #>   config: metric_name_var = PPTESTCD, metric_value_var = PPORRES, dose_var = DOSE, ci = 0.9, method = normal
 #> 
 #>   stats body:
-#>   Intercept StandardError  CI Power   LCL  UCL Proportional
-#> 1      3.97        0.0437 90% 0.979 0.907 1.05         TRUE
-#> 2      1.02        0.0597 90% 1.060 0.959 1.16         TRUE
-#>                            PowerCI    Interpretation   PPTESTCD
-#> 1 Power: 0.979 (90% CI 0.907-1.05) Dose-proportional aucinf.obs
-#> 2  Power: 1.06 (90% CI 0.959-1.16) Dose-proportional       cmax
+#>   Intercept StandardError  CI Power  LCL  UCL Proportional
+#> 1     2.450        0.0438 90%  1.31 1.24 1.38        FALSE
+#> 2    -0.499        0.0597 90%  1.39 1.29 1.49        FALSE
+#>                          PowerCI                 Interpretation   PPTESTCD
+#> 1 Power: 1.31 (90% CI 1.24-1.38) Greater than dose-proportional aucinf.obs
+#> 2 Power: 1.39 (90% CI 1.29-1.49) Greater than dose-proportional       cmax
 #> 
 #>   Use `x$obs` for the observation overlay.
 ```
@@ -412,9 +411,9 @@ common scenario.
 
 ``` r
 
-plot_gof(data = filter(data_gof, MDV == 0), dv_var = ODV, log_y = TRUE) +
+plot_gof(data = filter(data_gof, MDV == 0), dv_var = ODV, log_y = TRUE,
+         style = style_gof(xlims = c(0, 168), xbreaks = c(0, 24, 72, 120, 168))) +
   facet_wrap(~Regimen) +
-  scale_x_continuous(limits = c(0, 168), breaks = c(0, 24, 72, 120, 168))+
   labs(y = "Concentration (ng/mL)", x = "Time (hours)")
 ```
 
@@ -480,27 +479,26 @@ simout <- df_mrgsim_replicate(
 ) 
 glimpse(simout)
 #> Rows: 72,000
-#> Columns: 23
+#> Columns: 22
 #> $ ID      <dbl> 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 2,…
 #> $ TIME    <dbl> 0.00, 0.00, 0.48, 0.81, 1.49, 2.11, 3.05, 4.14, 5.14, 7.81, 12…
 #> $ NTIME   <dbl> 0.0, 0.0, 0.5, 1.0, 1.5, 2.0, 3.0, 4.0, 5.0, 8.0, 12.0, 16.0, …
 #> $ PRED    <dbl> 0.0000000000, 0.0000000000, 1.0167419653, 2.3937058312, 5.5900…
-#> $ IPRED   <dbl> 0.000000000000, 0.000000000000, 0.235847746922, 0.565977888471…
-#> $ SIMDV   <dbl> 0.00000000000, 0.00000000000, 0.27481366281, 0.72982921961, 1.…
-#> $ OBSDV   <dbl> NA, NA, NA, 1.96, 3.86, 3.34, 6.83, 8.87, 11.92, 13.08, 12.09,…
+#> $ IPRED   <dbl> 0.00000000000, 0.00000000000, 0.23584774692, 0.56597788847, 1.…
+#> $ SIMDV   <dbl> 0.000000000000, 0.000000000000, 0.274813662810, 0.729829219613…
+#> $ OBSDV   <dbl> NA, NA, NA, NA, 1.81, 1.56, 3.20, 4.15, 5.57, 6.12, 5.65, 5.28…
 #> $ EVID    <dbl> 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1,…
 #> $ CMT     <dbl> 1, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 2, 1,…
-#> $ MDV     <dbl> NA, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, N…
+#> $ MDV     <dbl> NA, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, N…
 #> $ DOSE    <dbl> 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10, 10…
 #> $ FOOD    <dbl> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0,…
-#> $ BLQ     <dbl> NA, -1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, …
+#> $ BLQ     <dbl> NA, -1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 1, …
 #> $ LLOQ    <dbl> NA, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, N…
-#> $ GUT     <dbl> 4.67735141287198175, 4.67735141287198175, 4.34652773934869341,…
-#> $ CENT    <dbl> 0.0000000000000, 0.0000000000000, 0.0096205556135, 0.023087020…
+#> $ GUT     <dbl> 4.67735141287198175, 4.67735141287198175, 4.34652773934869430,…
+#> $ CENT    <dbl> 0.000000000000, 0.000000000000, 0.009620555614, 0.023087020432…
 #> $ PERIPH  <dbl> 0.000000000000, 0.000000000000, 0.000987768543, 0.004109113878…
 #> $ TRANS1  <dbl> 0.0000000000000000, 0.0000000000000000, 0.3188382669140359, 0.…
-#> $ TRANS2  <dbl> 0.00000000000000, 0.00000000000000, 0.01169414511677, 0.031663…
-#> $ Y       <dbl> 0.00000000000, 0.00000000000, 0.27481366281, 0.72982921961, 1.…
+#> $ Y       <dbl> 0.000000000000, 0.000000000000, 0.274813662810, 0.729829219613…
 #> $ PART    <chr> "Part 1-SAD", "Part 1-SAD", "Part 1-SAD", "Part 1-SAD", "Part …
 #> $ Regimen <fct> 10 mg x1 Fasted (n=6), 10 mg x1 Fasted (n=6), 10 mg x1 Fasted …
 #> $ SIM     <int> 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1,…
@@ -537,7 +535,7 @@ vpcstats_obj_regimen <- df_vpcstats(simout, strat_var = Regimen)
 vpcstats_obj_part
 #> <vpc_stats>
 #>   stats: 38 rows x 35 columns
-#>   obs:   506 rows
+#>   obs:   501 rows
 #>   config: n_replicates = 100, ci = 0.9, pi = c(0.05, 0.95), mode = auto, loq = 1, strat_var = PART
 #>   column groups (stats):
 #>     identifiers  : BIN_MID, PART
@@ -552,10 +550,10 @@ vpcstats_obj_part
 #>   head(stats, 3):
 #> # A tibble: 3 × 35
 #>   BIN_MID PART    obs_n obs_n_blq obs_prop_blq sim_prop_blq_low sim_prop_blq_med
-#>     <dbl> <chr>   <int>     <int>        <dbl>            <dbl>            <dbl>
-#> 1     0   Part 1…    30        30       1                1                 1    
-#> 2     0   Part 2…     6         6       1                1                 1    
-#> 3     0.5 Part 1…    30         2       0.0667           0.0667            0.133
+#>     <dbl> <fct>   <int>     <int>        <dbl>            <dbl>            <dbl>
+#> 1     0   Part 1…    30        30       1                1                1     
+#> 2     0.5 Part 1…    30         4       0.133            0.0667           0.133 
+#> 3     1   Part 1…    30         1       0.0333           0                0.0333
 #> # ℹ 28 more variables: sim_prop_blq_hi <dbl>, obs_low <dbl>, obs_med <dbl>,
 #> #   obs_hi <dbl>, sim_low_low <dbl>, sim_low_med <dbl>, sim_low_hi <dbl>,
 #> #   sim_med_low <dbl>, sim_med_med <dbl>, sim_med_hi <dbl>, sim_hi_low <dbl>,
@@ -582,7 +580,6 @@ vpc_regimen <- plot_vpc_cont(
   data = simout,
   strat_var = Regimen
 ) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) +
   scale_y_log10(guide = "axis_logticks") +
   labs(x = "Time (hours)", y = "Concentration (ng/mL)")
 vpc_regimen
@@ -599,7 +596,6 @@ pcvpc_part <- plot_vpc_cont(
   strat_var = PART,
   pcvpc = TRUE
 ) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) +
   scale_y_log10(guide = "axis_logticks") +
   labs(x = "Time (hours)", y = "Pred-corrected Conc. (ng/mL)")
 pcvpc_part
@@ -628,7 +624,6 @@ cens_vpc_regimen <- plot_vpc_cens(
   strat_var = Regimen,
   loq = 1
 ) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) +
   labs(x = "Time (hours)", y = "Proportion BLQ")
 cens_vpc_regimen
 ```
@@ -649,12 +644,10 @@ pre-computed object.
 ``` r
 
 vpc_plot_cont <- plot_vpc_cont(vpcstats_obj_regimen) + 
-  scale_x_continuous(breaks = seq(0, 168, 24)) +
   scale_y_log10(guide = "axis_logticks") +
   labs(x = "Time (hours)", y = "Concentration (ng/mL)")
 
 vpc_plot_cens <- plot_vpc_cens(vpcstats_obj_regimen) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) +
   labs(x = "Time (hours)", y = "Proportion BLQ")
 
 cont_legend <- plot_vpc_legend()
@@ -704,7 +697,7 @@ glimpse(forest_preprocess)
 #> $ FOOD      <dbl> 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, …
 #> $ DOSE      <dbl> 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, 200, …
 #> $ metric    <chr> "CMAX", "CMIN", "AUC", "CAVG", "CMAXRATIO", "CMINRATIO", "AU…
-#> $ value     <dbl> 844.8669, 200.0502, 12006.2897, 500.2621, 1.0000, 1.0000, 1.…
+#> $ value     <dbl> 844.8669, 200.0502, 12006.2898, 500.2621, 1.0000, 1.0000, 1.…
 #> $ cov_name  <chr> "Reference", "Reference", "Reference", "Reference", "Referen…
 #> $ cov_level <chr> "Reference", "Reference", "Reference", "Reference", "Referen…
 ```
@@ -815,6 +808,7 @@ style_dvtime()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -839,6 +833,7 @@ style_dvtime()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -868,10 +863,13 @@ style_dvtime()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```
 
 Each aesthetic map (`colors`, `shapes`, `sizes`, `linetypes`,
-`linewidths`, `alphas`) is keyed by *role* (e.g. `obs_point`,
+`linewidths`, `alphas`) is keyed by *role* (e.g., `obs_point`,
 `cent_line`, `cent_errorbar`, `ref_line`, `loq_line`). Partial overrides
 merge onto the defaults, so setting one role leaves the others
 untouched.
@@ -900,6 +898,7 @@ new_dvtime_style
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -924,6 +923,7 @@ new_dvtime_style
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -953,6 +953,9 @@ new_dvtime_style
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```
 
 ``` r

@@ -2,7 +2,7 @@
 
 Checks that `x` is a well-formed `pmx_stats` container and returns it
 invisibly, or aborts with an error of class `pmxhelpr_error_bad_stats`
-naming what is wrong. Use it after editing a container (e.g. `x$stats`)
+naming what is wrong. Use it after editing a container (e.g., `x$stats`)
 or building one by hand with
 [`pmx_stats()`](https://ryancrass.github.io/pmxhelpr/reference/pmx_stats.md);
 [`is_pmx_stats()`](https://ryancrass.github.io/pmxhelpr/reference/is_pmx_stats.md)
@@ -11,9 +11,10 @@ with `strict = TRUE` runs the same checks but returns `TRUE`/`FALSE`.
 The generic dispatches on the container class:
 
 - `vpc_stats`: the bin, count and quantile columns of `stats`; the
-  `OBSDV`/`PC_OBSDV`/`TIME` columns of `obs`; the `n_replicates`, `ci`,
-  `pi`, `loq` and `strat_var` config keys; and the `sim_prop_blq_*`
-  columns when `config$loq` is set.
+  `OBSDV`/`PC_OBSDV`/`TIME`/`BIN_MID` columns of `obs`; any `strat_var`
+  columns in both `stats` and `obs`; the `n_replicates`, `ci`, `pi`,
+  `loq` and `strat_var` config keys; and the `sim_prop_blq_*` columns
+  when `config$loq` is set.
 
 - `doseprop_stats`: the power-model columns of `stats`, an `obs` frame
   holding the `config` metric and dose columns, and the

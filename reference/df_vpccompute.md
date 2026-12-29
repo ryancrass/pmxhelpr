@@ -7,7 +7,11 @@ flavor applies `var_loqcens` to `SIMDV` (when `loq` is supplied) and
 per (`bin_var` × `strat_var` × `CMT`) to both `OBSDV` and `SIMDV`. The
 pc columns are returned with a `pc_` prefix. `pc_sim_*` quantiles are
 masked to `NA` in bins with no quantifiable observations
-(`obs_n == obs_n_blq`).
+(`obs_n == obs_n_blq`). When `PRED` differs by replicate (parameter
+uncertainty), all pc columns and `PC_OBSDV` are `NA` and
+`config$pred_corrected` is `FALSE`. Interval-bin edges (`BIN_LOW`,
+`BIN_HI`), when present in `data`, are kept in `stats` after the bin
+column.
 
 ## Usage
 
@@ -40,7 +44,7 @@ df_vpccompute(
 
 - ci:
 
-  Numeric scalar in `(0, 1)` specifying the simulation interval (e.g.
+  Numeric scalar in `(0, 1)` specifying the simulation interval (e.g.,
   `0.90` for a 90% CI). Default is `0.90`.
 
 - bin_var:

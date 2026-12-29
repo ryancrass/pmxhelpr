@@ -106,7 +106,7 @@ plot_forest(
 
 - cov_level_ref:
 
-  Optional named vector of per-covariate reference labels, e.g.
+  Optional named vector of per-covariate reference labels, e.g.,
   `c(FOOD = "Fasted", WTBL = "70 kg")`. When given, the reference row is
   also drawn inside each named covariate panel under that label, and
   this becomes the default `ref_layout`. Unnamed covariates show no

@@ -18,6 +18,7 @@ df_mrgsim_replicate(
   dv_output = "DV",
   rep_var = "SIM",
   seed = 123456789,
+  params = NULL,
   ...,
   irep_name,
   pred_var,
@@ -41,7 +42,8 @@ df_mrgsim_replicate(
 - replicates:
 
   Number of replicates. Either an integer, or something coercible to an
-  integer.
+  integer. May be omitted when `params` is given; it is then
+  `nrow(params)`.
 
 - dv_var:
 
@@ -82,6 +84,23 @@ df_mrgsim_replicate(
 
   Random seed. Default is `123456789`.
 
+- params:
+
+  A data.frame of parameter values, one row per replicate, or `NULL`
+  (default) to run every replicate on `model`'s parameters. Row `i` sets
+  the parameters of replicate `i` (e.g., one row per bootstrap run or
+  posterior draw, for a VPC that includes parameter uncertainty), so
+  `params` needs exactly `replicates` rows. Only model parameters vary:
+  the `OMEGA` and `SIGMA` matrices stay at `model`'s values. Columns
+  must be numeric, named for parameters of `model` (see
+  [`mrgsolve::param()`](https://mrgsolve.org/docs/reference/param.html)),
+  and not also columns of `data`, which mrgsolve would use instead. Each
+  replicate's `PRED` is simulated with that replicate's parameters, so
+  the output supports the standard VPC only: prediction correction is
+  not appropriate with parameter uncertainty, and
+  [`df_vpcstats()`](https://ryancrass.github.io/pmxhelpr/reference/df_vpcstats.md)
+  returns the `pc_*` statistics as `NA`.
+
 - ...:
 
   Additional arguments passed to
@@ -115,7 +134,8 @@ passed to
 [`mrgsolve::mrgsim_df()`](https://mrgsolve.org/docs/reference/mrgsim.html))
 and the output variables `PRED`, `IPRED`, `SIMDV`, `OBSDV`, plus any
 input columns listed in `carry_out` / `recover`. Existing columns with
-these names are replaced (with a warning for data columns).
+these names are replaced (with a warning for data columns). With
+`params`, `PRED` differs by replicate.
 
 ## See also
 
@@ -135,4 +155,14 @@ dv_var = ODV,
 carry_out = c("LLOQ", "WTBL", "FOOD"),
 recover = c("USUBJID", "PART"),
 rep_var = SIM)
+
+# Parameter uncertainty: one parameter set per replicate (here 20 draws
+# around the model's typical values; in practice, bootstrap or posterior
+# estimates)
+draws <- withr::with_seed(1, data.frame(
+  TVCL = rlnorm(20, log(20), 0.1),
+  TVVC = rlnorm(20, log(35.7), 0.1)
+))
+simout_unc <- df_mrgsim_replicate(data = data_sad_pk, model = model,
+                                  params = draws, dv_var = ODV)
 ```

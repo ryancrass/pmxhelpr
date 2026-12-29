@@ -11,10 +11,10 @@ Pharmetheus' [PMXForest](https://github.com/pharmetheus/PMXForest/)
 package, the forest plot of the FREM workflow: black points (shape 16,
 size 2.5) on uncapped black interval lines, a thick dotted black
 reference line, a `lightgrey` equivalence band at alpha 0.7 (PMXForest's
-0.4, raised so the band stands out from the grey panel), and the ggplot2
+0.4, raised so the band stands out from the gray panel), and the ggplot2
 default
 [`theme_grey()`](https://ggplot2.tidyverse.org/reference/ggtheme.html)
-panel (grey background, white gridlines on both axes, grey strips) that
+panel (gray background, white gridlines on both axes, gray strips) that
 PMXForest inherits.
 
 ## Usage
@@ -30,7 +30,7 @@ style_forest_pmxforest(...)
   Fields passed to
   [`ggstylekit::style_spec()`](https://rdrr.io/pkg/ggstylekit/man/style_spec.html),
   overriding the preset defaults; call the preset with no arguments to
-  view them. Per-series maps merge entry-wise onto the defaults (e.g.
+  view them. Per-series maps merge entry-wise onto the defaults (e.g.,
   `colors = c(point = "navy")` leaves the other roles black); `colors`
   entries keyed by covariate name opt into per-covariate coloring as in
   [`style_forest()`](https://ryancrass.github.io/pmxhelpr/reference/style_forest.md).
@@ -85,6 +85,7 @@ style_forest_pmxforest()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -109,6 +110,7 @@ style_forest_pmxforest()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -138,6 +140,9 @@ style_forest_pmxforest()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_forest_pmxforest(alphas = c(ref_band = 1))
 #> <ggstylekit_style_spec>
 #>   colors                 black, black, black, black
@@ -151,6 +156,7 @@ style_forest_pmxforest(alphas = c(ref_band = 1))
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -175,6 +181,7 @@ style_forest_pmxforest(alphas = c(ref_band = 1))
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -204,6 +211,9 @@ style_forest_pmxforest(alphas = c(ref_band = 1))
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_forest_pmxforest(logx = TRUE)
 #> <ggstylekit_style_spec>
 #>   colors                 black, black, black, black
@@ -217,6 +227,7 @@ style_forest_pmxforest(logx = TRUE)
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -241,6 +252,7 @@ style_forest_pmxforest(logx = TRUE)
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -270,4 +282,7 @@ style_forest_pmxforest(logx = TRUE)
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```

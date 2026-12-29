@@ -28,6 +28,7 @@ plot_gof(
   dosenorm = FALSE,
   ref = NULL,
   log_y = NULL,
+  time_unit = "hours",
   show_caption = TRUE,
   style = NULL
 )
@@ -139,6 +140,18 @@ plot_gof(
   the caption reports arithmetic or geometric mean when
   `show_caption = TRUE`.
 
+- time_unit:
+
+  Time unit of the x-axis, which places the axis breaks on natural steps
+  of that unit (see
+  [`breaks_time()`](https://ryancrass.github.io/pmxhelpr/reference/breaks_time.md)):
+  `"hours"` (default), `"days"`, `"weeks"`, or `"months"`. A style that
+  sets `xbreaks` or `logx` takes precedence. For a log x-axis added
+  later with
+  [`restyle_plot()`](https://rdrr.io/pkg/ggstylekit/man/restyle_plot.html),
+  also pass `xbreaks = NULL` to drop the time-unit breaks:
+  `restyle_plot(p, logx = TRUE, xbreaks = NULL)`.
+
 - show_caption:
 
   Logical indicating if a caption should be shown describing the data
@@ -173,11 +186,11 @@ Other goodness-of-fit:
 
 ``` r
 plot_gof(data_sad_pkfit, dv_var = ODV, dosenorm = TRUE)
-#> Warning: Removed 178 rows containing non-finite outside the scale range
+#> Warning: Removed 183 rows containing non-finite outside the scale range
 #> (`stat_summary()`).
-#> Warning: Removed 178 rows containing non-finite outside the scale range
+#> Warning: Removed 183 rows containing non-finite outside the scale range
 #> (`stat_summary()`).
-#> Warning: Removed 178 rows containing missing values or values outside the scale range
+#> Warning: Removed 183 rows containing missing values or values outside the scale range
 #> (`geom_point()`).
 
 ```

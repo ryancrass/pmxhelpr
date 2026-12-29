@@ -22,13 +22,14 @@ style_dvtime(...)
   overriding the preset defaults; call the preset with no arguments to
   view them. Per-series maps (`colors`, `fill`, `shapes`, `sizes`,
   `linetypes`, `linewidths`, `alphas`) merge entry-wise onto the
-  defaults, so setting one role leaves the others unchanged (e.g.
+  defaults, so setting one role leaves the others unchanged (e.g.,
   `shapes = c(obs_point = 16)`); all other fields replace their default
-  wholesale (e.g. `title = "..."`). A per-series map may instead be a
-  palette `function(n)` (e.g.
+  wholesale (e.g., `title = "..."`). A per-series map may instead be a
+  palette `function(n)` (e.g.,
   `function(n) grDevices::hcl.colors(n, "Viridis")`), which `ggstylekit`
-  calls with the number of mapped groups; a palette has no entries to
-  merge, so it replaces the default map.
+  calls with the number of mapped groups; the preset's named entries
+  (e.g., role colors) stay pinned and every other group draws from the
+  palette.
 
 ## Value
 
@@ -36,7 +37,7 @@ A `ggstylekit_style_spec` object.
 
 ## Details
 
-The error bar cap width is the `errorbar_width` field (e.g.
+The error bar cap width is the `errorbar_width` field (e.g.,
 `style_dvtime(errorbar_width = 10)`, in x-axis units). The preset leaves
 it unset, and
 [`plot_dvtime()`](https://ryancrass.github.io/pmxhelpr/reference/plot_dvtime.md)
@@ -71,6 +72,7 @@ style_dvtime()
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -95,6 +97,7 @@ style_dvtime()
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -124,6 +127,9 @@ style_dvtime()
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_dvtime(shapes = c(obs_point = 16, cent_point = 16))
 #> <ggstylekit_style_spec>
 #>   colors                 NULL
@@ -137,6 +143,7 @@ style_dvtime(shapes = c(obs_point = 16, cent_point = 16))
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -161,6 +168,7 @@ style_dvtime(shapes = c(obs_point = 16, cent_point = 16))
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -190,6 +198,9 @@ style_dvtime(shapes = c(obs_point = 16, cent_point = 16))
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 style_dvtime(errorbar_width = 10)
 #> <ggstylekit_style_spec>
 #>   colors                 NULL
@@ -203,6 +214,7 @@ style_dvtime(errorbar_width = 10)
 #>   point_alpha            NULL
 #>   point_size             NULL
 #>   point_shape            NULL
+#>   point_fill             NULL
 #>   line_color             NULL
 #>   line_alpha             NULL
 #>   line_linetype          NULL
@@ -227,6 +239,7 @@ style_dvtime(errorbar_width = 10)
 #>   box_alpha              NULL
 #>   box_linewidth          NULL
 #>   title                  NULL
+#>   subtitle               NULL
 #>   xlabel                 NULL
 #>   ylabel                 NULL
 #>   caption                NULL
@@ -256,4 +269,7 @@ style_dvtime(errorbar_width = 10)
 #>   facet_nrow             NULL
 #>   facet_ncol             NULL
 #>   theme                  <ggplot2 theme>
+#>   text_size              NULL
+#>   text_color             NULL
+#>   text_fontface          NULL
 ```

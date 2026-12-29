@@ -4,12 +4,20 @@ Resolves a column argument to a string, in this order: a string literal
 is used as is; a bare name found in `cols` is that column; otherwise the
 expression is evaluated and a string result is used (so a variable
 holding a column name works); failing that, a bare name is used as the
-column name.
+column name. A [`c()`](https://rdrr.io/r/base/c.html) call resolves each
+of its elements by these rules, so several columns can be given as
+`c(FOOD, DOSE)` or `c("FOOD", "DOSE")`.
 
 ## Usage
 
 ``` r
-resolve_var(quo, nullable = FALSE, cols = NULL, call = rlang::caller_env())
+resolve_var(
+  quo,
+  nullable = FALSE,
+  cols = NULL,
+  multiple = FALSE,
+  call = rlang::caller_env()
+)
 ```
 
 ## Arguments
@@ -25,9 +33,16 @@ resolve_var(quo, nullable = FALSE, cols = NULL, call = rlang::caller_env())
 
 - cols:
 
-  Names the argument is looked up in (e.g. `names(data)`, or a model's
+  Names the argument is looked up in (e.g., `names(data)`, or a model's
   outputs), so a bare name matching one of them is never replaced by a
   same-named variable. `NULL` (default) skips that check.
+
+- multiple:
+
+  Logical. When `FALSE` (default), the resolved value (unless `NULL`
+  with `nullable = TRUE`) must be a single non-empty, non-`NA` string.
+  Set `TRUE` for arguments that accept multiple columns (e.g.,
+  `strat_var`).
 
 - call:
 
@@ -35,7 +50,8 @@ resolve_var(quo, nullable = FALSE, cols = NULL, call = rlang::caller_env())
 
 ## Value
 
-A resolved string constant variable
+A character vector of column names (length 1 unless `multiple = TRUE`),
+or `NULL` when `nullable = TRUE`.
 
 ## Examples
 
@@ -47,4 +63,7 @@ f("ODV")
 #> [1] "ODV"
 f(CONC)
 #> [1] "CONC"
+fm <- function(x) pmxhelpr:::resolve_var(rlang::enquo(x), multiple = TRUE)
+fm(c(FOOD, "DOSE"))
+#> [1] "FOOD" "DOSE"
 ```

@@ -12,10 +12,10 @@ pmx_stats(stats, obs = NULL, config = list(), subclass)
 \item{obs}{A \code{data.frame} of observation rows for the scatter overlay, or
 \code{NULL} when no overlay is used.}
 
-\item{config}{A named \code{list} of run configuration (e.g. column names, CI
+\item{config}{A named \code{list} of run configuration (e.g., column names, CI
 width, replicate count).}
 
-\item{subclass}{Character scalar naming the concrete subclass (e.g.
+\item{subclass}{Character scalar naming the concrete subclass (e.g.,
 \code{"vpc_stats"}, \code{"doseprop_stats"}, \code{"forest_stats"}).}
 }
 \value{

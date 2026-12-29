@@ -529,7 +529,7 @@ test_that("grouped_quantile() matches stats::quantile() per group exactly", {
 })
 
 ## Reference: compute_vpcstat() as a per-group dplyr::summarise() (the
-## implementation before the vectorised rewrite), quantile names dropped.
+## implementation before the vectorized rewrite), quantile names dropped.
 compute_vpcstat_reference <- function(data, group_vars, rep_var, pi, ci_bounds,
                                       has_loq, pcvpc) {
   q <- function(x, p) stats::quantile(x, probs = p, na.rm = TRUE, names = FALSE)
@@ -588,4 +588,95 @@ test_that("compute_vpcstat() matches the per-group summarise() reference", {
                        do.call(compute_vpcstat_reference, args))
     }
   }
+})
+
+
+##### Interval bins (bin_breaks) #####
+
+test_that("vpc_interval_bins() cuts actual time into [a, b) intervals at their median times", {
+  d <- data.frame(SIM = 1, TIME = c(0, 0.99, 1, 3.9, 4, 8, 9, NA))
+  expect_warning(
+    out <- pmxhelpr:::vpc_interval_bins(d, c(0, 1, 4, 8), "SIM"),
+    "2 records per replicate fall outside `bin_breaks` \\(0-8\\) and are dropped",
+    class = "pmxhelpr_warning_data"
+  )
+  expect_equal(out$TIME, c(0, 0.99, 1, 3.9, 4, 8))
+  ## A record on a break joins the later bin; the last break is closed.
+  expect_equal(out$BIN_LOW, c(0, 0, 1, 1, 4, 4))
+  expect_equal(out$BIN_MID, c(0.495, 0.495, 2.45, 2.45, 6, 6))
+})
+
+test_that("the out-of-range warning counts records per replicate", {
+  d <- data.frame(SIM = rep(1:3, each = 3), TIME = rep(c(1, 2, 50), 3))
+  expect_warning(pmxhelpr:::vpc_interval_bins(d, c(0, 24), "SIM"),
+                 "^1 record per replicate falls outside .* and is dropped")
+})
+
+test_that("interval bins that isolate each nominal time reproduce nominal binning", {
+  sim <- testsim_raw
+  sim$TIME <- sim$NTIME
+  ntimes <- sort(unique(sim$NTIME[sim$EVID == 0]))
+  breaks <- c(ntimes[1] - 0.25, (head(ntimes, -1) + tail(ntimes, -1)) / 2,
+              ntimes[length(ntimes)] + 0.25)
+  nominal <- df_vpcstats(sim, loq = 1)
+  binned <- df_vpcstats(sim, loq = 1, bin_breaks = breaks)
+  ## Each bin holds one nominal time, so its median time is that time.
+  expect_identical(binned$stats[names(nominal$stats)], nominal$stats)
+  expect_equal(binned$config$bin_breaks, breaks)
+  expect_true("bin_breaks" %in% names(nominal$config))
+  expect_null(nominal$config$bin_breaks)
+})
+
+test_that("df_vpcstats() bins by interval within each stratum", {
+  sim <- sim_pk(5, carry_out = "FOOD")
+  breaks <- c(0, 2, 8, 24, 72, 200)
+  out <- df_vpcstats(sim, loq = 1, strat_var = FOOD, bin_breaks = breaks)
+  expect_setequal(unique(out$stats$BIN_LOW), head(breaks, -1))
+  obs1 <- sim[sim$SIM == 1 & sim$EVID == 0, ]
+  expect_equal(sum(out$stats$obs_n), nrow(obs1))
+  expect_equal(nrow(out$stats), length(unique(paste(
+    findInterval(obs1$TIME, breaks, rightmost.closed = TRUE), obs1$FOOD))))
+})
+
+test_that("bin_breaks is validated and is a pipeline-only argument", {
+  for (bad in list(5, c(0, 5, 2), c(0, 0, 5), c(0, NA, 5), c(0, Inf), "0,24")) {
+    expect_error(df_vpcstats(testsim_raw, bin_breaks = bad), class = "pmxhelpr_error_bad_arg")
+  }
+  expect_error(df_vpcstats(testsim_raw, bin_breaks = c(500, 600)),
+               "No records fall within", class = "pmxhelpr_error_bad_data")
+  vs <- df_vpcstats(testsim_raw)
+  expect_error(plot_vpc_cont(vs, bin_breaks = c(0, 24, 168)), "bin_breaks")
+  expect_error(plot_vpc_cens(df_vpcstats(testsim_raw, loq = 1), bin_breaks = c(0, 24, 168)),
+               "bin_breaks")
+  expect_s3_class(suppressWarnings(plot_vpc_cont(testsim_raw, bin_breaks = c(0, 4, 24, 200))),
+                  "ggplot")
+  expect_s3_class(suppressWarnings(plot_vpc_cens(testsim_raw, loq = 1, bin_breaks = c(0, 4, 24, 200))),
+                  "ggplot")
+})
+
+test_that("stratified stats are ordered by stratum, then bin", {
+  sim <- sim_pk(5, carry_out = "FOOD")
+  for (bins in list(NULL, bins_equal(4))) {
+    s <- df_vpcstats(sim, strat_var = FOOD, bin_breaks = bins)$stats
+    expect_equal(order(s$FOOD, s$BIN_MID), seq_len(nrow(s)))
+  }
+})
+
+test_that("pred_varies_by_rep() handles unequal replicate sizes, NA differences, and single replicates", {
+  ## Equal replicates, identical PRED (including shared NA)
+  expect_false(pmxhelpr:::pred_varies_by_rep(
+    data.frame(SIM = c(1, 1, 2, 2), PRED = c(NA, 20, NA, 20)), "SIM"))
+  ## Equal replicates, finite PRED differs
+  expect_true(pmxhelpr:::pred_varies_by_rep(
+    data.frame(SIM = c(1, 1, 2, 2), PRED = c(10, 20, 11, 20)), "SIM"))
+  ## Equal replicates, NA in replicate 1 vs finite in replicate 2
+  expect_true(pmxhelpr:::pred_varies_by_rep(
+    data.frame(SIM = c(1, 1, 2, 2), PRED = c(NA, 20, 10, 20)), "SIM"))
+  ## Unequal replicate sizes whose total is divisible by n_rec are not compared
+  expect_false(pmxhelpr:::pred_varies_by_rep(
+    data.frame(SIM = c(rep(1, 3), rep(2, 2), rep(3, 4)),
+               PRED = c(10, 20, 30, 10, 20, 10, 20, 30, 40)), "SIM"))
+  ## Single replicate
+  expect_false(pmxhelpr:::pred_varies_by_rep(
+    data.frame(SIM = c(1, 1), PRED = c(10, 20)), "SIM"))
 })

@@ -293,7 +293,7 @@ test_that("cens VPC points and the cens legend Obs key take the obs line colour"
   leg <- plot_vpc_legend(type = "cens")
   leg_geoms <- vapply(leg$layers, function(L) class(L$geom)[1], "")
   expect_equal(unique(ggplot2::layer_data(leg, which(leg_geoms == "GeomPoint"))$colour), line_col)
-  ## Restyling obs_point directly still recolours the cens points
+  ## Restyling obs_point directly still recolors the cens points
   r <- restyle_plot(p, colors = c(obs_point = "purple"))
   expect_equal(unique(ggplot2::layer_data(r, which(geoms == "GeomPoint"))$colour), "purple")
 })
@@ -305,13 +305,46 @@ test_that("restyling the cens obs line recolours the cens points with it", {
   r <- restyle_plot(p, colors = c(obs_median_line = "purple"))
   expect_equal(pt_col(r), "purple")
   expect_true(is_pmx_vpc_plot(r))
-  ## An obs_point colour in the same call still wins
+  ## An obs_point color in the same call still wins
   r2 <- restyle_plot(p, colors = c(obs_median_line = "purple", obs_point = "orange"))
   expect_equal(pt_col(r2), "orange")
-  ## The continuous VPC keeps its own obs_point colour
+  ## The continuous VPC keeps its own obs_point color
   pc <- suppressMessages(plot_vpc_cont(sim_pk(carry_out = "LLOQ")))
   pc_geoms <- vapply(pc$layers, function(L) class(L$geom)[1], "")
   rc <- restyle_plot(pc, colors = c(obs_median_line = "purple"))
   expect_equal(unique(ggplot2::layer_data(rc, which(pc_geoms == "GeomPoint"))$colour),
                style_vpc()$colors[["obs_point"]])
+})
+
+test_that("logy is ignored with a warning on a cens VPC", {
+  stats <- df_vpcstats(sim_pk(), loq = 1)
+  w <- testthat::capture_warnings(p <- plot_vpc_cens(stats, style = style_vpc(logy = TRUE)))
+  expect_length(w, 1)
+  expect_warning(plot_vpc_cens(stats, style = style_vpc(logy = TRUE)),
+                 "is ignored for a censored VPC", class = "pmxhelpr_warning_ignored_arg")
+  expect_no_error(ggplot2::ggplot_build(p))
+  expect_warning(r <- restyle_plot(plot_vpc_cens(stats), logy = TRUE),
+                 class = "pmxhelpr_warning_ignored_arg")
+  expect_no_error(ggplot2::ggplot_build(r))
+  ## Still recognized as a cens VPC when only simulated layers are shown
+  sim_only <- plot_vpc_cens(stats, shown = plot_vpc_shown(obs_point = FALSE,
+                                                          obs_median_line = FALSE))
+  expect_warning(r_sim <- restyle_plot(sim_only, logy = TRUE),
+                 class = "pmxhelpr_warning_ignored_arg")
+  expect_no_error(ggplot2::ggplot_build(r_sim))
+  expect_no_warning(plot_vpc_cens(stats))
+  ## The continuous VPC keeps its log axis
+  expect_no_warning(plot_vpc_cont(stats, style = style_vpc(logy = TRUE)),
+                    class = "pmxhelpr_warning_ignored_arg")
+})
+
+test_that("the cens VPC lays out two strat vars as a grid or a wrap", {
+  sim <- sim_pk(5, carry_out = c("FOOD", "DOSE"))
+  sim$GRP <- ifelse(sim$ID %% 2 == 0, "even", "odd")
+  grid <- plot_vpc_cens(sim, loq = 1, strat_var = c(DOSE, GRP))
+  expect_s3_class(grid$facet, "FacetGrid")
+  expect_equal(nrow(ggplot2::ggplot_build(grid)$layout$layout), 10L)
+  wrap <- plot_vpc_cens(sim, loq = 1, strat_var = c(FOOD, DOSE))
+  expect_s3_class(wrap$facet, "FacetWrap")
+  expect_equal(nrow(ggplot2::ggplot_build(wrap)$layout$layout), 6L)
 })

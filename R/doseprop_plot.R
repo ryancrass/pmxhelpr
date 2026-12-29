@@ -4,7 +4,7 @@
 #' Dual-mode wrapper that delegates to [df_doseprop()] for computation and
 #' [plot_build_doseprop()] for rendering. Accepts either:
 #'
-#' * raw observation data (e.g. PKNCA output) plus a `metrics` vector — the
+#' * raw observation data (e.g., PKNCA output) plus a `metrics` vector — the
 #'   common one-shot mode; or
 #' * a precomputed `doseprop_stats` object returned by [df_doseprop()] — skip
 #'   the regression refit and replot with different `style` / `se` settings.
@@ -20,7 +20,8 @@
 #'    returned by [df_doseprop()].
 #' @param metrics character vector of exposure metrics in `data` to plot.
 #'    Required on the raw-data path; must not be passed with a
-#'    `doseprop_stats` object.
+#'    `doseprop_stats` object. Panels appear in this order
+#'    (on the precomputed path, in the order given to [df_doseprop()]).
 #' @param se logical to display confidence interval around regression.
 #'    Default is `TRUE`.
 #' @param style A [ggstylekit::style_spec()] controlling plot aesthetics.

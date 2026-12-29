@@ -227,10 +227,10 @@ test_that("plot_vpc_legend places legend titles per the style", {
   expect_equal(p_dots$theme$legend.title.position, "bottom")
 })
 
-test_that("legend_style_theme is empty when the style sets neither field", {
-  th <- pmxhelpr:::legend_style_theme(style_vpc(legend.title.position = NULL))
-  expect_s3_class(th, "theme")
-  expect_null(th$legend.title.position)
+test_that("plot_vpc_legend leaves legend titles alone when the style sets neither field", {
+  p <- plot_vpc_legend(style = style_vpc(legend.title.position = NULL))
+  expect_null(p$theme$legend.title.position)
+  expect_equal(p$theme$legend.title$size, 10)
 })
 
 test_that("lloq is a deprecated alias of loq", {

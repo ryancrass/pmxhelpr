@@ -122,7 +122,7 @@ resolve_shown <- function(shown, default, arg = rlang::caller_arg(shown),
   }
   if (!(is.list(shown) || is.logical(shown)) || is.null(names(shown)) ||
       any(!nzchar(names(shown)))) {
-    pmx_abort("{.arg {arg}} must be a named list of {.code TRUE}/{.code FALSE} values, e.g. from {.fn {ctor}}.",
+    pmx_abort("{.arg {arg}} must be a named list of {.code TRUE}/{.code FALSE} values, e.g., from {.fn {ctor}}.",
               "bad_arg", call = call)
   }
   shown <- as.list(shown)

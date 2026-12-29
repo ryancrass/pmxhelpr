@@ -33,7 +33,7 @@ Color is inherited from the plot's global \code{aes()} (as \code{\link[=plot_dvt
 mapped at the layer level to a column via \code{col_var_str} (as \code{\link[=plot_dvconc]{plot_dvconc()}}
 does, so only the points are colored while trend lines stay unstratified),
 or mapped to a literal label via \code{color_aes} (as \code{\link[=plot_gof]{plot_gof()}} does, keying
-its manual overlay legend, e.g. \code{"OBS"}). The \code{obs_point}/\code{obs_line} series
+its manual overlay legend, e.g., \code{"OBS"}). The \code{obs_point}/\code{obs_line} series
 aesthetics are filled by \code{\link[ggstylekit:style_plot]{ggstylekit::style_plot()}}, which leaves a mapped
 color channel to the plot's scale.
 }

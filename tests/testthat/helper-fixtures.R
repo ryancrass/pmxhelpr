@@ -1,5 +1,5 @@
 ## Shared PK simulation for VPC tests: data_sad (PK records), the bundled
-## pkmodel, ODV as the observed DV. Memoised per argument set; the fixed
+## pkmodel, ODV as the observed DV. Memoized per argument set; the fixed
 ## default seed makes repeated simulations identical, so sharing is safe.
 .sim_cache <- new.env(parent = emptyenv())
 

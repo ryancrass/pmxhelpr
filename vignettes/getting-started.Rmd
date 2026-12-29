@@ -244,9 +244,9 @@ from `mrgsolve::mrgsim()` at all timepoints; therefore, we will filter on input
 to mimic this common scenario.
 
 ```{r plot-gof, fig.width=8, fig.height=5, warning=FALSE, message=FALSE}
-plot_gof(data = filter(data_gof, MDV == 0), dv_var = ODV, log_y = TRUE) +
+plot_gof(data = filter(data_gof, MDV == 0), dv_var = ODV, log_y = TRUE,
+         style = style_gof(xlims = c(0, 168), xbreaks = c(0, 24, 72, 120, 168))) +
   facet_wrap(~Regimen) +
-  scale_x_continuous(limits = c(0, 168), breaks = c(0, 24, 72, 120, 168))+
   labs(y = "Concentration (ng/mL)", x = "Time (hours)")
 ```
 
@@ -337,7 +337,6 @@ vpc_regimen <- plot_vpc_cont(
   data = simout,
   strat_var = Regimen
 ) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) +
   scale_y_log10(guide = "axis_logticks") +
   labs(x = "Time (hours)", y = "Concentration (ng/mL)")
 vpc_regimen
@@ -351,7 +350,6 @@ pcvpc_part <- plot_vpc_cont(
   strat_var = PART,
   pcvpc = TRUE
 ) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) +
   scale_y_log10(guide = "axis_logticks") +
   labs(x = "Time (hours)", y = "Pred-corrected Conc. (ng/mL)")
 pcvpc_part
@@ -374,7 +372,6 @@ cens_vpc_regimen <- plot_vpc_cens(
   strat_var = Regimen,
   loq = 1
 ) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) +
   labs(x = "Time (hours)", y = "Proportion BLQ")
 cens_vpc_regimen
 ```
@@ -390,12 +387,10 @@ highlighting the potential efficiencies of reusing a pre-computed object.
 
 ```{r plot-vpc-patchwork, fig.width=8, fig.height=7, warning=FALSE, message=FALSE}
 vpc_plot_cont <- plot_vpc_cont(vpcstats_obj_regimen) + 
-  scale_x_continuous(breaks = seq(0, 168, 24)) +
   scale_y_log10(guide = "axis_logticks") +
   labs(x = "Time (hours)", y = "Concentration (ng/mL)")
 
 vpc_plot_cens <- plot_vpc_cens(vpcstats_obj_regimen) +
-  scale_x_continuous(breaks = seq(0, 168, 24)) +
   labs(x = "Time (hours)", y = "Proportion BLQ")
 
 cont_legend <- plot_vpc_legend()
@@ -501,7 +496,7 @@ style_dvtime()
 ```
 
 Each aesthetic map (`colors`, `shapes`, `sizes`, `linetypes`, `linewidths`,
-`alphas`) is keyed by *role* (e.g. `obs_point`, `cent_line`, `cent_errorbar`,
+`alphas`) is keyed by *role* (e.g., `obs_point`, `cent_line`, `cent_errorbar`,
 `ref_line`, `loq_line`). Partial overrides merge onto the defaults, so setting
 one role leaves the others untouched.
 

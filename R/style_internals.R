@@ -6,15 +6,15 @@
 # tag fixed reference/role layers), constructs a family `style_spec` via one of
 # the `style_*()` presets, then finalizes with `ggstylekit::style_plot()`.
 #
-# Series names are the plot's role keys (e.g. "obs_point", "cent_line",
+# Series names are the plot's role keys (e.g., "obs_point", "cent_line",
 # "ref_line", "loq_line"). ggstylekit's per-series maps (colors, shapes,
 # linetypes, ...) are keyed by these names; `style_plot()` fills the aesthetics
 # each tagged layer's geom owns.
 #
-# A few layers are built inline instead of tagged: the VPC ribbons (the builder
-# is all-inline by design), the LLOQ line (its label maps to a manual linetype
-# scale), and the `plot_vpc_legend()` proxies. Their fixed aesthetics are read
-# out of the style_spec via `series_aes()`; inline aesthetics take precedence
+# A few layers are built inline instead of tagged: the forest `ref_band`
+# annotation, the LLOQ line (its label maps to a manual linetype scale), and
+# the `plot_vpc_legend()` proxies. Their fixed aesthetics are read out of the
+# style_spec via `ggstylekit::series_aes()`; inline aesthetics take precedence
 # over ggstylekit's entity base fields, so `style_plot()` leaves them as set.
 # ---------------------------------------------------------------------------
 
@@ -29,7 +29,7 @@
 #' The forest family (`forest_panel = TRUE`) inverts the gridline orientation:
 #' it keeps `panel.grid.major.x` as a faint ruler aligned with the point
 #' estimates and blanks `panel.grid.major.y` (the `facet_grid()` rows group the
-#' y-axis by covariate name instead). Panels are transparent with a thin grey
+#' y-axis by covariate name instead). Panels are transparent with a thin gray
 #' border and no vertical spacing, so the row facets stack into one frame
 #' with their shared borders acting as separator lines. The covariate row
 #' strips are styled for `switch = "y"`: placed outside the y-axis, no
@@ -92,39 +92,14 @@ pmx_house_theme <- function(white_panel = FALSE, forest_panel = FALSE) {
 }
 
 
-#' Internal helper: read a series' aesthetics out of a style_spec
-#'
-#' Layers the builders set inline rather than tagging with
-#' `ggstylekit::series_layer()` (VPC ribbons, the LLOQ line, and the
-#' `plot_vpc_legend()` proxies) source their aesthetics from the style_spec's
-#' per-series maps keyed by `series` through this reader.
-#'
-#' @param spec A `ggstylekit_style_spec` (or any list with the per-series map
-#'   fields `colors`, `fill`, `alphas`, `shapes`, `sizes`, `linetypes`,
-#'   `linewidths`).
-#' @param series Character scalar series/role name (e.g. `"loq_line"`,
-#'   `"sim_pi_ci"`).
-#'
-#' @return A named list of the aesthetics set for `series` (unset aesthetics are
-#'   dropped), using ggplot2 aesthetic names (`colour`, `fill`, `alpha`,
-#'   `shape`, `size`, `linetype`, `linewidth`).
-#' @keywords internal
-series_aes <- function(spec, series) {
-  # Per-series maps are atomic named vectors, where `[[` on a missing name
-  # errors (unlike lists); guard the lookup so unset aesthetics return NULL.
-  pick <- function(map) {
-    if (!is.null(map) && series %in% names(map)) unname(map[[series]]) else NULL
-  }
-  out <- list(
-    colour    = pick(spec$colors),
-    fill      = pick(spec$fill),
-    alpha     = pick(spec$alphas),
-    shape     = pick(spec$shapes),
-    size      = pick(spec$sizes),
-    linetype  = pick(spec$linetypes),
-    linewidth = pick(spec$linewidths)
-  )
-  out[!vapply(out, is.null, logical(1))]
+## Internal: the named entries of a per-series map. A named vector is returned
+## as is; a palette function returns the entries `ggstylekit::with_defaults()`
+## pinned on it (NULL when none). `ggstylekit::series_aes()` reads one
+## series' pinned value, but the forest color plan needs the pinned *names*,
+## and ggstylekit keeps them in an internal `ggstylekit_pins` attribute with
+## no exported reader.
+map_pins <- function(map) {
+  if (is.function(map)) attr(map, "ggstylekit_pins", exact = TRUE) else map
 }
 
 
@@ -133,22 +108,29 @@ series_aes <- function(spec, series) {
 #' Each `style_*()` preset supplies a named list of default `style_spec` fields.
 #' Per-series map fields (`colors`, `fill`, `linetypes`, `alphas`, `shapes`,
 #' `sizes`, `linewidths`) are merged entry-wise onto the defaults so that a
-#' partial override (e.g. `colors = c(obs_point = "red")`) keeps the other
+#' partial override (e.g., `colors = c(obs_point = "red")`) keeps the other
 #' roles' default values; all other fields replace their default wholesale. A
-#' per-series map may also be given as a palette `function(n)` (e.g.
+#' per-series map may also be given as a palette `function(n)` (e.g.,
 #' `function(n) grDevices::hcl.colors(n, "Viridis")`), which `ggstylekit` calls
-#' with the number of mapped groups; a palette has no entries to merge, so it
-#' replaces the default map wholesale (and is likewise replaced wholesale when
-#' it is the default, e.g. [style_forest_pmforest()]). The merged fields are passed to
-#' `ggstylekit::style_spec()`.
+#' with the number of mapped groups. When either side of a map is a palette,
+#' the two merge through `ggstylekit::with_defaults()`: the named entries
+#' (the preset's role colors, or the user's pins over a palette default such
+#' as [style_forest_pmforest()]'s) are pinned on the palette, and every other
+#' group draws from it. A map named in `level_maps` is keyed by data levels
+#' rather than roles (e.g., [style_gof()]'s `OBS`/`DV`/`PRED`/`IPRED` colors),
+#' so a palette override replaces it instead of being pinned over. The merged
+#' fields are passed to `ggstylekit::style_spec()`.
 #'
 #' @param defaults Named list of default `style_spec` arguments.
 #' @param overrides Named list of user overrides (typically `list(...)`).
+#' @param level_maps Per-series map fields whose defaults are keyed by data
+#'   levels; a palette override replaces them wholesale.
 #' @param call The call reported in the error.
 #'
 #' @return A `ggstylekit_style_spec` object.
 #' @keywords internal
-build_style <- function(defaults, overrides = list(), call = rlang::caller_env()) {
+build_style <- function(defaults, overrides = list(), level_maps = character(),
+                        call = rlang::caller_env()) {
   if (length(overrides) &&
       (is.null(names(overrides)) || any(!nzchar(names(overrides))))) {
     pmx_abort("Style overrides must be named {.fn ggstylekit::style_spec} fields.",
@@ -159,17 +141,34 @@ build_style <- function(defaults, overrides = list(), call = rlang::caller_env()
   merged <- defaults
   for (nm in names(overrides)) {
     ov <- overrides[[nm]]
-    if (nm %in% map_fields && !is.null(defaults[[nm]]) && !is.null(ov) &&
-        !is.function(ov) && !is.function(defaults[[nm]])) {
-      base <- defaults[[nm]]
+    base <- defaults[[nm]]
+    if (!(nm %in% map_fields) || is.null(base) || is.null(ov) ||
+        (nm %in% level_maps && is.function(ov))) {
+      merged[[nm]] <- ov               # non-map field or a palette over level
+                                       # keys: replace wholesale; NULL
+                                       # restores the style_spec default
+    } else if (is.function(ov) || is.function(base)) {
+      merged[[nm]] <- merge_palette_map(nm, ov, base)
+    } else {
+      if (length(ov) > 0L && (is.null(names(ov)) || anyNA(names(ov)) || any(!nzchar(names(ov))))) {
+        pmx_abort("{.arg {nm}} must be a named vector or a palette {.code function(n)}.",
+                  "bad_style", call = call)
+      }
       base[names(ov)] <- ov            # entry-wise merge; override wins per key
       merged[[nm]] <- base
-    } else {                           # palette function or non-map field:
-      merged[[nm]] <- ov               # replace wholesale; NULL restores the
-                                       # style_spec default
     }
   }
   do.call(ggstylekit::style_spec, merged)
+}
+
+
+## Internal: merge one per-series map field where the override or the default
+## is a palette function. `with_defaults()` pins the named side's entries on
+## the palette (the override wins by name), so a palette override keeps a
+## preset's role colors and a named override keeps a preset's palette.
+merge_palette_map <- function(field, override, default) {
+  spec <- function(map) do.call(ggstylekit::style_spec, stats::setNames(list(map), field))
+  ggstylekit::with_defaults(spec(override), spec(default))[[field]]
 }
 
 
@@ -182,7 +181,7 @@ build_style <- function(defaults, overrides = list(), call = rlang::caller_env()
 #' [plot_vpc_legend()], with an uninformative R error.
 #'
 #' @param style `NULL` or a `ggstylekit_style_spec` object.
-#' @param default A function returning the family preset (e.g. [style_dvtime]),
+#' @param default A function returning the family preset (e.g., [style_dvtime]),
 #'    called only when `style` is `NULL`.
 #' @param call The call reported in the error.
 #'

@@ -48,7 +48,7 @@ rows, drawn in the reference panel at the top. Default \code{"Reference"},
 as in \code{\link[=df_forest_preprocess]{df_forest_preprocess()}} output; \code{NULL} for no reference row.}
 
 \item{cov_level_ref}{Optional named vector of per-covariate reference
-labels, e.g. \code{c(FOOD = "Fasted", WTBL = "70 kg")}. When given, the
+labels, e.g., \code{c(FOOD = "Fasted", WTBL = "70 kg")}. When given, the
 reference row is also drawn inside each named covariate panel under
 that label, and this becomes the default \code{ref_layout}. Unnamed
 covariates show no reference row. Requires \code{cov_name_ref}. Default
@@ -65,7 +65,7 @@ draws), \code{lo}, \code{hi} (the \code{(1 - ci) / 2} and \code{1 - (1 - ci) / 2
 percentiles), the integer \code{n} (the number of non-\code{NA} draws behind
 the row), the character columns \code{est_label}, \code{lo_label}, and
 \code{hi_label} (those values formatted per \code{sigdigits}), \code{ci_label}
-(the three combined for tables, e.g. \code{"1.12 (0.95, 1.32)"}), the
+(the three combined for tables, e.g., \code{"1.12 (0.95, 1.32)"}), the
 logical \code{is_ref}, and \code{layout}, the reference layout(s) a row draws
 in: \code{"both"} (covariate rows), \code{"consolidated"} (the reference
 panel), or \code{"distributed"} (the reference copies placed in each

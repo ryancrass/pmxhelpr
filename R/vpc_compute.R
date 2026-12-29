@@ -6,6 +6,7 @@
 ## column or group is added.
 ##
 ##   .vpc_bin_col             standardized internal name for the bin column
+##   .vpc_bin_bounds          interval-bin edges (only with bin_breaks)
 ##   .vpc_count_cols          single, flavor-independent (counts of rows)
 ##   .vpc_blq_cols            std-only (LOQ has no meaning on the pc scale)
 ##   .vpc_obs_quantile_cols   mirrored under pc_*
@@ -14,6 +15,9 @@
 ##   .vpc_meta_cols           single, run-config (ci, pi_low, pi_hi)
 
 .vpc_bin_col <- "BIN_MID"
+
+
+.vpc_bin_bounds <- c("BIN_LOW", "BIN_HI")
 
 
 .vpc_count_cols <- c("obs_n", "obs_n_blq", "obs_prop_blq")
@@ -42,9 +46,16 @@
 #' Internal function. Validates columns, resolves `loq` (inheritance from an
 #' `LLOQ` column when not explicitly supplied), filters dose rows
 #' (`EVID == 0`), renames simulation-output columns to standard internal
-#' names, and applies BLQ encoding to `OBSDV`. Prediction-correction and the
+#' names, assigns bins (`BIN_MID`), and applies BLQ encoding to `OBSDV`.
+#' Prediction-correction and the
 #' (mode-aware) BLQ-encoding of `SIMDV` are handled per-flavor in
 #' [df_vpccompute()].
+#'
+#' Bins: without `bin_breaks`, each nominal time (`NTIME`) is a bin and
+#' `BIN_MID` is that time. With `bin_breaks`, actual time (`TIME`) is cut
+#' into intervals (`[a, b)`, the last closed): `BIN_LOW` and `BIN_HI` are
+#' the interval edges and `BIN_MID` the median time of the bin's records
+#' (see `vpc_interval_bins()`).
 #'
 #' BLQ encoding (in this stage):
 #' \itemize{
@@ -64,18 +75,22 @@
 #' @param loq Numeric scalar, or `NULL`. When `NULL` and column `LLOQ` is
 #'    present in `data`, per-row `LLOQ` values are used as the censoring
 #'    threshold. A scalar `loq` broadcasts to a constant threshold across rows.
+#' @param bin_breaks Numeric vector of interval breaks on actual time, a
+#'    function returning them, or `NULL` (default) to bin by nominal time.
 #' @param call The call reported in errors.
 #'
 #' @return A preprocessed data.frame with standardized columns and (when a LOQ
 #'    source exists) a row-aligned `LOQ` column. The unique non-NA LOQ values
-#'    are attached as `attr(., "loq")`.
+#'    are attached as `attr(., "loq")`, and the resolved interval breaks (or
+#'    `NULL`) as `attr(., "bin_breaks")`.
 #' @keywords internal
 
 df_vpcpreprocess <- function(data, time_var_str, ntime_var_str,
                              pred_var_str,
                              sim_dv_var_str, obs_dv_var_str,
                              strat_var_str = NULL, rep_var_str = "SIM",
-                             loq = NULL, call = rlang::caller_env()) {
+                             loq = NULL, bin_breaks = NULL,
+                             call = rlang::caller_env()) {
 
   check_df(data, "data", call = call)
   check_varsindf(data,
@@ -83,32 +98,173 @@ df_vpcpreprocess <- function(data, time_var_str, ntime_var_str,
                    sim_dv_var_str, obs_dv_var_str,
                    "MDV", "EVID", rep_var_str),
                  "data", "vars", call = call)
+  check_strat_var(strat_var_str, call = call)
   if (!is.null(strat_var_str)) check_varsindf(data, strat_var_str, "data", "strat_var", call = call)
 
-  if (!is.null(strat_var_str) && any(is.na(data[[strat_var_str]]))) {
-    pmx_warn("{.arg strat_var} ({.var {strat_var_str}}) contains NA values; faceting will produce an {.val NA} facet.",
-             "data")
+  for (s in strat_var_str) {
+    if (any(is.na(data[[s]]))) {
+      pmx_warn("{.arg strat_var} ({.var {s}}) contains NA values; faceting will produce an {.val NA} facet.",
+               "data")
+    }
+    ## Order character strata the way col_var is ordered elsewhere (numbers
+    ## in the labels sort by value), so facets, stats rows and summary() agree.
+    if (is.character(data[[s]])) data[[s]] <- order_col_factor(data[[s]])
   }
 
   if (!is.null(loq)) check_numeric_strict(loq, "loq", call = call)
+  if (!is.null(bin_breaks)) check_bin_breaks(bin_breaks, call = call)
   data <- resolve_loq(data, loq)
 
   data <- df_prep_timevars(data, time_var_str, ntime_var_str)
   data <- dplyr::rename(data, dplyr::any_of(c(PRED = pred_var_str,
                                               SIMDV = sim_dv_var_str, OBSDV = obs_dv_var_str)))
-  data <- dplyr::rename(data, !!.vpc_bin_col := "NTIME")
   data <- dplyr::filter(data, .data$EVID == 0)
+  resolved_breaks <- NULL
+  if (is.null(bin_breaks)) {
+    data <- dplyr::rename(data, !!.vpc_bin_col := "NTIME")
+  } else {
+    data <- vpc_interval_bins(data, bin_breaks, rep_var_str, strat_var_str, call = call)
+    resolved_breaks <- attr(data, "bin_breaks")
+  }
   check_single_cmt(data)
 
-  loq_col <- if ("LOQ" %in% colnames(data)) data$LOQ else NULL
-  data$OBSDV <- var_loqcens(data$OBSDV, loq = loq_col, mdv = data$MDV, call = call)
-
-  attr(data, "loq") <- if ("LOQ" %in% colnames(data)) {
+  loq_vals <- if ("LOQ" %in% colnames(data)) {
     sort(unique(data$LOQ[!is.na(data$LOQ)]))
   } else {
     NULL
   }
+  if (length(loq_vals) == 0L) {
+    loq_vals <- NULL
+    loq_col <- NULL
+  } else {
+    loq_col <- data$LOQ
+  }
+  data$OBSDV <- var_loqcens(data$OBSDV, loq = loq_col, mdv = data$MDV, call = call)
+
+  attr(data, "loq") <- loq_vals
+  attr(data, "bin_breaks") <- resolved_breaks
   data
+}
+
+
+## Interval bins on actual time. Each record gets the `[a, b)` interval of
+## its TIME (the last closed): BIN_LOW / BIN_HI are the edges and BIN_MID the
+## median TIME of the bin's records in the first replicate, within each
+## stratum, so the bin is drawn where its data are.
+## * Numeric `bin_breaks` apply to every stratum. Records outside them, or
+##   with no TIME, are dropped with a warning that counts them per replicate.
+## * A function is called on the first replicate's finite times, once per
+##   stratum (once overall when unstratified). Its breaks are sorted,
+##   de-duplicated, and their outer edges stretched to the stratum's time
+##   range, so only records with no TIME are dropped.
+##   A stratum observed at a single time is one bin at that time.
+## The resolved breaks ride along as attr "bin_breaks": one numeric vector,
+## or a list named by stratum when a function ran per stratum.
+vpc_interval_bins <- function(data, bin_breaks, rep_var_str, strat_var_str = NULL,
+                              call = rlang::caller_env()) {
+  per_stratum <- is.function(bin_breaks) && !is.null(strat_var_str)
+  ## One group per stratum: the levels of one variable, or the observed
+  ## combinations of two ("0, 100"), first variable slowest. NA is a level.
+  group <- if (!per_stratum) {
+    factor(rep("all", nrow(data)))
+  } else if (length(strat_var_str) == 1L) {
+    factor(data[[strat_var_str]], exclude = NULL)
+  } else {
+    interaction(lapply(data[strat_var_str], factor, exclude = NULL),
+                drop = TRUE, lex.order = TRUE, sep = ", ")
+  }
+  rows_by_group <- split(seq_len(nrow(data)), group)
+  first_rep <- is_first_rep(data, rep_var_str)
+  timed <- is.finite(data$TIME)
+
+  breaks <- lapply(names(rows_by_group), function(level) {
+    if (!is.function(bin_breaks)) return(bin_breaks)
+    rows <- rows_by_group[[level]]
+    times <- data$TIME[rows][timed[rows]]
+    raw <- bin_breaks(data$TIME[rows][timed[rows] & first_rep[rows]])
+    resolved <- if (is.numeric(raw)) sort(unique(raw), na.last = TRUE) else raw
+    stratum <- if (per_stratum) {
+      values <- if (length(strat_var_str) == 1L) level else
+        vapply(data[rows[1], strat_var_str, drop = FALSE], as.character, "")
+      paste(strat_var_str, "=", values, collapse = ", ")
+    }
+    ## A stratum observed at one time has no range to cut: it is one bin
+    ## at that time (the bins_*() helpers return the time twice, which
+    ## de-duplicates to a single break).
+    if (is.numeric(resolved) && length(resolved) == 1L && is.finite(resolved) &&
+        length(unique(times)) == 1L) {
+      resolved <- rep(times[1], 2)
+    }
+    check_resolved_breaks(resolved, stratum, call = call)
+    resolved[1] <- min(resolved[1], times)
+    resolved[length(resolved)] <- max(resolved[length(resolved)], times)
+    resolved
+  })
+  names(breaks) <- names(rows_by_group)
+
+  low <- hi <- rep(NA_real_, nrow(data))
+  for (level in names(rows_by_group)) {
+    rows <- rows_by_group[[level]]
+    b <- breaks[[level]]
+    i <- findInterval(data$TIME[rows], b, rightmost.closed = TRUE)
+    i[i == 0 | i == length(b)] <- NA_integer_
+    low[rows] <- b[i]
+    hi[rows]  <- b[i + 1]
+  }
+
+  outside <- is.na(low)
+  if (all(outside)) {
+    range_txt <- if (is.function(bin_breaks)) {
+      "no finite times"
+    } else {
+      paste0(min(bin_breaks), "-", max(bin_breaks))
+    }
+    pmx_abort("No records fall within {.arg bin_breaks} ({range_txt}).",
+              "bad_data", call = call)
+  }
+  if (any(outside)) {
+    n_out <- sum(outside & first_rep)
+    range_txt <- if (is.function(bin_breaks)) {
+      "no time"
+    } else {
+      paste0(min(bin_breaks), "-", max(bin_breaks))
+    }
+    pmx_warn("{n_out} record{?s} per replicate {?falls/fall} outside {.arg bin_breaks} ({range_txt}) and {cli::qty(n_out)}{?is/are} dropped.",
+             "data")
+  }
+  data[[.vpc_bin_bounds[1]]] <- low
+  data[[.vpc_bin_bounds[2]]] <- hi
+  data <- data[!outside, , drop = FALSE]
+  first_rep <- first_rep[!outside]
+  bin <- do.call(paste, c(list(data[[.vpc_bin_bounds[1]]]),
+                          unname(as.list(data[strat_var_str])),
+                          sep = "\r"))
+  median_time <- tapply(data$TIME[first_rep], bin[first_rep], stats::median)
+  data[[.vpc_bin_col]] <- as.numeric(median_time[bin])
+
+  attr(data, "bin_breaks") <- if (per_stratum) breaks else breaks[[1]]
+  data
+}
+
+
+check_bin_breaks <- function(bin_breaks, call = rlang::caller_env()) {
+  if (is.function(bin_breaks)) return(invisible())
+  if (!is.numeric(bin_breaks) || length(bin_breaks) < 2 ||
+      any(!is.finite(bin_breaks)) || is.unsorted(bin_breaks, strictly = TRUE)) {
+    pmx_abort("{.arg bin_breaks} must be a function or a numeric vector of at least two finite, strictly increasing values.",
+              "bad_arg", call = call)
+  }
+}
+
+
+## The breaks a `bin_breaks` function returned, sorted and de-duplicated:
+## at least two finite numbers. `stratum` names the stratum in the error.
+check_resolved_breaks <- function(breaks, stratum = NULL, call = rlang::caller_env()) {
+  if (!is.numeric(breaks) || length(breaks) < 2 || any(!is.finite(breaks))) {
+    where <- if (!is.null(stratum)) paste0(" for ", stratum) else ""
+    pmx_abort("The {.arg bin_breaks} function must return at least two distinct finite breaks{where}.",
+              "bad_arg", call = call)
+  }
 }
 
 
@@ -192,7 +348,7 @@ compute_vpcstat <- function(data, group_vars, rep_var, pi, ci_bounds,
   }
 
   ## Observed quantiles: the first replicate carries the observed data.
-  obs_data <- dplyr::filter(data, .data[[rep_var]] == 1)
+  obs_data <- data[is_first_rep(data, rep_var), , drop = FALSE]
   g3 <- dplyr::group_by(obs_data, dplyr::across(dplyr::all_of(group_vars)))
   gid3 <- dplyr::group_indices(g3)
   obs_quant <- dplyr::group_keys(g3)
@@ -248,6 +404,28 @@ grouped_mean <- function(x, gid, n_groups) {
 }
 
 
+## Rows of the first replicate: the replicate of the first row. Every
+## replicate carries the observed data, so this one supplies it.
+is_first_rep <- function(data, rep_var) {
+  rep_id <- data[[rep_var]]
+  !is.na(rep_id) & rep_id == rep_id[1]
+}
+
+
+## Whether PRED differs between replicates for the same record, as in
+## df_mrgsim_replicate(params = ) output. Records are matched by position
+## within each replicate; replicates of unequal size are not compared.
+pred_varies_by_rep <- function(data, rep_var) {
+  rep_id <- data[[rep_var]]
+  if (nrow(data) == 0L || anyNA(rep_id)) return(FALSE)
+  rep_f <- factor(rep_id)
+  counts <- tabulate(rep_f)
+  if (length(counts) < 2L || any(counts != counts[1L])) return(FALSE)
+  pred <- matrix(data$PRED[order(rep_f)], nrow = counts[1L])
+  any(is.na(pred) != is.na(pred[, 1L])) || any(pred != pred[, 1L], na.rm = TRUE)
+}
+
+
 #' Compute VPC quantile statistics from preprocessed data
 #'
 #' @description
@@ -257,13 +435,17 @@ grouped_mean <- function(x, gid, n_groups) {
 #' [`var_predcorr()`] per (`bin_var` × `strat_var` × `CMT`) to both
 #' `OBSDV` and `SIMDV`. The pc columns are returned with a `pc_` prefix.
 #' `pc_sim_*` quantiles are masked to `NA` in bins with no quantifiable
-#' observations (`obs_n == obs_n_blq`).
+#' observations (`obs_n == obs_n_blq`). When `PRED` differs by replicate
+#' (parameter uncertainty), all pc columns and `PC_OBSDV` are `NA` and
+#' `config$pred_corrected` is `FALSE`. Interval-bin edges (`BIN_LOW`,
+#' `BIN_HI`), when present in `data`, are kept in `stats` after the bin
+#' column.
 #'
 #' @param data Preprocessed simulation data, typically from [df_vpcpreprocess()].
 #' @param pi Numeric vector of length 2 specifying prediction interval quantiles.
 #'    Default is `c(0.05, 0.95)`.
 #' @param ci Numeric scalar in `(0, 1)` specifying the simulation interval
-#'    (e.g. `0.90` for a 90% CI). Default is `0.90`.
+#'    (e.g., `0.90` for a 90% CI). Default is `0.90`.
 #' @param bin_var String. Binning variable name. Default is `"BIN_MID"`.
 #' @param strat_var String or `NULL`. Stratification variable name. Default is `NULL`.
 #' @param rep_var String. Replicate identifier column name. Default is `"SIM"`.
@@ -310,14 +492,16 @@ df_vpccompute <- function(data,
   ## mutate strips attributes, so reading attr(data, "loq") later would
   ## return NULL.
   force(loq)
+  if (length(loq) == 0L) loq <- NULL
 
   mode <- match.arg(mode)
   check_quantile_pair(pi, "pi", call = call)
   check_quantile_scalar(ci, "ci", call = call)
   ci_bounds <- c((1 - ci) / 2, 1 - (1 - ci) / 2)
 
-  group_vars <- c(bin_var)
-  if (!is.null(strat_var)) group_vars <- c(bin_var, strat_var)
+  ## Interval bins carry their edges as group keys, so the stats keep them
+  ## next to the bin column.
+  group_vars <- c(bin_var, intersect(.vpc_bin_bounds, names(data)), strat_var)
 
   ## ----- Standard -----
   std_mode <- if (mode == "auto") "rank" else mode
@@ -330,48 +514,59 @@ df_vpccompute <- function(data,
                                   has_loq = !is.null(loq), pcvpc = FALSE)
 
   ## ----- Prediction-corrected  -----
-  pc_mode <- if (mode == "auto") "drop" else mode
-  data_pc <- data
-  ## SIMDV BLQ encoding is required for pc so that censoring is applied
-  ## *before* prediction-correction. Std-VPC simulated quantiles intentionally
-  ## leave SIMDV uncensored, so this encoding is pc-only.
-  if (!is.null(loq)) {
-    data_pc$SIMDV <- var_loqcens(data_pc$SIMDV, loq = data_pc$LOQ)
+  ## PRED that differs by replicate (parameter uncertainty) has no single
+  ## typical prediction to correct by, so skip the pc calculation and leave
+  ## the pc_* columns and PC_OBSDV as NA.
+  pred_corrected <- !pred_varies_by_rep(data, rep_var)
+  if (pred_corrected) {
+    pc_mode <- if (mode == "auto") "drop" else mode
+    data_pc <- data
+    ## SIMDV BLQ encoding is required for pc so that censoring is applied
+    ## *before* prediction-correction. Std-VPC simulated quantiles intentionally
+    ## leave SIMDV uncensored, so this encoding is pc-only.
+    if (!is.null(loq)) {
+      data_pc$SIMDV <- var_loqcens(data_pc$SIMDV, loq = data_pc$LOQ)
+    } else {
+      data_pc$SIMDV <- var_loqcens(data_pc$SIMDV, mdv = data_pc$MDV)
+    }
+    if (pc_mode == "drop") {
+      data_pc$OBSDV <- var_infna(data_pc$OBSDV)
+      data_pc$SIMDV <- var_infna(data_pc$SIMDV)
+    }
+    pc_group_vars <- c(bin_var, strat_var)
+    if ("CMT" %in% colnames(data_pc)) pc_group_vars <- c(bin_var, "CMT", strat_var)
+    data_pc <- data_pc |>
+      dplyr::group_by(dplyr::across(dplyr::all_of(pc_group_vars))) |>
+      dplyr::mutate(OBSDV = var_predcorr(.data$OBSDV, .data$PRED, lower_bound),
+                    SIMDV = var_predcorr(.data$SIMDV, .data$PRED, lower_bound)) |>
+      dplyr::ungroup()
+    ## Pass has_loq = FALSE for pc so compute_vpcstat doesn't emit
+    ## sim_prop_blq_* (LOQ has no meaning on the pc scale).
+    stats_pc_full <- compute_vpcstat(data_pc, group_vars, rep_var,
+                                        pi, ci_bounds,
+                                        has_loq = FALSE, pcvpc = TRUE)
+
+    ## Keep only the quantile columns from the pc flavor; counts, BLQ
+    ## proportions, and any sim_prop_blq carry-over are std-only.
+    stats_pc <- stats_pc_full |>
+      dplyr::select(dplyr::all_of(c(group_vars, .vpc_quantile_cols))) |>
+      dplyr::rename_with(~ paste0("pc_", .x), -dplyr::all_of(group_vars))
+
+    stats <- dplyr::left_join(stats_std, stats_pc, by = group_vars)
+
+    ## Mask pc simulated quantiles in bins with no quantifiable observations.
+    ## Per-row LOQ censoring leaves only the few above-LOQ simulated values in
+    ## these bins, so their quantiles are biased toward the LOQ and have no
+    ## observed counterpart to compare against.
+    pc_sim_cols <- paste0("pc_", .vpc_sim_quantile_cols)
+    no_quant <- (stats$obs_n - stats$obs_n_blq) == 0
+    stats[no_quant, pc_sim_cols] <- NA_real_
+    pc_obsdv <- var_infna(data_pc$OBSDV)
   } else {
-    data_pc$SIMDV <- var_loqcens(data_pc$SIMDV, mdv = data_pc$MDV)
+    stats <- stats_std
+    stats[paste0("pc_", .vpc_quantile_cols)] <- NA_real_
+    pc_obsdv <- rep(NA_real_, nrow(data_std))
   }
-  if (pc_mode == "drop") {
-    data_pc$OBSDV <- var_infna(data_pc$OBSDV)
-    data_pc$SIMDV <- var_infna(data_pc$SIMDV)
-  }
-  pc_group_vars <- c(bin_var, strat_var)
-  if ("CMT" %in% colnames(data_pc)) pc_group_vars <- c(bin_var, "CMT", strat_var)
-  data_pc <- data_pc |>
-    dplyr::group_by(dplyr::across(dplyr::all_of(pc_group_vars))) |>
-    dplyr::mutate(OBSDV = var_predcorr(.data$OBSDV, .data$PRED, lower_bound),
-                  SIMDV = var_predcorr(.data$SIMDV, .data$PRED, lower_bound)) |>
-    dplyr::ungroup()
-  ## Pass has_loq = FALSE for pc so compute_vpcstat doesn't emit
-  ## sim_prop_blq_* (LOQ has no meaning on the pc scale).
-  stats_pc_full <- compute_vpcstat(data_pc, group_vars, rep_var,
-                                      pi, ci_bounds,
-                                      has_loq = FALSE, pcvpc = TRUE)
-
-  ## Keep only the quantile columns from the pc flavor; counts, BLQ
-  ## proportions, and any sim_prop_blq carry-over are std-only.
-  stats_pc <- stats_pc_full |>
-    dplyr::select(dplyr::all_of(c(group_vars, .vpc_quantile_cols))) |>
-    dplyr::rename_with(~ paste0("pc_", .x), -dplyr::all_of(group_vars))
-
-  stats <- dplyr::left_join(stats_std, stats_pc, by = group_vars)
-
-  ## Mask pc simulated quantiles in bins with no quantifiable observations.
-  ## Per-row LOQ censoring leaves only the few above-LOQ simulated values in
-  ## these bins, so their quantiles are biased toward the LOQ and have no
-  ## observed counterpart to compare against.
-  pc_sim_cols <- paste0("pc_", .vpc_sim_quantile_cols)
-  no_quant <- (stats$obs_n - stats$obs_n_blq) == 0
-  stats[no_quant, pc_sim_cols] <- NA_real_
 
   stats <- stats |>
     dplyr::relocate(
@@ -380,7 +575,10 @@ df_vpccompute <- function(data,
       dplyr::any_of(.vpc_blq_cols),
       dplyr::all_of(.vpc_quantile_cols),
       dplyr::all_of(paste0("pc_", .vpc_quantile_cols))
-    )
+    ) |>
+    ## One block per stratum, in time order (compute_vpcstat() returns bin,
+    ## then stratum, order).
+    dplyr::arrange(dplyr::across(dplyr::all_of(c(strat_var, bin_var))))
 
   ## Tag rows with the configuration that drove the column scheme.
   stats[["ci"]]     <- ci
@@ -391,23 +589,22 @@ df_vpccompute <- function(data,
   ## and data_pc share row count + ordering (mutate doesn't reorder), so we
   ## can attach PC_OBSDV directly before filtering.
   data_std$OBSDV <- var_infna(data_std$OBSDV)
-  data_pc$OBSDV  <- var_infna(data_pc$OBSDV)
   data_full <- data_std
-  data_full[["PC_OBSDV"]] <- data_pc$OBSDV
-  obs <- data_full |>
-    dplyr::filter(.data[[rep_var]] == 1 & .data$MDV == 0)
+  data_full[["PC_OBSDV"]] <- pc_obsdv
+  obs <- data_full[is_first_rep(data_full, rep_var) & data_full$MDV == 0, , drop = FALSE]
 
   pmx_stats(
     stats  = stats,
     obs    = obs,
     config = list(
-      n_replicates = max(data[[rep_var]], na.rm = TRUE),
+      n_replicates = dplyr::n_distinct(data[[rep_var]], na.rm = TRUE),
       ci           = ci,
       pi           = pi,
       mode         = mode,
       loq          = loq,
       strat_var    = strat_var,
-      rep_var      = rep_var
+      rep_var      = rep_var,
+      pred_corrected = pred_corrected
     ),
     subclass = "vpc_stats"
   )

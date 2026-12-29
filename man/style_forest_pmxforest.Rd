@@ -9,7 +9,7 @@ style_forest_pmxforest(...)
 \arguments{
 \item{...}{Fields passed to \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}}, overriding the
 preset defaults; call the preset with no arguments to view them.
-Per-series maps merge entry-wise onto the defaults (e.g. \code{colors = c(point = "navy")} leaves the other roles black); \code{colors} entries keyed
+Per-series maps merge entry-wise onto the defaults (e.g., \code{colors = c(point = "navy")} leaves the other roles black); \code{colors} entries keyed
 by covariate name opt into per-covariate coloring as in
 \code{\link[=style_forest]{style_forest()}}. All other fields replace their default wholesale.}
 }
@@ -24,9 +24,9 @@ An alternative \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}} for
 forest plot of the FREM workflow: black points (shape 16, size 2.5) on
 uncapped black interval lines, a thick dotted black reference line, a
 \code{lightgrey} equivalence band at alpha 0.7 (PMXForest's 0.4, raised so the
-band stands out from the grey panel), and the ggplot2 default
-\code{theme_grey()} panel (grey background, white gridlines on both axes,
-grey strips) that PMXForest inherits.
+band stands out from the gray panel), and the ggplot2 default
+\code{theme_grey()} panel (gray background, white gridlines on both axes,
+gray strips) that PMXForest inherits.
 }
 \details{
 Series roles are those of \code{\link[=style_forest]{style_forest()}}. The plot keeps the

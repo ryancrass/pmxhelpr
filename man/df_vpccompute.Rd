@@ -24,7 +24,7 @@ df_vpccompute(
 Default is \code{c(0.05, 0.95)}.}
 
 \item{ci}{Numeric scalar in \verb{(0, 1)} specifying the simulation interval
-(e.g. \code{0.90} for a 90\% CI). Default is \code{0.90}.}
+(e.g., \code{0.90} for a 90\% CI). Default is \code{0.90}.}
 
 \item{bin_var}{String. Binning variable name. Default is \code{"BIN_MID"}.}
 
@@ -70,6 +70,10 @@ applies \code{var_loqcens} to \code{SIMDV} (when \code{loq} is supplied) and
 \code{\link[=var_predcorr]{var_predcorr()}} per (\code{bin_var} × \code{strat_var} × \code{CMT}) to both
 \code{OBSDV} and \code{SIMDV}. The pc columns are returned with a \code{pc_} prefix.
 \verb{pc_sim_*} quantiles are masked to \code{NA} in bins with no quantifiable
-observations (\code{obs_n == obs_n_blq}).
+observations (\code{obs_n == obs_n_blq}). When \code{PRED} differs by replicate
+(parameter uncertainty), all pc columns and \code{PC_OBSDV} are \code{NA} and
+\code{config$pred_corrected} is \code{FALSE}. Interval-bin edges (\code{BIN_LOW},
+\code{BIN_HI}), when present in \code{data}, are kept in \code{stats} after the bin
+column.
 }
 \keyword{internal}

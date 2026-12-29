@@ -188,6 +188,16 @@ test_that("style facet_scales/nrow/ncol control the stratification facets", {
   expect_equal(p_free$facet$params$ncol, 1)
 })
 
+test_that("restyle_plot() changes the stratification facet layout", {
+  testsim <- sim_pk(carry_out = "FOOD")
+  p <- plot_vpc_cont(data = testsim, strat_var = FOOD)
+  r <- restyle_plot(p, facet_ncol = 1, facet_scales = "free_y")
+  expect_s3_class(r, "pmx_vpc_plot")
+  expect_equal(r$facet$params$ncol, 1)
+  expect_true(r$facet$params$free$y)
+  expect_equal(ggplot2::ggplot_build(r)$layout$layout$COL, c(1L, 1L))
+})
+
 ##Test min_bin_count filtering (plot-layer-only filter)
 test_that("min_bin_count is a plot-layer arg; df_vpcstats returns unfiltered", {
   testsim <- sim_pk()
@@ -502,10 +512,22 @@ test_that("restyle_plot() reaches VPC layers by role", {
                     fill = c(sim_pi_ci = "orange"))
   expect_true("purple" %in% vpc_layer_values(r, "GeomLine", "colour"))
   expect_true("orange" %in% vpc_layer_values(r, "GeomRibbon", "fill"))
-  ## Other roles keep their style colours
+  ## Other roles keep their style colors
   expect_true(style_vpc()$colors[["obs_pi_line"]] %in% vpc_layer_values(r, "GeomLine", "colour"))
   expect_true(style_vpc()$fill[["sim_median_ci"]] %in% vpc_layer_values(r, "GeomRibbon", "fill"))
   expect_false("purple" %in% vpc_layer_values(p, "GeomLine", "colour"))
+})
+
+test_that("a palette in style_vpc() keeps the role colours pinned on the drawn layers", {
+  pal <- function(n) rep("orange", n)
+  p <- suppressMessages(plot_vpc_cont(sim_pk(carry_out = "LLOQ"),
+                                      style = style_vpc(fill = pal, colors = pal)))
+  expect_true(style_vpc()$fill[["sim_pi_ci"]] %in% vpc_layer_values(p, "GeomRibbon", "fill"))
+  expect_true(style_vpc()$colors[["obs_median_line"]] %in% vpc_layer_values(p, "GeomLine", "colour"))
+  expect_false("orange" %in% vpc_layer_values(p, "GeomRibbon", "fill"))
+  ## The LLOQ line is drawn inline from series_aes(), which reads the pins
+  leg <- plot_vpc_legend(style = style_vpc(colors = pal))
+  expect_s3_class(leg, "ggplot")
 })
 
 test_that("reveal() maps a variable onto the VPC observation points", {
@@ -513,6 +535,19 @@ test_that("reveal() maps a variable onto the VPC observation points", {
   r <- reveal(p, FOOD, on = "point", as = "colors")
   expect_gt(length(vpc_layer_values(r, "GeomPoint", "colour")), 1)
   expect_length(vpc_layer_values(p, "GeomPoint", "colour"), 1)
+})
+
+test_that("reveal(on = 'obs_point') maps only the observed points", {
+  stats <- df_vpcstats(sim_pk(carry_out = "FOOD"), bin_breaks = bins_equal(4))
+  p <- suppressMessages(plot_vpc_cont(stats, bin_style = "rect"))
+  r <- reveal(p, FOOD, on = "obs_point", as = "colors")
+  b <- ggplot2::ggplot_build(r)
+  pts <- which(vapply(r$layers, function(l) inherits(l$geom, "GeomPoint"), logical(1)))
+  n_cols <- vapply(pts, function(i) length(unique(b$data[[i]]$colour)), integer(1))
+  ## The observed points take two FOOD colors; the bin-midpoint markers keep one.
+  expect_equal(sort(unname(n_cols)), c(rep(1L, length(pts) - 1L), 2L))
+
+  expect_warning(reveal(p, FOOD, on = "not_a_layer", as = "colors"), "obs_point")
 })
 
 test_that("VPC plots label their axes TIME and DV by default; labs() overrides", {
@@ -526,4 +561,69 @@ test_that("VPC plots label their axes TIME and DV by default; labs() overrides",
                list(x = "TIME", y = "Proportion BLQ"))
   p <- suppressMessages(plot_vpc_cont(sim)) + ggplot2::labs(x = "Time (h)")
   expect_equal(ggplot2::get_labs(p)$x, "Time (h)")
+})
+
+## Two stratification variables: data_sad tests food at 100 mg only, so
+## FOOD x DOSE is nested; DOSE x an ID-parity group is fully crossed.
+sim_strat2 <- function() {
+  sim <- sim_pk(5, carry_out = c("FOOD", "DOSE", "LLOQ"))
+  sim$GRP <- ifelse(sim$ID %% 2 == 0, "even", "odd")
+  sim
+}
+
+test_that("two crossed strat vars lay out as a rows x cols grid", {
+  p <- suppressMessages(plot_vpc_cont(sim_strat2(), strat_var = c(DOSE, GRP)))
+  expect_s3_class(p$facet, "FacetGrid")
+  layout <- ggplot2::ggplot_build(p)$layout$layout
+  expect_equal(max(layout$ROW), 5L)   # DOSE: 10, 50, 100, 200, 400
+  expect_equal(max(layout$COL), 2L)   # GRP: odd, even
+  expect_equal(as.character(layout$DOSE[layout$COL == 1L]),
+               c("10", "50", "100", "200", "400"))
+  expect_equal(as.character(layout$GRP[layout$ROW == 1L]), c("odd", "even"))  # first appearance (ID 1)
+  strips <- p$facet$params$labeller(layout[layout$PANEL == 1L, "GRP", drop = FALSE])
+  expect_equal(strips[[1]], "GRP: odd")
+})
+
+test_that("two nested strat vars wrap over the observed combinations", {
+  p <- suppressMessages(plot_vpc_cont(sim_strat2(), strat_var = c(FOOD, DOSE)))
+  expect_s3_class(p$facet, "FacetWrap")
+  layout <- ggplot2::ggplot_build(p)$layout$layout
+  expect_equal(nrow(layout), 6L)      # 5 doses fasted + 100 mg fed
+  expect_equal(paste(layout$FOOD, layout$DOSE),
+               c("0 10", "0 50", "0 100", "0 200", "0 400", "1 100"))
+
+  r <- restyle_plot(p, facet_ncol = 2)
+  expect_equal(max(ggplot2::ggplot_build(r)$layout$layout$COL), 2L)
+})
+
+test_that("style and restyle_plot() facet_scales reach the strat grid", {
+  sim <- sim_strat2()
+  p <- suppressMessages(plot_vpc_cont(sim, strat_var = c(DOSE, GRP),
+                                      style = style_vpc(facet_scales = "free_y")))
+  expect_s3_class(p$facet, "FacetGrid")
+  expect_true(p$facet$params$free$y)
+  expect_false(p$facet$params$free$x)
+
+  r <- restyle_plot(suppressMessages(plot_vpc_cont(sim, strat_var = c(DOSE, GRP))),
+                    facet_scales = "free_y")
+  expect_s3_class(r, "pmx_vpc_plot")
+  expect_true(r$facet$params$free$y)
+})
+
+test_that("the inherited LLOQ line is drawn per strat combination", {
+  p <- suppressMessages(plot_vpc_cont(sim_strat2(), strat_var = c(FOOD, DOSE)))
+  hl <- Filter(function(l) inherits(l$geom, "GeomHline"), p$layers)
+  expect_length(hl, 1L)
+  expect_equal(nrow(hl[[1]]$data), 6L)
+  expect_true(all(c("FOOD", "DOSE") %in% names(hl[[1]]$data)))
+})
+
+test_that("an all-BLQ stratum still gets an LLOQ line on a stratified VPC", {
+  sim <- sim_pk(5, carry_out = "FOOD")
+  sim$MDV[sim$FOOD == 1 & sim$EVID == 0] <- 1
+  sim$OBSDV[sim$FOOD == 1 & sim$EVID == 0] <- NA_real_
+  p <- plot_vpc_cont(sim, strat_var = FOOD, loq = 1)
+  hl <- Filter(function(l) inherits(l$geom, "GeomHline"), p$layers)[[1]]$data
+  expect_setequal(hl$FOOD, c(0, 1))
+  expect_equal(hl$yintercept, c(1, 1))
 })

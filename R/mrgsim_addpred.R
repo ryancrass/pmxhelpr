@@ -12,7 +12,7 @@
 #'    strings. Default is `IPRED`.
 #' @param ... Additional arguments passed to [mrgsolve::mrgsim_df()]. A
 #'    `carry_out` is merged with `ipred_output`. Arguments that change the
-#'    number of output rows (e.g. `obsonly`) are an error, since `PRED` is
+#'    number of output rows (e.g., `obsonly`) are an error, since `PRED` is
 #'    matched to `data` by row.
 #'
 #' @param output_var `r lifecycle::badge("deprecated")` Use `ipred_output`.
@@ -64,7 +64,7 @@ df_mrgsim_addpred <- function(data,
     n_data <- nrow(data)
     pmx_abort(c(
       "The simulation returned {n_sim} row{?s} for {n_data} row{?s} of {.arg data}.",
-      "i" = "{.fn df_mrgsim_addpred} needs one output row per input row; drop arguments in {.arg ...} that add or remove rows (e.g. {.arg obsonly})."
+      "i" = "{.fn df_mrgsim_addpred} needs one output row per input row; drop arguments in {.arg ...} that add or remove rows (e.g., {.arg obsonly})."
     ), "bad_arg")
   }
   data$PRED <- sim[[ipred_output_str]]

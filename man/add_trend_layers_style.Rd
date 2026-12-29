@@ -24,13 +24,13 @@ add_trend_layers_style(
 
 \item{se}{Logical; whether to draw the SE ribbon.}
 
-\item{series}{Series/role name for the style (e.g. \code{"loess"}, \code{"linear"}).}
+\item{series}{Series/role name for the style (e.g., \code{"loess"}, \code{"linear"}).}
 
 \item{col_var_str}{Color variable name, or \code{NULL}.}
 
 \item{col_trend}{Logical; stratify the trend by \code{col_var_str}.}
 
-\item{...}{Passed to \code{\link[ggplot2:geom_smooth]{ggplot2::geom_smooth()}} (e.g. \code{formula}, \code{level}, \code{span}).}
+\item{...}{Passed to \code{\link[ggplot2:geom_smooth]{ggplot2::geom_smooth()}} (e.g., \code{formula}, \code{level}, \code{span}).}
 }
 \value{
 Modified ggplot object.

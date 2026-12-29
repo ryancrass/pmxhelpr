@@ -2,7 +2,7 @@
 % Please edit documentation in R/vpc_plot_cens.R
 \name{plot_vpc_cens}
 \alias{plot_vpc_cens}
-\title{Plot a censoring (BLQ-proportion) VPC with exact time bins}
+\title{Plot a censoring (BLQ-proportion) VPC}
 \usage{
 plot_vpc_cens(
   data,
@@ -18,7 +18,10 @@ plot_vpc_cens(
   show_rep = TRUE,
   shown = NULL,
   style = NULL,
+  time_unit = "hours",
+  bin_style = c("line", "rect"),
   ci = 0.9,
+  bin_breaks = NULL,
   irep_name
 )
 }
@@ -45,10 +48,13 @@ Accepts bare names or strings. Default is \code{SIMDV}.}
 \item{obs_dv_var}{Column containing observed DV in \code{data}.
 Accepts bare names or strings. Default is \code{OBSDV}.}
 
-\item{strat_var}{Stratification variable. Accepts bare names or strings.
-Currently, only a single stratifying variable is supported.
-Facet layout is taken from the \code{style}: \code{facet_scales}, \code{facet_nrow},
-and \code{facet_ncol}.}
+\item{strat_var}{One or two stratification variables, as bare names or
+strings (\code{c(FOOD, DOSE)}). One variable wraps the panels. Two give a
+grid with the first as rows and the second as columns when every
+combination has data; otherwise (a nested design, such as food tested
+at one dose only) the panels wrap over the observed combinations.
+Strata are ordered as in \code{\link[=df_vpcstats]{df_vpcstats()}}. The style's \code{facet_scales}
+applies to every layout; \code{facet_nrow} and \code{facet_ncol} to the wraps.}
 
 \item{loq}{Numeric scalar, or \code{NULL}. Lower limit of quantification (LLOQ).
 Either \code{loq} or an \code{LLOQ} column in \code{data} is \strong{required} — without a
@@ -60,7 +66,7 @@ per-row \code{LLOQ} values are used as the censoring threshold; a scalar
 \item{rep_var}{Name of replicate variable in \code{data}. Accepts bare names
 or strings. Default is \code{SIM}.}
 
-\item{min_bin_count}{Minimum number of observations per exact bin
+\item{min_bin_count}{Minimum number of observations per bin
 required for inclusion in binned plot layers. Applied to total obs
 (\code{obs_n} in the summary statistics frame); BLQ-encoded records \emph{do}
 count toward this threshold, in contrast to \code{\link[=plot_vpc_cont]{plot_vpc_cont()}} which
@@ -83,7 +89,23 @@ with no arguments. Customize by passing \code{style = style_vpc(...)}.
 Pass the same style to
 \code{\link[=plot_vpc_legend]{plot_vpc_legend()}} so the legend matches. The cens builder reads the same four keys
 listed above (\code{obs_point}, \code{obs_median_line}, \code{sim_median_line},
-\code{sim_median_ci}); other keys are ignored.}
+\code{sim_median_ci}); other keys are ignored. The style's \code{logy} is
+ignored, with a warning.}
+
+\item{time_unit}{Time unit of the x-axis, which places the axis breaks on
+natural steps of that unit (see \code{\link[=breaks_time]{breaks_time()}}): \code{"hours"} (default),
+\code{"days"}, \code{"weeks"}, or \code{"months"}. A style that sets \code{xbreaks} or
+\code{logx} takes precedence. For a log x-axis added later with
+\code{\link[=restyle_plot]{restyle_plot()}}, also pass \code{xbreaks = NULL} to drop the time-unit breaks:
+\code{restyle_plot(p, logx = TRUE, xbreaks = NULL)}.}
+
+\item{bin_style}{How the simulated intervals are drawn: \code{"line"}
+(default) as shaded ribbons through the bin positions (\code{BIN_MID});
+\code{"rect"} as shaded rectangles spanning each bin (\code{BIN_LOW} to
+\code{BIN_HI}). The observed and simulated lines are drawn through the bin
+positions either way; with \code{"rect"}, each line also gets a point at
+every bin position, in the line's color. \code{"rect"} needs interval bins:
+compute the stats with \code{bin_breaks}.}
 
 \item{ci}{Numeric scalar in \verb{(0, 1)} for the simulated CI bound on the BLQ
 proportion across replicates (e.g., \code{0.90} for 90\% CI). Default is
@@ -91,6 +113,23 @@ proportion across replicates (e.g., \code{0.90} for 90\% CI). Default is
 when \code{data} is a precomputed \code{vpc_stats} container raises an error.
 The container's stored \code{ci} (set when \code{df_vpcstats()} was called) is
 the source of truth on that path.}
+
+\item{bin_breaks}{Time-interval bins: a numeric vector of breaks, a
+function that returns breaks, or \code{NULL} (default) to bin by nominal time
+(\code{ntime_var}). With interval bins, the actual time (\code{time_var}) is cut
+into intervals \verb{[a, b)} (the last one closed), and each bin is plotted
+at the median time of its records (\code{BIN_MID}), within each stratum.
+\itemize{
+\item A numeric vector applies to every stratum. Records outside it are
+dropped with a warning.
+\item A function, such as \code{\link[=bins_kmeans]{bins_kmeans()}}, \code{\link[=bins_quantile]{bins_quantile()}}, or
+\code{\link[=bins_equal]{bins_equal()}}, takes the observation times of one replicate and
+returns breaks. With \code{strat_var}, it runs on each stratum's times, so
+the bins can differ by stratum. Its outer breaks are widened to the
+data's time range, so no record is dropped.
+}
+
+For data without nominal time, pass \code{ntime_var = time_var}.}
 
 \item{irep_name}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{rep_var}.}
 }
@@ -128,6 +167,7 @@ cens_plot <- plot_vpc_cens(data = simout, loq = 1, ci = 0.90)
 }
 \seealso{
 Other vpc:
+\code{\link[=bins_kmeans]{bins_kmeans()}},
 \code{\link[=df_vpcstats]{df_vpcstats()}},
 \code{\link[=is_pmx_vpc_plot]{is_pmx_vpc_plot()}},
 \code{\link[=is_vpc_stats]{is_vpc_stats()}},

@@ -1,5 +1,5 @@
 #####ggstylekit re-exports#####
-# Smoke tests: the four verbs re-exported from ggstylekit work on
+# Smoke tests: the verbs re-exported from ggstylekit work on
 # pmxhelpr-styled plots under `library(pmxhelpr)` alone.
 
 base_plot <- function() {
@@ -40,4 +40,44 @@ test_that("legend_spec() is accepted by the `legends` field of a preset", {
                      Dose = var_addn(DOSE, ID, sep = "mg"))
   expect_s3_class(plot_dvtime(d, dv_var = "ODV", cent = "median",
                               col_var = "Dose", style = s), "ggplot")
+})
+
+# place_text() labels are computed at draw time, so read them off the drawn
+# grob tree rather than the plot object.
+drawn_labels <- function(p) {
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off())
+  g <- suppressWarnings(grid::grid.force(ggplot2::ggplotGrob(p)))
+  labels <- character()
+  walk <- function(x) {
+    if (inherits(x, "text")) labels <<- c(labels, as.character(x$label))
+    if (inherits(x, "gTree")) for (child in x$children) walk(child)
+    if (inherits(x, "gtable")) for (child in x$grobs) walk(child)
+  }
+  walk(g)
+  labels
+}
+
+test_that("place_text() draws a calculated panel label on a pmxhelpr plot", {
+  n_id <- dplyr::n_distinct(dplyr::filter(data_sad, CMT != 3)$ID)
+  label <- paste("N =", n_id)
+  expect_false(label %in% drawn_labels(base_plot()))
+  p <- place_text(base_plot(), paste("N =", dplyr::n_distinct(ID)), on = "panel")
+  expect_true(label %in% drawn_labels(p))
+})
+
+test_that("place_text() labels survive restyle_plot()", {
+  p <- place_text(base_plot(), "Median profile", on = "panel")
+  expect_true("Median profile" %in% drawn_labels(restyle_plot(p, logy = TRUE)))
+})
+
+test_that("show_layer_ids() keys a pmxhelpr plot's layers by role", {
+  key <- suppressWarnings(show_layer_ids(base_plot()))$key
+  expect_true(all(c("obs_point", "cent_line") %in% key$name))
+})
+
+test_that("show_subplot_ids() previews the subplots of a combined plot", {
+  skip_if_not_installed("patchwork")
+  p <- combine_styled_plots(base_plot(), base_plot(), ncol = 2)
+  expect_no_error(show_subplot_ids(p))
 })

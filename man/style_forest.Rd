@@ -8,12 +8,11 @@ style_forest(...)
 }
 \arguments{
 \item{...}{Fields passed to \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}}, overriding the
-preset defaults; call the preset with no arguments to view them. Per-series maps merge entry-wise onto the defaults (e.g.
+preset defaults; call the preset with no arguments to view them. Per-series maps merge entry-wise onto the defaults (e.g.,
 \code{shapes = c(point = 18)} leaves the other roles unchanged; \code{colors = c(FOOD = "red")} adds a covariate color while keeping the role colors);
 all other fields replace their default wholesale. A palette
-\verb{function(n)} in \code{colors} colours every covariate (called with the
-number of covariates); it replaces the role entries, which then fall back
-to the ggplot2 defaults.}
+\verb{function(n)} in \code{colors} colors every covariate (called with the
+number of covariates); the role colors stay pinned.}
 }
 \value{
 A \code{ggstylekit_style_spec} object.
@@ -30,15 +29,15 @@ and \code{alpha} come from the \code{fill} / \code{alphas} maps).
 }
 \details{
 Per-covariate coloring is opt-in through the same \code{colors} map: add entries
-keyed by covariate name (the values of the \code{cov_name_var} column, e.g.
+keyed by covariate name (the values of the \code{cov_name_var} column, e.g.,
 \code{colors = c(FOOD = "darkgreen", WTBL = "darkblue")}). When at least one
 covariate present in the plotted data has an entry, the builder maps point
 and error bar color to the covariate (facet) and suppresses the legend,
 since the facet strips already label each covariate. Covariates without an
-entry take colours from the house palette, as for \code{col_var} in
-\code{\link[=plot_dvtime]{plot_dvtime()}}. The \code{point}, \code{errorbar}, and \code{ref_point} role colours are
-then replaced by the covariate colour; the reference panel keeps
-the \code{ref_point} colour unless \code{colors} names it. \code{ref_line} is unaffected.
+entry take colors from the house palette, as for \code{col_var} in
+\code{\link[=plot_dvtime]{plot_dvtime()}}. The \code{point}, \code{errorbar}, and \code{ref_point} role colors are
+then replaced by the covariate color; the reference panel keeps
+the \code{ref_point} color unless \code{colors} names it. \code{ref_line} is unaffected.
 
 The builder draws the covariate row facet itself (\code{facet_grid(rows = cov_name, switch = "y")}), so the \verb{facet*} fields are ignored. It labels
 the x-axis with the rendered metric unless the \code{xlabel} field is supplied,
@@ -52,7 +51,7 @@ through \verb{theme = } with \code{axis.text.y.right} and \code{plot.subtitle}).
 \code{logx = TRUE} for a log x-axis.
 
 Intervals are drawn as uncapped lines. Set the \code{errorbar_width} field to
-draw capped error bars instead; it is the cap height in row heights (e.g.
+draw capped error bars instead; it is the cap height in row heights (e.g.,
 \code{style_forest(errorbar_width = 0.3)}, where 1 spans a full row). The
 preset leaves it unset, which the builder back-fills to 0 (no cap).
 }

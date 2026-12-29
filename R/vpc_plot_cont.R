@@ -1,17 +1,25 @@
-#' Plot a visual predictive check (VPC) for continuous data with exact time bins
+#' Plot a visual predictive check (VPC) for continuous data
 #'
-#' @description  `plot_vpc_cont()` generates a VPC plot using exact time bins
-#' and returns a `ggplot2` object. Thin wrapper that delegates to
+#' @description  `plot_vpc_cont()` generates a VPC plot, binned by nominal
+#' time or by time interval (`bin_breaks`), and returns a `ggplot2` object. Thin wrapper that delegates to
 #' [df_vpcstats()] for computation and an internal builder for plot
 #' construction.
 #'
-#' @param data Simulated replicate data (e.g. from [df_mrgsim_replicate()]), or
+#' @param data Simulated replicate data (e.g., from [df_mrgsim_replicate()]), or
 #'    a `vpc_stats` object from [df_vpcstats()].
-#' @param strat_var Stratification variable.
-#'    Accepts bare names or strings. Currently, only a single stratifying variable is supported.
-#'    Facet layout is taken from the `style`: `facet_scales`, `facet_nrow`,
-#'    and `facet_ncol`.
-#' @param pcvpc logical for prediction correction. Default is `FALSE`.
+#' @param strat_var One or two stratification variables, as bare names or
+#'    strings (`c(FOOD, DOSE)`). One variable wraps the panels. Two give a
+#'    grid with the first as rows and the second as columns when every
+#'    combination has data; otherwise (a nested design, such as food tested
+#'    at one dose only) the panels wrap over the observed combinations.
+#'    Strata are ordered as in [df_vpcstats()]. The style's `facet_scales`
+#'    applies to every layout; `facet_nrow` and `facet_ncol` to the wraps.
+#' @param pcvpc logical for prediction correction. Default is `FALSE`. Not
+#'    available when `PRED` differs by replicate (simulations with parameter
+#'    uncertainty, see the `params` argument of [df_mrgsim_replicate()]).
+#'    Assumes the observed values, simulated values, and `PRED` are on their
+#'    natural scale; back-transform a log-transformed dependent variable
+#'    first (see [var_predcorr()]).
 #' @param loq Numeric LLOQ, or `NULL` (default) to use a per-row `LLOQ`
 #'    column when `data` has one. Observations with `MDV == 1`, missing, or
 #'    below the LOQ are treated as BLQ; they are not dropped, even with no LOQ
@@ -28,7 +36,7 @@
 #'    scale; hide it with `shown = plot_vpc_shown(loq_line = FALSE)`. The
 #'    observed points show `MDV == 0` rows only.
 #' @param min_bin_count Minimum number of quantifiable observations
-#'    (`obs_n - obs_n_blq` in the summary statistics frame) per exact bin
+#'    (`obs_n - obs_n_blq` in the summary statistics frame) per bin
 #'    required for inclusion in binned plot layers. BLQ-encoded records
 #'    (`obs_n_blq`) do not count toward this threshold. This argument drops
 #'    small bins from summary statistic plotting but retains the underlying
@@ -68,6 +76,8 @@
 #' @param rep_var Name of replicate variable in `data`. Accepts bare names or strings. Default is `SIM`.
 #' @param irep_name `r lifecycle::badge("deprecated")` Use `rep_var`.
 #' @inheritParams plot_dvtime
+#' @inheritParams df_vpcstats
+#' @inheritParams plot_build_vpc
 #' @inheritParams var_predcorr
 #'
 #' @family vpc
@@ -110,71 +120,72 @@ plot_vpc_cont <- function(data,
                           mode = c("auto", "rank", "drop"),
                           shown = NULL,
                           style = NULL,
+                          time_unit = "hours",
+                          bin_style = c("line", "rect"),
                           pi = c(0.05, 0.95),
                           ci = 0.90,
+                          bin_breaks = NULL,
                           irep_name) {
 
   check_boolean(show_rep, "show_rep")
   check_boolean(pcvpc, "pcvpc")
+  time_unit <- normalize_time_unit(time_unit)
+  bin_style <- match.arg(bin_style)
 
-  ## Precomputed-stats path: caller passed the container returned by
-  ## df_vpcstats(). Skip preprocess + compute and recover plotting context
-  ## from the container's $config slot. Pipeline args (strat_var, loq, mode,
-  ## pi, ci, column-name args) cannot be honored on this path because the
-  ## pipeline doesn't run again; the wrapper aborts if any are passed.
-  ## Plot-only args (min_bin_count, show_rep, shown, style, pcvpc) are
+  ## `data` is either the container returned by df_vpcstats() or raw
+  ## simulated data. With a container the pipeline does not run again, so
+  ## pipeline args (strat_var, loq, mode, pi, ci, column-name args) cannot be
+  ## honored and the wrapper aborts if any are passed. Plot-only args
+  ## (min_bin_count, show_rep, shown, style, pcvpc, time_unit, bin_style) are
   ## accepted on both paths.
+  stats <- data
   if (inherits(data, "vpc_stats")) {
     check_pipeline_args_dropped(
       mc             = match.call(),
       plot_only_args = c("data", "min_bin_count", "show_rep", "shown",
-                         "style", "pcvpc"),
+                         "style", "pcvpc", "time_unit", "bin_style"),
       fn_name        = "plot_vpc_cont",
       stats_fn       = "df_vpcstats"
     )
-    return(plot_build_vpc(
-      data,
-      min_bin_count = min_bin_count,
-      show_rep      = show_rep,
-      shown         = shown,
-      style         = style,
-      pcvpc         = pcvpc
-    ))
-  }
+  } else {
+    data_cols <- names(data)
+    time_var_str   <- resolve_var(rlang::enquo(time_var), cols = data_cols)
+    ntime_var_str  <- resolve_var(rlang::enquo(ntime_var), cols = data_cols)
+    pred_var_str   <- resolve_var(rlang::enquo(pred_var), cols = data_cols)
+    sim_dv_var_str <- resolve_var(rlang::enquo(sim_dv_var), cols = data_cols)
+    obs_dv_var_str <- resolve_var(rlang::enquo(obs_dv_var), cols = data_cols)
+    strat_var_str  <- resolve_var(rlang::enquo(strat_var), nullable = TRUE,
+                                  cols = data_cols, multiple = TRUE)
+    rep_var_q <- rlang::enquo(rep_var)
+    if (use_deprecated_arg(!missing(irep_name), !missing(rep_var), "plot_vpc_cont",
+                           "irep_name", "rep_var")) {
+      rep_var_q <- rlang::enquo(irep_name)
+    }
+    rep_var_str    <- resolve_var(rep_var_q, cols = data_cols)
 
-  data_cols <- names(data)
-  time_var_str   <- resolve_var(rlang::enquo(time_var), cols = data_cols)
-  ntime_var_str  <- resolve_var(rlang::enquo(ntime_var), cols = data_cols)
-  pred_var_str   <- resolve_var(rlang::enquo(pred_var), cols = data_cols)
-  sim_dv_var_str <- resolve_var(rlang::enquo(sim_dv_var), cols = data_cols)
-  obs_dv_var_str <- resolve_var(rlang::enquo(obs_dv_var), cols = data_cols)
-  strat_var_str  <- resolve_var(rlang::enquo(strat_var), nullable = TRUE, cols = data_cols)
-  rep_var_q <- rlang::enquo(rep_var)
-  if (use_deprecated_arg(!missing(irep_name), !missing(rep_var), "plot_vpc_cont",
-                         "irep_name", "rep_var")) {
-    rep_var_q <- rlang::enquo(irep_name)
+    stats <- df_vpcstats(
+      data = data,
+      time_var   = time_var_str,
+      ntime_var  = ntime_var_str,
+      pred_var   = pred_var_str,
+      sim_dv_var = sim_dv_var_str,
+      obs_dv_var = obs_dv_var_str,
+      strat_var  = strat_var_str,
+      rep_var    = rep_var_str,
+      loq = loq, lower_bound = lower_bound,
+      mode = mode, pi = pi, ci = ci,
+      bin_breaks = bin_breaks
+    )
   }
-  rep_var_str    <- resolve_var(rep_var_q, cols = data_cols)
-
-  out <- df_vpcstats(
-    data = data,
-    time_var   = time_var_str,
-    ntime_var  = ntime_var_str,
-    pred_var   = pred_var_str,
-    sim_dv_var = sim_dv_var_str,
-    obs_dv_var = obs_dv_var_str,
-    strat_var  = strat_var_str,
-    rep_var    = rep_var_str,
-    loq = loq, lower_bound = lower_bound,
-    mode = mode, pi = pi, ci = ci
-  )
 
   plot_build_vpc(
-    out,
+    stats,
     min_bin_count = min_bin_count,
-    show_rep = show_rep,
-    shown = shown,
-    style = style,
-    pcvpc = pcvpc
+    show_rep      = show_rep,
+    shown         = shown,
+    style         = style,
+    pcvpc         = pcvpc,
+    time_unit     = time_unit,
+    bin_style     = bin_style
   )
 }

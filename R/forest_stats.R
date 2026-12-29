@@ -48,7 +48,7 @@ level_order <- function(x) {
 #'    rows, drawn in the reference panel at the top. Default `"Reference"`,
 #'    as in [df_forest_preprocess()] output; `NULL` for no reference row.
 #' @param cov_level_ref Optional named vector of per-covariate reference
-#'    labels, e.g. `c(FOOD = "Fasted", WTBL = "70 kg")`. When given, the
+#'    labels, e.g., `c(FOOD = "Fasted", WTBL = "70 kg")`. When given, the
 #'    reference row is also drawn inside each named covariate panel under
 #'    that label, and this becomes the default `ref_layout`. Unnamed
 #'    covariates show no reference row. Requires `cov_name_ref`. Default
@@ -86,7 +86,7 @@ level_order <- function(x) {
 #'        percentiles), the integer `n` (the number of non-`NA` draws behind
 #'        the row), the character columns `est_label`, `lo_label`, and
 #'        `hi_label` (those values formatted per `sigdigits`), `ci_label`
-#'        (the three combined for tables, e.g. `"1.12 (0.95, 1.32)"`), the
+#'        (the three combined for tables, e.g., `"1.12 (0.95, 1.32)"`), the
 #'        logical `is_ref`, and `layout`, the reference layout(s) a row draws
 #'        in: `"both"` (covariate rows), `"consolidated"` (the reference
 #'        panel), or `"distributed"` (the reference copies placed in each

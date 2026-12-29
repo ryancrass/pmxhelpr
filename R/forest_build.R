@@ -49,7 +49,7 @@ forest_rows <- function(stats, ref_layout = NULL, metric = NULL,
 #' a vertical reference line, one facet row per covariate name. The
 #' `est_label`, `lo_label`, and `hi_label` columns are assembled into the
 #' right-hand secondary y-axis text (`"1.29 (1.19, 1.41)"`) under a header
-#' built from the container's `ci` (e.g. `"Estimate (90% CI)"`), so each
+#' built from the container's `ci` (e.g., `"Estimate (90% CI)"`), so each
 #' row's estimate sits beside its point. The header is the plot subtitle,
 #' right-aligned so it sits on the top edge of the panels above the column;
 #' change it with `+ ggplot2::labs(subtitle = "Ratio (90% CI)")`. The
@@ -238,7 +238,7 @@ plot_build_forest <- function(
   pt_layer_mapping <- colors$pt_layer_mapping
   pt_outline <- colors$pt_outline
 
-  ## geom_blank() trains every panel's y scale (and the covariate colour
+  ## geom_blank() trains every panel's y scale (and the covariate color
   ## scale, when mapped) on the full data first, so the row order set above
   ## survives the subset point layers that follow.
   base <- ggplot2::ggplot(
@@ -248,10 +248,10 @@ plot_build_forest <- function(
     ggplot2::geom_blank(pt_mapping)
 
   ## The equivalence band is an unkeyed annotation; style_plot() fills a
-  ## role's colour/alpha but not a rect's `fill`, so both are set inline from
+  ## role's color/alpha but not a rect's `fill`, so both are set inline from
   ## the style's `ref_band` role.
   if (!is.null(ref_band)) {
-    rb <- series_aes(plotstyle, "ref_band")
+    rb <- ggstylekit::series_aes(plotstyle, "ref_band")
     base <- base +
       ggplot2::geom_rect(
         data = data.frame(
@@ -291,11 +291,13 @@ plot_build_forest <- function(
       ))),
       "point"
     )
-  ## style_plot() fills a point's colour/shape/size/alpha from the role, but
-  ## not its `fill`, so the open-shape fill is set inline from the style.
-  ## When test points carry the covariate as fill, a fill-shape reference
-  ## point keeps a role-colour outline to match them, not the covariate colour.
-  rp <- series_aes(plotstyle, "ref_point")
+  ## style_plot() fills each point role's color/fill/shape/size/alpha from the
+  ## style; a role value wins over the inline `colour`, which only supplies the
+  ## black outline fallback when the role sets none. When test points carry the
+  ## covariate as fill, a fill-shape reference point drops the covariate color
+  ## mapping and keeps an outline matching the test points: its own role
+  ## color, else the `point` one.
+  rp <- ggstylekit::series_aes(plotstyle, "ref_point")
   rp_mapping <- pt_mapping
   rp_outline <- NULL
   if (!is.null(pt_outline) && isTRUE(rp$shape %in% 21:25)) {
@@ -306,15 +308,14 @@ plot_build_forest <- function(
     rp_args <- compact(list(
       mapping = rp_mapping,
       data = ref_data,
-      colour = rp_outline,
-      fill = rp$fill
+      colour = rp_outline
     ))
     base <- base +
       ggstylekit::series_layer(do.call(ggplot2::geom_point, rp_args), "ref_point")
   }
 
   ## Left axis: the covariate level labels, dropped (label and tick) where the
-  ## level repeats the covariate name (the strip already says it, e.g. a
+  ## level repeats the covariate name (the strip already says it, e.g., a
   ## reference panel). Right axis: the estimate column (reference rows show
   ## the estimate alone), under a header ("Estimate (90% CI)") drawn as the
   ## right-aligned plot subtitle, the row directly above the panels (a
@@ -366,7 +367,7 @@ plot_build_forest <- function(
     ))
   }
 
-  ## style_plot() builds the covariate colour scale from the `colors` entries
+  ## style_plot() builds the covariate color scale from the `colors` entries
   ## (covariates without one take the house palette); the facet strips
   ## already name each covariate, so the legend is dropped.
   if (has_panel_color) base <- base + ggplot2::guides(colour = "none", fill = "none")
@@ -422,7 +423,7 @@ forest_resolve_ref <- function(ref, ref_band, ref_band_type, plot_data, metric,
 }
 
 
-#' Internal: per-covariate colour plan for a forest plot
+#' Internal: per-covariate color plan for a forest plot
 #'
 #' @param plotstyle The resolved forest `style_spec`.
 #' @param test_data,ref_data Test and reference rows being drawn.
@@ -438,40 +439,49 @@ forest_color_plan <- function(plotstyle, test_data, ref_data, cov_name_var_str) 
   ## rows are colored, so the reference panel takes no palette slot
   ## and colors match across `ref_layout`. A palette is resolved to named
   ## covariate entries here so the fill map below can reuse them; a palette
-  ## returning fewer than n colors is recycled.
+  ## returning fewer than n colors is recycled. Entries pinned on the palette
+  ## (role colors, or covariates named over a preset palette; see
+  ## merge_palette_map()) keep their values, and the palette colors the
+  ## remaining covariates.
   color_levels <- unique(as.character(test_data[[cov_name_var_str]]))
   if (is.function(plotstyle$colors)) {
-    pal <- plotstyle$colors(length(color_levels))
-    if (is.null(names(pal))) pal <- stats::setNames(rep_len(pal, length(color_levels)), color_levels)
-    if (!any(color_levels %in% names(pal))) {
-      pmx_warn(c(
-        "The {.arg colors} palette function returned names matching no covariate ({.val {color_levels}}); covariates are not colored.",
-        "i" = "Return an unnamed vector, or name entries by covariate."
-      ), "ignored_arg")
+    pins <- map_pins(plotstyle$colors)
+    free <- setdiff(color_levels, names(pins))
+    pal <- NULL
+    if (length(free) > 0L) {
+      pal <- plotstyle$colors(length(free))
+      if (is.null(names(pal))) pal <- stats::setNames(rep_len(pal, length(free)), free)
+      if (!any(free %in% names(pal))) {
+        pmx_warn(c(
+          "The {.arg colors} palette function returned names matching no covariate ({.val {free}}); covariates are not colored.",
+          "i" = "Return an unnamed vector, or name entries by covariate."
+        ), "ignored_arg")
+      }
+      pal <- pal[setdiff(names(pal), names(pins))]
     }
-    plotstyle <- ggstylekit::set_style(plotstyle, colors = pal)
+    plotstyle <- ggstylekit::set_style(plotstyle, colors = c(pins, pal))
   }
   has_panel_color <- any(color_levels %in% names(plotstyle$colors))
   ## The reference panel keeps the `ref_point`
-  ## role colour unless `colors` names it.
+  ## role color unless `colors` names it.
   ref_only <- setdiff(unique(as.character(ref_data[[cov_name_var_str]])), color_levels)
   ref_only <- setdiff(ref_only, names(plotstyle$colors))
   if (has_panel_color && length(ref_only) > 0L) {
     ref_colors <- plotstyle$colors
-    ref_colors[ref_only] <- series_aes(plotstyle, "ref_point")$colour %||% "black"
+    ref_colors[ref_only] <- ggstylekit::series_aes(plotstyle, "ref_point")$colour %||% "black"
     plotstyle <- ggstylekit::set_style(plotstyle, colors = ref_colors)
   }
   pt_mapping <- if (has_panel_color) ggplot2::aes(color = .data[[cov_name_var_str]])
   eb_mapping <- ggplot2::aes(xmin = .data[["lo"]], xmax = .data[["hi"]], !!!pt_mapping)
 
   ## A fill shape (21-25) carries the covariate color as its fill, keeping the
-  ## `point` role colour as the outline; the covariate colors are copied into
+  ## `point` role color as the outline; the covariate colors are copied into
   ## the fill map so the fill scale matches the error bars.
   pt_layer_mapping <- pt_mapping
   pt_outline <- NULL
-  if (has_panel_color && isTRUE(series_aes(plotstyle, "point")$shape %in% 21:25)) {
+  if (has_panel_color && isTRUE(ggstylekit::series_aes(plotstyle, "point")$shape %in% 21:25)) {
     pt_layer_mapping <- ggplot2::aes(fill = .data[[cov_name_var_str]])
-    pt_outline <- series_aes(plotstyle, "point")$colour %||% "black"
+    pt_outline <- ggstylekit::series_aes(plotstyle, "point")$colour %||% "black"
     cov_colors <- plotstyle$colors[intersect(color_levels, names(plotstyle$colors))]
     fill_map <- if (is.function(plotstyle$fill)) NULL else plotstyle$fill
     fill_map[names(cov_colors)] <- cov_colors

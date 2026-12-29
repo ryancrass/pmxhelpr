@@ -54,7 +54,10 @@ plot_build_doseprop <- function(stats,
   plotstyle <- resolve_style(style, style_doseprop)
 
   tab <- stats$stats
+  ## Panels follow the stats rows, which df_doseprop() builds in `metrics`
+  ## order; a plain character label would facet alphabetically.
   tab$label <- paste0(tab[[metric_name_var_str]], "\n", tab$PowerCI)
+  tab$label <- factor(tab$label, levels = unique(tab$label))
 
   plot_data <- dplyr::left_join(obs, tab, by = metric_name_var_str)
 
@@ -79,12 +82,9 @@ plot_build_doseprop <- function(stats,
       expand = ggplot2::expansion(mult = 0.02)
     ) +
     ## The per-metric facet is built here (its label carries the fitted power
-    ## text), so ggstylekit's own facet path is bypassed; the style's facet
-    ## layout fields are forwarded explicitly, as in plot_build_vpc().
-    ggplot2::facet_wrap(~label,
-                        nrow   = plotstyle$facet_nrow,
-                        ncol   = plotstyle$facet_ncol,
-                        scales = plotstyle$facet_scales %||% "free")
+    ## text) with free scales by default. style_plot() applies the style's
+    ## facet_scales/facet_nrow/facet_ncol to it when they are set.
+    ggplot2::facet_wrap(~label, scales = "free")
 
   ggstylekit::style_plot(plot, plotstyle)
 }

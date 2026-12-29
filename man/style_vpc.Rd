@@ -10,10 +10,10 @@ style_vpc(...)
 \item{...}{Fields passed to \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}}, overriding the
 preset defaults; call the preset with no arguments to view them. Per-series maps merge entry-wise onto the defaults; all
 other fields replace their default wholesale.
-A per-series map may instead be a palette \verb{function(n)} (e.g.
+A per-series map may instead be a palette \verb{function(n)} (e.g.,
 \code{function(n) grDevices::hcl.colors(n, "Viridis")}), which \code{ggstylekit} calls
-with the number of mapped groups; a palette has no entries to merge, so it
-replaces the default map.}
+with the number of mapped groups; the preset's named entries (e.g., role
+colors) stay pinned and every other group draws from the palette.}
 }
 \value{
 A \code{ggstylekit_style_spec} object.
@@ -26,13 +26,15 @@ tagged with its role, so \code{style_plot()} styles the line and point roles
 \code{sim_median_ci}, filled from \code{fill}/\code{alphas}) from these maps, and
 \code{\link[=restyle_plot]{restyle_plot()}} / \code{\link[=reveal]{reveal()}} can change them afterwards. The \code{loq_line}
 role styles the LLOQ reference line. On a censored VPC the observed points
-take the \code{obs_median_line} colour, so they match the observed line.
+take the \code{obs_median_line} color, so they match the observed line.
 }
 \details{
 Stratification facets are built by the VPC plotting functions from
-\code{strat_var} (not by \code{style_plot()}), but the \code{facet_scales}, \code{facet_nrow},
-and \code{facet_ncol} fields are honored; \code{facet} is ignored when \code{strat_var} is
-supplied.
+\code{strat_var} (not by \code{style_plot()}): a wrap for one variable; for two, a
+rows x cols grid, or a wrap over the observed combinations when some have
+no data. \code{facet_scales} is honored on every layout, and \code{facet_nrow} and
+\code{facet_ncol} on the wraps; \code{\link[=restyle_plot]{restyle_plot()}} can change them later. \code{facet}
+is ignored when \code{strat_var} is supplied.
 
 Like every pmxhelpr preset, it places legend titles above the keys
 (\code{legend.title.position = "top"}) and applies the house \code{theme_bw()}-derived
@@ -44,6 +46,7 @@ style_vpc(fill = c(sim_pi_ci = "#3388cc"), facet_scales = "free_y")
 }
 \seealso{
 Other vpc:
+\code{\link[=bins_kmeans]{bins_kmeans()}},
 \code{\link[=df_vpcstats]{df_vpcstats()}},
 \code{\link[=is_pmx_vpc_plot]{is_pmx_vpc_plot()}},
 \code{\link[=is_vpc_stats]{is_vpc_stats()}},

@@ -10,11 +10,11 @@ style_dvtime(...)
 \item{...}{Fields passed to \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}}, overriding the
 preset defaults; call the preset with no arguments to view them. Per-series maps (\code{colors}, \code{fill}, \code{shapes}, \code{sizes},
 \code{linetypes}, \code{linewidths}, \code{alphas}) merge entry-wise onto the defaults, so
-setting one role leaves the others unchanged (e.g. \code{shapes = c(obs_point = 16)}); all other fields replace their default wholesale (e.g. \code{title = "..."}).
-A per-series map may instead be a palette \verb{function(n)} (e.g.
+setting one role leaves the others unchanged (e.g., \code{shapes = c(obs_point = 16)}); all other fields replace their default wholesale (e.g., \code{title = "..."}).
+A per-series map may instead be a palette \verb{function(n)} (e.g.,
 \code{function(n) grDevices::hcl.colors(n, "Viridis")}), which \code{ggstylekit} calls
-with the number of mapped groups; a palette has no entries to merge, so it
-replaces the default map.}
+with the number of mapped groups; the preset's named entries (e.g., role
+colors) stay pinned and every other group draws from the palette.}
 }
 \value{
 A \code{ggstylekit_style_spec} object.
@@ -25,7 +25,7 @@ plot roles: \code{obs_point}, \code{obs_line} (spaghetti), \code{cent_point}, \c
 \code{cent_errorbar}, \code{ref_line}, \code{loq_line}.
 }
 \details{
-The error bar cap width is the \code{errorbar_width} field (e.g.
+The error bar cap width is the \code{errorbar_width} field (e.g.,
 \code{style_dvtime(errorbar_width = 10)}, in x-axis units). The preset leaves it
 unset, and \code{\link[=plot_dvtime]{plot_dvtime()}} then defaults it to 2.5\% of the maximum nominal
 time so the caps scale with the time axis.

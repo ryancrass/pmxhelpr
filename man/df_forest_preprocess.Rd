@@ -26,13 +26,13 @@ df_forest_preprocess(
 replicate, with exposure metrics as columns.}
 
 \item{metric_vars}{Character vector naming the exposure metric columns in
-\code{data} (e.g. \code{c("CMAX", "AUC")}). Must be numeric columns.}
+\code{data} (e.g., \code{c("CMAX", "AUC")}). Must be numeric columns.}
 
 \item{cov_vars}{Character vector naming the covariate columns in \code{data}
-that define the scenarios (e.g. \code{c("FOOD", "WTBL")}).}
+that define the scenarios (e.g., \code{c("FOOD", "WTBL")}).}
 
 \item{cov_val_ref}{Named vector giving the reference-scenario value of
-every \code{cov_vars} column (e.g. \code{c(FOOD = 0, WTBL = 70)}). Not to be
+every \code{cov_vars} column (e.g., \code{c(FOOD = 0, WTBL = 70)}). Not to be
 confused with \code{cov_level_ref} in \code{\link[=df_forest]{df_forest()}}, which holds display
 labels rather than source values.}
 

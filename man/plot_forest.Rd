@@ -62,7 +62,7 @@ rows, drawn in the reference panel at the top. Default \code{"Reference"},
 as in \code{\link[=df_forest_preprocess]{df_forest_preprocess()}} output; \code{NULL} for no reference row.}
 
 \item{cov_level_ref}{Optional named vector of per-covariate reference
-labels, e.g. \code{c(FOOD = "Fasted", WTBL = "70 kg")}. When given, the
+labels, e.g., \code{c(FOOD = "Fasted", WTBL = "70 kg")}. When given, the
 reference row is also drawn inside each named covariate panel under
 that label, and this becomes the default \code{ref_layout}. Unnamed
 covariates show no reference row. Requires \code{cov_name_ref}. Default

@@ -107,11 +107,10 @@ test_that("Output stats slot contains anticipated variables", {
 
 test_that("Output rounds values as specified in the `sigdigits` argument", {
 
-  signdig <- function(x){length(gregexpr("[[:digit:]]", as.character(x))[[1]])}
   test <- df_doseprop(data_sad_nca, metrics = c("cmax"), metric_name_var = "PPTESTCD",
                       sigdigits = 4)$stats$Intercept
-  result <- signdig(test)
-  expect_equal(result,4)
+  expect_equal(test, signif(test, 4))
+  expect_false(isTRUE(all.equal(test, signif(test, 3))))
 })
 
 
@@ -153,6 +152,13 @@ test_that("Error if incorrect class for argument `data`", {
 test_that("Error if variables specified in argument `metrics` are not levels in `data[[metric_name_var]]`", {
   expect_error(plot_doseprop(data_sad_nca, metrics = c("auc")),
                regexp = "`metrics` must be levels of variable `metric_name_var`")
+})
+
+test_that("Error if `metrics` contains duplicate values", {
+  expect_error(df_doseprop(data_sad_nca, metrics = c("cmax", "cmax")),
+               regexp = "duplicate", class = "pmxhelpr_error_bad_arg")
+  expect_error(plot_doseprop(data_sad_nca, metrics = c("cmax", "cmax")),
+               regexp = "duplicate", class = "pmxhelpr_error_bad_arg")
 })
 
 test_that("Error if variable specified in `metric_name_var` is not in `data`", {
@@ -367,7 +373,7 @@ test_that("summary.doseprop_stats() runs and writes a per-metric line", {
   out <- capture.output(summary(stats))
   expect_true(any(grepl("<doseprop_stats>", out, fixed = TRUE)))
   expect_true(any(grepl("per-metric:", out, fixed = TRUE)))
-  expect_true(any(grepl("Dose-proportional", out, fixed = TRUE)))
+  expect_true(any(grepl("dose-proportional", out, ignore.case = TRUE)))
 })
 
 test_that("doseprop_stats print/summary output is stable (snapshot)", {
@@ -410,7 +416,7 @@ test_that("plot_build_doseprop facet limits are full log10 decades with 2% paddi
 # style_plot() must fill the per-series fixed aesthetics on series_layer-tagged,
 # non-data-mapped role layers from the style_doseprop() preset maps. A ggstylekit
 # regression (fixed in 0.2.x) silently reverted these to ggplot2 geom defaults;
-# for the linear trend line that meant the line colour flipped to ggplot2's
+# for the linear trend line that meant the line color flipped to ggplot2's
 # geom_smooth default (#3366FF). Expected values mirror R/style_presets.R.
 test_that("plot_doseprop fills role-keyed fixed aesthetics from style_doseprop()", {
   sd <- style_doseprop()
@@ -442,6 +448,14 @@ test_that("plot_build_doseprop takes its facet layout from the style", {
   expect_false(p_style$facet$params$free$x)
   expect_false(p_style$facet$params$free$y)
   expect_equal(p_style$facet$params$ncol, 1)
+})
+
+test_that("restyle_plot() changes the per-metric facet layout", {
+  stats <- df_doseprop(data_sad_nca, metrics = c("aucinf.obs", "cmax"))
+  r <- restyle_plot(plot_build_doseprop(stats), facet_ncol = 1)
+  expect_equal(r$facet$params$ncol, 1)
+  expect_true(r$facet$params$free$y)   # builder default kept
+  expect_equal(ggplot2::ggplot_build(r)$layout$layout$COL, c(1L, 1L))
 })
 
 test_that("plot_doseprop() rejects a non-logical se", {
@@ -485,4 +499,15 @@ test_that("a sub-proportional power is labeled less than dose-proportional", {
   expect_lt(s$UCL, 1)
   expect_false(s$Proportional)
   expect_equal(s$Interpretation, "Less than dose-proportional")
+})
+
+test_that("doseprop panels follow the metrics order", {
+  panel_metrics <- function(p) {
+    lay <- ggplot2::ggplot_build(p)$layout$layout
+    sub("\n.*", "", as.character(lay$label[order(lay$PANEL)]))
+  }
+  m <- c("cmax", "aucinf.obs")
+  expect_equal(panel_metrics(plot_doseprop(data_sad_nca, metrics = m)), m)
+  expect_equal(panel_metrics(plot_doseprop(df_doseprop(data_sad_nca, metrics = m))), m)
+  expect_equal(panel_metrics(plot_doseprop(data_sad_nca, metrics = rev(m))), rev(m))
 })

@@ -38,11 +38,11 @@
 #' @param data Input data.frame. One row per covariate scenario per
 #'    replicate, with exposure metrics as columns.
 #' @param metric_vars Character vector naming the exposure metric columns in
-#'    `data` (e.g. `c("CMAX", "AUC")`). Must be numeric columns.
+#'    `data` (e.g., `c("CMAX", "AUC")`). Must be numeric columns.
 #' @param cov_vars Character vector naming the covariate columns in `data`
-#'    that define the scenarios (e.g. `c("FOOD", "WTBL")`).
+#'    that define the scenarios (e.g., `c("FOOD", "WTBL")`).
 #' @param cov_val_ref Named vector giving the reference-scenario value of
-#'    every `cov_vars` column (e.g. `c(FOOD = 0, WTBL = 70)`). Not to be
+#'    every `cov_vars` column (e.g., `c(FOOD = 0, WTBL = 70)`). Not to be
 #'    confused with `cov_level_ref` in [df_forest()], which holds display
 #'    labels rather than source values.
 #' @param rep_var Column in `data` identifying the replicate.

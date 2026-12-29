@@ -27,18 +27,16 @@ library(withr, warn.conflicts =  FALSE)
 library(patchwork, warn.conflicts = FALSE)
 ```
 
-The continuous-range VPC plots in this vignette share a common axes / labels layer (time on x with breaks every 24 hours, concentration on a log10 y-axis). Defining a single list object lets each plot reuse it with `+ vpc_scales_labs`; pcVPC views override the y label with `+ labs(y = ...)` afterwards. The censored-range VPCs use a parallel `vpc_cens_scales_labs` for the BLQ-proportion plots.
+The continuous-range VPC plots in this vignette share a common axes / labels layer (concentration on a log10 y-axis; the time axis already breaks every 24 hours by default, through `time_unit = "hours"`). Defining a single list object lets each plot reuse it with `+ vpc_scales_labs`; pcVPC views override the y label with `+ labs(y = ...)` afterwards. The censored-range VPCs use a parallel `vpc_cens_scales_labs` for the BLQ-proportion plots.
 
 ```{r vpc-scales-labs}
 vpc_scales_labs <- list(
   labs(x = "Time (hours)", y = "Concentration (ng/mL)"),
-  scale_x_continuous(breaks = seq(0, 168, 24)),
   scale_y_log10(guide = "axis_logticks")
 )
 
 vpc_cens_scales_labs <- list(
-  labs(x = "Time (hours)", y = "Proportion BLQ"),
-  scale_x_continuous(breaks = seq(0, 168, 24))
+  labs(x = "Time (hours)", y = "Proportion BLQ")
 )
 ```
 
@@ -242,6 +240,32 @@ simout <- df_mrgsim_replicate(data = data_sad_pk,
 glimpse(simout)
 ```
 
+## Including parameter uncertainty
+
+By default every replicate runs the model's own parameter values, so only the random effects and residual error vary between replicates. To include parameter uncertainty, pass `params`: a data.frame with one row of parameter values per replicate, such as the bootstrapped parameter estimates. Row `i` sets the parameters of replicate `i`, so `replicates` can be omitted. Each replicate's `PRED` is simulated with its own parameters.
+
+The draws below are made up around the model's typical values to show the shape of `params`; in practice they come from the estimation.
+
+```{r df_mrgsim_replicate-params, fig.height=4, fig.width=6, message=FALSE, warning=FALSE}
+params <- withr::with_seed(1, data.frame(
+  TVCL = rlnorm(100, log(20), 0.15),
+  TVVC = rlnorm(100, log(35.7), 0.15)
+))
+
+simout_ppc <- df_mrgsim_replicate(data = data_sad_pk,
+                                  model = model,
+                                  params = params,
+                                  dv_var = ODV,
+                                  carry_out = c("DOSE", "FOOD", "BLQ", "LLOQ"))
+
+plot_vpc_cont(simout_ppc) +
+  vpc_scales_labs
+```
+
+Prediction correction is not appropriate with parameter uncertainty, since each replicate has its own population prediction. `df_vpcstats()` returns the `pc_*` statistics as `NA` for this output, and `pcvpc = TRUE` is an error: plot the standard VPC.
+
+`params` columns must be parameters of the model (`mrgsolve::param(model)`) and must not also be columns of `data`: `data_sad_pk` carries `DOSE` and `FOOD`, which mrgsolve would use instead of a `params` value, so passing them in `params` is an error.
+
 ## Additional arguments passed to `mrgsim_df()`
 
 Any other `mrgsim_df()` argument can be passed via `...`. One useful argument is `obsonly = TRUE`, which removes dose records from the simulation output to reduce file size.
@@ -300,16 +324,16 @@ glimpse(vpcstats_ntime_dose_food$stats)
 
 A helpful informational message prints to let us know that the `loq` argument was automatically inherited from our input dataset passed to `data` since it contained a variable named `LLOQ`.
 
-`df_vpcstats()` always emits **both** standard-VPC and prediction-corrected (pcVPC) summary statistics in a single call. The standard-flavor columns are unprefixed; the prediction-corrected counterparts carry a `pc_` prefix. Selecting which view to render is a plot-time decision via `plot_vpc_cont(out, pcvpc = TRUE/FALSE)`.
+`df_vpcstats()` always emits **both** standard-VPC and prediction-corrected (pcVPC) summary statistics in a single call. The standard-VPC columns are unprefixed; the prediction-corrected counterparts carry a `pc_` prefix. Selecting which view to render is a plot-time decision via `plot_vpc_cont(out, pcvpc = TRUE/FALSE)`.
 
 The `stats` element contains the following summary statistics:
 
   + `obs_n / obs_n_blq / obs_prop_blq`: count of observations (EVID = 0) in each bin, count of BLQ-encoded observations (MDV=1, OBSDV<loq, is.na(OBSDV)), and the BLQ proportion. Single (not duplicated under `pc_*`) — these are row counts, unaffected by prediction-correction.
-  + `sim_low_low / sim_low_med / sim_low_hi`: standard-flavor quantiles of the lower `pi` quantile (`pi_low`) across replicates. Suffix `_low/_med/_hi` refers to the lower/upper `ci` bound and the median.
-  + `sim_med_low / sim_med_med / sim_med_hi`: standard-flavor quantiles of the simulated median across replicates.
-  + `sim_hi_low / sim_hi_med / sim_hi_hi`: standard-flavor quantiles of the upper `pi` quantile (`pi_hi`) across replicates.
-  + `obs_low / obs_med / obs_hi`: standard-flavor observed quantiles in each bin.
-  + `sim_prop_blq_low / sim_prop_blq_med / sim_prop_blq_hi`: standard-flavor quantiles of the proportion of simulated data < `loq` across replicates. Std-only — LOQ has no meaning on the prediction-corrected scale, so the pc flavor does not emit a `pc_sim_prop_blq_*` set.
+  + `sim_low_low / sim_low_med / sim_low_hi`: standard-VPC quantiles of the lower `pi` quantile (`pi_low`) across replicates. Suffix `_low/_med/_hi` refers to the lower/upper `ci` bound and the median.
+  + `sim_med_low / sim_med_med / sim_med_hi`: standard-VPC quantiles of the simulated median across replicates.
+  + `sim_hi_low / sim_hi_med / sim_hi_hi`: standard-VPC quantiles of the upper `pi` quantile (`pi_hi`) across replicates.
+  + `obs_low / obs_med / obs_hi`: standard-VPC observed quantiles in each bin.
+  + `sim_prop_blq_low / sim_prop_blq_med / sim_prop_blq_hi`: standard-VPC quantiles of the proportion of simulated data < `loq` across replicates. Std-only — LOQ has no meaning on the prediction-corrected scale, so the pcVPC does not emit a `pc_sim_prop_blq_*` set.
   + `pc_obs_low/med/hi`, `pc_sim_low_low/med/hi`, `pc_sim_med_low/med/hi`, `pc_sim_hi_low/med/hi`: prediction-corrected counterparts of the standard observed and simulated quantile groups.
   + `ci`: confidence interval width (run config; constant within result).
   + `pi_low / pi_hi`: lower and upper prediction-interval probabilities (run config; constant within result).
@@ -347,6 +371,13 @@ anti_join(vpcstats_ntime_dose_food$stats, vpcstats_ntime_dose_food_drop$stats) %
 Prediction-correction is applied internally as part of every `df_vpcstats()` call; therefore, the prediction-corrected columns (`pc_*`) appear alongside the standard columns in the output. 
 
 The prediction-correction pipeline censors both observed and simulated values at the `loq` prior to prediction-correction (when `loq` is known) and then calculates quantile summary statistics on the continuous, quantifiable range. If `loq` is unknown, missing observations (`MDV == 1`) are excluded from quantile summary statistics for both the observed and simulated data.
+
+Prediction-correction assumes the observed values, simulated values, and `PRED` are on their natural scale. For a model fit to a log-transformed dependent variable, back-transform all three before computing the statistics, give `loq` in the same back-transformed units, and use a log axis to view the result on the log scale.
+
+```{r df-vpcstats-pc-logdv, eval=FALSE}
+simout_natural <- mutate(simout_logdv, across(c(OBSDV, SIMDV, PRED), exp))
+vpcstats <- df_vpcstats(data = simout_natural)
+```
 
 ```{r df-vpcstats-pc-part, warning=FALSE}
 vpcstats_ntime_part <- df_vpcstats(
@@ -389,7 +420,7 @@ is_vpc_stats(vpcstats_ntime_dose_food$stats)  # FALSE -- that's the inner data.f
 
 `pmxhelpr` contains a function to produce VPC and pcVPC plots for models fit to longitudinal, continuous repeated measures data: `plot_vpc_cont()`
 
-This function is designed around the concept of actual and nominal time variables, with the latter used to bin data together to calculate and display summary statistics across simulation replicates.
+This function is designed around the concept of actual and nominal time variables, with the latter used by default to bin data together to calculate and display summary statistics across simulation replicates (see [Binning by time interval](#binning-by-time-interval) to bin actual time instead).
 
 `plot_vpc_cont` has 1 required argument: `data`, the input simulated dataset for the VPC procedure. Standard VPCs require stratification by dose, and other extrinsic study conditions, for interpretability; therefore, we will also specify `strat_var=DoseFood` to also stratify our plots by this variable.
 
@@ -433,6 +464,23 @@ plot_vpc_cont(
   labs(y = "Pred-corrected Conc. (ng/mL)")
 ```
 
+`strat_var` also takes two variables, as `c(FOOD, DOSE)` or
+`c("FOOD", "DOSE")`. Statistics are computed for each combination, and each
+panel strip names both variables. When every combination has data, the
+panels form a grid with the first variable as rows and the second as columns.
+This study tested food at 100 mg only, so most dose and food combinations are
+empty; instead of a grid with blank cells, the panels wrap over the six
+combinations that exist. Free y scales keep the low doses readable.
+
+```{r plot-vpc-food-dose, fig.height=5, fig.width=8, message=FALSE, warning=FALSE}
+plot_vpc_cont(
+  data = simout,
+  strat_var = c(FOOD, DOSE),
+  style = style_vpc(facet_scales = "free_y")
+) +
+  vpc_scales_labs
+```
+
 *NOTE* Because `plot_vpc_cont` performs BOTH the summary statistic calculation and the plotting, one cannot simply add a `facet_wrap` layer with the stratification after calling `plot_vpc_cont`. This will result in the binned observed quantiles and simulated intervals plotted reflecting the unstratified data across all conditions with only the observed points stratified.
 
 Simulated and observed intervals in the plot below are *INCORRECT* and reflect the full dataset, not the `DoseFood` stratification. Only the observed points are correctly stratified, as they are added to the final plot layer. The warning printed above the plot is emitted by the `+.pmx_vpc_plot` method as the `facet_wrap()` layer is added.
@@ -445,11 +493,63 @@ plot_vpc_cont(
   vpc_scales_labs
 ```
 
+## Binning by time interval
+
+When nominal times are unavailable, or sampling times are too scattered for each nominal time to hold enough observations, bin by time interval instead with `bin_breaks`. Actual time is cut into intervals `[a, b)` 
+(the last one closed), and each bin's statistics are plotted at the median time of its records. The observed 
+points stay at their actual times. For data without a nominal time column, pass `ntime_var = TIME`.
+
+`bin_breaks` takes either a numeric vector of breaks or a binning function. A 
+numeric vector applies to every stratum, and records outside it are dropped with a warning.
+
+```{r plot-vpc-bin-breaks, fig.height=4, fig.width=6, message=FALSE, warning=FALSE}
+plot_vpc_cont(
+  data = simout,
+  pcvpc = TRUE,
+  bin_breaks = c(0, 1, 2, 4, 8, 16, 36, 60, 108, 170)
+) +
+  vpc_scales_labs +
+  labs(y = "Pred-corrected Conc. (ng/mL)")
+```
+
+Binning functions are exported to derive breaks from the observed times.
+
+  + `bins_kmeans()` returns k-means bins, on log time with `log_time = TRUE`
+  + `bins_quantile()` returns equal count bins
+  + `bins_equal()` returns equal width bins 
+  
+With `strat_var`, the function runs on each stratum's times, so the bins can differ by stratum. Outer breaks are widened so no records are dropped.
+
+For PK sampling, which is dense early and sparse late, clustering on log time keeps the absorption phase from collapsing into one bin.
+
+```{r plot-vpc-bins-kmeans, fig.height=4, fig.width=6, message=FALSE, warning=FALSE}
+vpc_bins_food <- df_vpcstats(
+  data = mutate(simout, FoodStatus = ifelse(FOOD == 1, "Fed", "Fasted")),
+  strat_var = FoodStatus,
+  bin_breaks = bins_kmeans(12, log_time = TRUE)
+)
+
+plot_vpc_cont(vpc_bins_food, pcvpc = TRUE) +
+  vpc_scales_labs +
+  labs(y = "Pred-corrected Conc. (ng/mL)")
+```
+
+With interval bins, `bin_style = "rect"` draws each bin's simulated intervals as shaded rectangles spanning the interval, instead of ribbons joining the bin positions. The observed and simulated lines are still drawn through the bin positions (the median time of each bin's records), with a point at each to show where the line lands within its rectangle.
+
+```{r plot-vpc-bins-rect, fig.height=4, fig.width=6, message=FALSE, warning=FALSE}
+plot_vpc_cont(vpc_bins_food, pcvpc = TRUE, bin_style = "rect") +
+  vpc_scales_labs +
+  labs(y = "Pred-corrected Conc. (ng/mL)")
+```
+
+The breaks used are recorded in `config$bin_breaks`, and the `stats` carry each 
+bin's edges as `BIN_LOW` and `BIN_HI` alongside its position `BIN_MID`.
+
 ## Dropping small sample bins
 
 There may be nominal time bins that contain only a small number of observations that skew the simulated intervals. `plot_vpc_cont()` includes the argument `min_bin_count`, which filters out exact bins with fewer quantifiable observations than the minimum set by this argument. The default (`min_bin_count = 0`) retains all bins; `min_bin_count = 1` drops bins in which every observation is BLQ. Importantly, the observed data points in these small bins are *still plotted*; however, they do not influence the calculation of summary statistics or summary plot elements (shaded intervals, lines). This provides the greatest fidelity to the data visualized without introducing visual artifacts due to small sample timepoints.
 
-When setting `min_bin_count = 10`, summary statistics are dropped for the bins with fewer than 10 quantifiable observations (0, 120, 144, and 168 h here; only 120 h, with 4, changes visibly, since the others have none); the observations themselves are still plotted.
+When setting `min_bin_count = 10`, summary statistics are dropped for the bins with fewer than 10 quantifiable observations (0, 120, 144, and 168 h here; only 120 h, with 6, changes visibly, since the others have none); the observations themselves are still plotted.
 
 ```{r plot-vpc-min-bin-count, fig.height=4, fig.width=6, message=FALSE, warning=FALSE}
 plot_vpc_cont(
@@ -648,7 +748,7 @@ plot_vpc_cont(
 
 ## Building plots from a `vpc_stats` object directly
 
-For downstream code or custom workflows that produce a `vpc_stats`-shaped object outside `df_vpcstats()` (e.g. external preprocessing, snapshot fixtures), `plot_build_vpc()` is exported as the public renderer. It is the same engine that `plot_vpc_cont()` uses internally and accepts the same plot-only arguments (`min_bin_count`, `show_rep`, `shown`, `style`, `pcvpc`). Stratification comes from the container's `$config` slot (stratify in `df_vpcstats()`); `loq` inherits from `$config` unless passed explicitly.
+For downstream code or custom workflows that produce a `vpc_stats`-shaped object outside `df_vpcstats()` (e.g., external preprocessing, snapshot fixtures), `plot_build_vpc()` is exported as the public renderer. It is the same engine that `plot_vpc_cont()` uses internally and accepts the same plot-only arguments (`min_bin_count`, `show_rep`, `shown`, `style`, `pcvpc`). Stratification comes from the container's `$config` slot (stratify in `df_vpcstats()`); `loq` inherits from `$config` unless passed explicitly.
 
 ```{r plot-build-vpc-direct, fig.height=4, fig.width=6, warning=FALSE}
 plot_build_vpc(out, pcvpc = FALSE) + vpc_scales_labs
@@ -665,7 +765,7 @@ The default aesthetics for VPC plots are controlled via `style_vpc()`. See the [
 style_vpc()
 ```
 
-We can define an alternative style using a blue / grey color schema. VPC roles are keyed in the per-series maps: line/point colors in `colors` and ribbon fills in `fill`.
+We can define an alternative style using a blue / gray color schema. VPC roles are keyed in the per-series maps: line/point colors in `colors` and ribbon fills in `fill`.
 
 ```{r vpc-new-style}
 vpc_new_style <- style_vpc(
@@ -694,7 +794,7 @@ vpc2
 
 Because `plot_vpc_cont()` returns a `ggplot2` object, the y-axis can be transformed to log10 scale by adding `scale_y_log10()` as a layer. This approach avoids any data transformation prior to calculating summary statistics, ensuring all quantile calculations are performed on the original scale.
 
-Similarly, the axis labels can be controlled with `labs` and the x-axis breaks can be set to more reasonable values for time units using `scale_x_continuous()`.
+Similarly, the axis labels can be controlled with `labs`. The x-axis breaks fall on natural steps of the time unit (every 24 hours here); set `time_unit` (e.g., `time_unit = "days"`) when time is not in hours, or set other breaks with the style's `xbreaks` (e.g., `style = style_vpc(xbreaks = c(0, 24, 72, 168))`) or by adding `scale_x_continuous()`.
 
 
 # VPC Plots with `plot_vpc_cens()`

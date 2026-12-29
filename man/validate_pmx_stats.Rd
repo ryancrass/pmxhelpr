@@ -57,14 +57,15 @@ validate_pmx_stats(
 \description{
 Checks that \code{x} is a well-formed \code{pmx_stats} container and returns it
 invisibly, or aborts with an error of class \code{pmxhelpr_error_bad_stats}
-naming what is wrong. Use it after editing a container (e.g. \code{x$stats}) or
+naming what is wrong. Use it after editing a container (e.g., \code{x$stats}) or
 building one by hand with \code{\link[=pmx_stats]{pmx_stats()}}; \code{\link[=is_pmx_stats]{is_pmx_stats()}} with
 \code{strict = TRUE} runs the same checks but returns \code{TRUE}/\code{FALSE}.
 
 The generic dispatches on the container class:
 \itemize{
 \item \code{vpc_stats}: the bin, count and quantile columns of \code{stats}; the
-\code{OBSDV}/\code{PC_OBSDV}/\code{TIME} columns of \code{obs}; the \code{n_replicates}, \code{ci},
+\code{OBSDV}/\code{PC_OBSDV}/\code{TIME}/\code{BIN_MID} columns of \code{obs}; any \code{strat_var}
+columns in both \code{stats} and \code{obs}; the \code{n_replicates}, \code{ci},
 \code{pi}, \code{loq} and \code{strat_var} config keys; and the \verb{sim_prop_blq_*}
 columns when \code{config$loq} is set.
 \item \code{doseprop_stats}: the power-model columns of \code{stats}, an \code{obs} frame

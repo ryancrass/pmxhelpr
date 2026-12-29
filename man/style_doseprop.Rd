@@ -10,10 +10,10 @@ style_doseprop(...)
 \item{...}{Fields passed to \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}}, overriding the
 preset defaults; call the preset with no arguments to view them. Per-series maps merge entry-wise onto the defaults; all
 other fields replace their default wholesale.
-A per-series map may instead be a palette \verb{function(n)} (e.g.
+A per-series map may instead be a palette \verb{function(n)} (e.g.,
 \code{function(n) grDevices::hcl.colors(n, "Viridis")}), which \code{ggstylekit} calls
-with the number of mapped groups; a palette has no entries to merge, so it
-replaces the default map.}
+with the number of mapped groups; the preset's named entries (e.g., role
+colors) stay pinned and every other group draws from the palette.}
 }
 \value{
 A \code{ggstylekit_style_spec} object.
@@ -23,7 +23,8 @@ Default \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}} for \code{
 \code{obs_point}, \code{linear}. The builder draws the log-log axes and the
 per-metric facet itself, so the \code{logx}, \code{logy}, and \code{facet} fields are
 ignored; the facet layout fields \code{facet_scales} (default \code{"free"}),
-\code{facet_nrow}, and \code{facet_ncol} are honored.
+\code{facet_nrow}, and \code{facet_ncol} are honored, and \code{\link[=restyle_plot]{restyle_plot()}} can
+change them later.
 }
 \details{
 Like every pmxhelpr preset, it places legend titles above the keys

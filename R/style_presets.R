@@ -18,7 +18,7 @@
 #' plot roles: `obs_point`, `obs_line` (spaghetti), `cent_point`, `cent_line`,
 #' `cent_errorbar`, `ref_line`, `loq_line`.
 #'
-#' The error bar cap width is the `errorbar_width` field (e.g.
+#' The error bar cap width is the `errorbar_width` field (e.g.,
 #' `style_dvtime(errorbar_width = 10)`, in x-axis units). The preset leaves it
 #' unset, and [plot_dvtime()] then defaults it to 2.5% of the maximum nominal
 #' time so the caps scale with the time axis.
@@ -30,12 +30,12 @@
 #' @param ... Fields passed to [ggstylekit::style_spec()], overriding the
 #'   preset defaults; call the preset with no arguments to view them. Per-series maps (`colors`, `fill`, `shapes`, `sizes`,
 #'   `linetypes`, `linewidths`, `alphas`) merge entry-wise onto the defaults, so
-#'   setting one role leaves the others unchanged (e.g. `shapes = c(obs_point =
-#'   16)`); all other fields replace their default wholesale (e.g. `title = "..."`).
-#'   A per-series map may instead be a palette `function(n)` (e.g.
+#'   setting one role leaves the others unchanged (e.g., `shapes = c(obs_point =
+#'   16)`); all other fields replace their default wholesale (e.g., `title = "..."`).
+#'   A per-series map may instead be a palette `function(n)` (e.g.,
 #'   `function(n) grDevices::hcl.colors(n, "Viridis")`), which `ggstylekit` calls
-#'   with the number of mapped groups; a palette has no entries to merge, so it
-#'   replaces the default map.
+#'   with the number of mapped groups; the preset's named entries (e.g., role
+#'   colors) stay pinned and every other group draws from the palette.
 #'
 #' @family exploratory analysis
 #' @return A `ggstylekit_style_spec` object.
@@ -65,10 +65,10 @@ style_dvtime <- function(...) {
 #' Population overlay GOF plot style (`plot_gof`)
 #'
 #' Default [ggstylekit::style_spec()] for [plot_gof()]. The DV/PRED/IPRED (and
-#' OBS) overlays are colour-mapped by label via the `colors` map; the remaining
+#' OBS) overlays are color-mapped by label via the `colors` map; the remaining
 #' fixed aesthetics use the role series names as in [style_dvtime()].
 #'
-#' The error bar cap width is the `errorbar_width` field (e.g.
+#' The error bar cap width is the `errorbar_width` field (e.g.,
 #' `style_gof(errorbar_width = 10)`, in x-axis units). The preset leaves it
 #' unset, and [plot_gof()] then defaults it to 2.5% of the maximum nominal time.
 #'
@@ -77,13 +77,14 @@ style_dvtime <- function(...) {
 #' theme.
 #'
 #' @param ... Fields passed to [ggstylekit::style_spec()], overriding the
-#'   preset defaults; call the preset with no arguments to view them. Per-series maps merge entry-wise (e.g. `colors = c(DV =
+#'   preset defaults; call the preset with no arguments to view them. Per-series maps merge entry-wise (e.g., `colors = c(DV =
 #'   "black")` leaves the other overlay colors unchanged); all other fields
 #'   replace their default wholesale.
-#'   A per-series map may instead be a palette `function(n)` (e.g.
+#'   A per-series map may instead be a palette `function(n)` (e.g.,
 #'   `function(n) grDevices::hcl.colors(n, "Viridis")`), which `ggstylekit` calls
-#'   with the number of mapped groups; a palette has no entries to merge, so it
-#'   replaces the default map.
+#'   with the number of mapped groups. A palette in `colors` replaces the
+#'   `OBS`/`DV`/`PRED`/`IPRED` colors; in the other maps the preset's named
+#'   entries stay pinned and every other group draws from the palette.
 #'
 #' @family goodness-of-fit
 #' @return A `ggstylekit_style_spec` object.
@@ -106,7 +107,8 @@ style_gof <- function(...) {
     legend.title.position = "top",
     theme      = pmx_house_theme()
   )
-  build_style(defaults, list(...))
+  ## The colors defaults are series levels, not roles: a palette replaces them.
+  build_style(defaults, list(...), level_maps = "colors")
 }
 
 
@@ -124,10 +126,10 @@ style_gof <- function(...) {
 #' @param ... Fields passed to [ggstylekit::style_spec()], overriding the
 #'   preset defaults; call the preset with no arguments to view them. Per-series maps merge entry-wise onto the defaults; all
 #'   other fields replace their default wholesale.
-#'   A per-series map may instead be a palette `function(n)` (e.g.
+#'   A per-series map may instead be a palette `function(n)` (e.g.,
 #'   `function(n) grDevices::hcl.colors(n, "Viridis")`), which `ggstylekit` calls
-#'   with the number of mapped groups; a palette has no entries to merge, so it
-#'   replaces the default map.
+#'   with the number of mapped groups; the preset's named entries (e.g., role
+#'   colors) stay pinned and every other group draws from the palette.
 #'
 #' @family exploratory analysis
 #' @return A `ggstylekit_style_spec` object.
@@ -159,7 +161,8 @@ style_dvconc <- function(...) {
 #' `obs_point`, `linear`. The builder draws the log-log axes and the
 #' per-metric facet itself, so the `logx`, `logy`, and `facet` fields are
 #' ignored; the facet layout fields `facet_scales` (default `"free"`),
-#' `facet_nrow`, and `facet_ncol` are honored.
+#' `facet_nrow`, and `facet_ncol` are honored, and [restyle_plot()] can
+#' change them later.
 #'
 #' Like every pmxhelpr preset, it places legend titles above the keys
 #' (`legend.title.position = "top"`) and applies the house `theme_bw()`-derived
@@ -168,10 +171,10 @@ style_dvconc <- function(...) {
 #' @param ... Fields passed to [ggstylekit::style_spec()], overriding the
 #'   preset defaults; call the preset with no arguments to view them. Per-series maps merge entry-wise onto the defaults; all
 #'   other fields replace their default wholesale.
-#'   A per-series map may instead be a palette `function(n)` (e.g.
+#'   A per-series map may instead be a palette `function(n)` (e.g.,
 #'   `function(n) grDevices::hcl.colors(n, "Viridis")`), which `ggstylekit` calls
-#'   with the number of mapped groups; a palette has no entries to merge, so it
-#'   replaces the default map.
+#'   with the number of mapped groups; the preset's named entries (e.g., role
+#'   colors) stay pinned and every other group draws from the palette.
 #'
 #' @family dose proportionality
 #' @return A `ggstylekit_style_spec` object.
@@ -206,12 +209,14 @@ style_doseprop <- function(...) {
 #' `sim_median_ci`, filled from `fill`/`alphas`) from these maps, and
 #' [restyle_plot()] / [reveal()] can change them afterwards. The `loq_line`
 #' role styles the LLOQ reference line. On a censored VPC the observed points
-#' take the `obs_median_line` colour, so they match the observed line.
+#' take the `obs_median_line` color, so they match the observed line.
 #'
 #' Stratification facets are built by the VPC plotting functions from
-#' `strat_var` (not by `style_plot()`), but the `facet_scales`, `facet_nrow`,
-#' and `facet_ncol` fields are honored; `facet` is ignored when `strat_var` is
-#' supplied.
+#' `strat_var` (not by `style_plot()`): a wrap for one variable; for two, a
+#' rows x cols grid, or a wrap over the observed combinations when some have
+#' no data. `facet_scales` is honored on every layout, and `facet_nrow` and
+#' `facet_ncol` on the wraps; [restyle_plot()] can change them later. `facet`
+#' is ignored when `strat_var` is supplied.
 #'
 #' Like every pmxhelpr preset, it places legend titles above the keys
 #' (`legend.title.position = "top"`) and applies the house `theme_bw()`-derived
@@ -220,10 +225,10 @@ style_doseprop <- function(...) {
 #' @param ... Fields passed to [ggstylekit::style_spec()], overriding the
 #'   preset defaults; call the preset with no arguments to view them. Per-series maps merge entry-wise onto the defaults; all
 #'   other fields replace their default wholesale.
-#'   A per-series map may instead be a palette `function(n)` (e.g.
+#'   A per-series map may instead be a palette `function(n)` (e.g.,
 #'   `function(n) grDevices::hcl.colors(n, "Viridis")`), which `ggstylekit` calls
-#'   with the number of mapped groups; a palette has no entries to merge, so it
-#'   replaces the default map.
+#'   with the number of mapped groups; the preset's named entries (e.g., role
+#'   colors) stay pinned and every other group draws from the palette.
 #'
 #' @family vpc
 #' @return A `ggstylekit_style_spec` object.
@@ -267,15 +272,15 @@ style_vpc <- function(...) {
 #' and `alpha` come from the `fill` / `alphas` maps).
 #'
 #' Per-covariate coloring is opt-in through the same `colors` map: add entries
-#' keyed by covariate name (the values of the `cov_name_var` column, e.g.
+#' keyed by covariate name (the values of the `cov_name_var` column, e.g.,
 #' `colors = c(FOOD = "darkgreen", WTBL = "darkblue")`). When at least one
 #' covariate present in the plotted data has an entry, the builder maps point
 #' and error bar color to the covariate (facet) and suppresses the legend,
 #' since the facet strips already label each covariate. Covariates without an
-#' entry take colours from the house palette, as for `col_var` in
-#' [plot_dvtime()]. The `point`, `errorbar`, and `ref_point` role colours are
-#' then replaced by the covariate colour; the reference panel keeps
-#' the `ref_point` colour unless `colors` names it. `ref_line` is unaffected.
+#' entry take colors from the house palette, as for `col_var` in
+#' [plot_dvtime()]. The `point`, `errorbar`, and `ref_point` role colors are
+#' then replaced by the covariate color; the reference panel keeps
+#' the `ref_point` color unless `colors` names it. `ref_line` is unaffected.
 #'
 #' The builder draws the covariate row facet itself (`facet_grid(rows =
 #' cov_name, switch = "y")`), so the `facet*` fields are ignored. It labels
@@ -290,18 +295,17 @@ style_vpc <- function(...) {
 #' `logx = TRUE` for a log x-axis.
 #'
 #' Intervals are drawn as uncapped lines. Set the `errorbar_width` field to
-#' draw capped error bars instead; it is the cap height in row heights (e.g.
+#' draw capped error bars instead; it is the cap height in row heights (e.g.,
 #' `style_forest(errorbar_width = 0.3)`, where 1 spans a full row). The
 #' preset leaves it unset, which the builder back-fills to 0 (no cap).
 #'
 #' @param ... Fields passed to [ggstylekit::style_spec()], overriding the
-#'   preset defaults; call the preset with no arguments to view them. Per-series maps merge entry-wise onto the defaults (e.g.
+#'   preset defaults; call the preset with no arguments to view them. Per-series maps merge entry-wise onto the defaults (e.g.,
 #'   `shapes = c(point = 18)` leaves the other roles unchanged; `colors =
 #'   c(FOOD = "red")` adds a covariate color while keeping the role colors);
 #'   all other fields replace their default wholesale. A palette
-#'   `function(n)` in `colors` colours every covariate (called with the
-#'   number of covariates); it replaces the role entries, which then fall back
-#'   to the ggplot2 defaults.
+#'   `function(n)` in `colors` colors every covariate (called with the
+#'   number of covariates); the role colors stay pinned.
 #'
 #' @seealso [style_forest_pmforest()], [style_forest_coveffectsplot()], [style_forest_pmxforest()],
 #'   and [style_forest_pumas()] for the looks of the `pmforest`, `coveffectsplot`,
@@ -344,9 +348,9 @@ style_forest <- function(...) {
 #' [plot_build_forest()] that reproduces the default look of Metrum Research
 #' Group's [pmforest](https://github.com/metrumresearchgroup/pmforest/)
 #' package: black-outlined filled diamonds (shape 23, size 3.5) and uncapped
-#' interval lines coloured per covariate with the ggplot2 default hue
+#' interval lines colored per covariate with the ggplot2 default hue
 #' palette, a dot-dash reference line, a `grey35` equivalence band at alpha
-#' 0.2, and a `theme_bw()` panel with grey major vertical gridlines, ~9.9 pt
+#' 0.2, and a `theme_bw()` panel with gray major vertical gridlines, ~9.9 pt
 #' text, a ~7.9 pt estimate column, and no legend.
 #'
 #' Series roles are those of [style_forest()]. The plot keeps the
@@ -358,14 +362,13 @@ style_forest <- function(...) {
 #'
 #' @param ... Fields passed to [ggstylekit::style_spec()], overriding the
 #'   preset defaults; call the preset with no arguments to view them.
-#'   Per-series maps merge entry-wise onto the defaults (e.g. `sizes =
-#'   c(point = 3)`). The default `colors` is a hue palette `function(n)`, so
-#'   passing `colors` replaces it wholesale: a different palette function, or
-#'   entries keyed by covariate name (covariates without an entry take the
-#'   house palette). A `colors` naming only roles (e.g. `c(point = "red")`)
-#'   turns covariate coloring off, with a warning. The point fill follows the
-#'   covariate colour while the
-#'   point shape is a fill shape (21-25); the `point` colour is the outline.
+#'   Per-series maps merge entry-wise onto the defaults (e.g., `sizes =
+#'   c(point = 3)`). The default `colors` is a hue palette `function(n)`: a
+#'   named `colors` pins its entries on that palette (e.g., `c(FOOD = "red")`
+#'   colors one covariate, `c(point = "red")` one role) and the palette
+#'   colors the other covariates; a palette function replaces it. The point
+#'   fill follows the covariate color while the point shape is a fill shape
+#'   (21-25); the `point` color is the outline.
 #'
 #' @family forest plot
 #' @return A `ggstylekit_style_spec` object.
@@ -400,9 +403,7 @@ style_forest_pmforest <- function(...) {
       )
     )
   )
-  overrides <- list(...)
-  warn_forest_palette_dropped(overrides$colors, "style_forest_pmforest")
-  build_style(defaults, overrides)
+  build_style(defaults, list(...))
 }
 
 
@@ -413,9 +414,9 @@ style_forest_pmforest <- function(...) {
 #' `forest_plot()` function of the
 #' [coveffectsplot](https://github.com/smouksassi/coveffectsplot/) package:
 #' blue points (shape 16, size 4) on thick blue interval lines, blue
-#' reference points, a thick dashed black reference line, a grey
-#' equivalence band at alpha 80/255, grey major gridlines on both axes,
-#' grey-filled covariate strips placed between the level labels and the
+#' reference points, a thick dashed black reference line, a gray
+#' equivalence band at alpha 80/255, gray major gridlines on both axes,
+#' gray-filled covariate strips placed between the level labels and the
 #' panels, separated panels, and a centered estimate column.
 #'
 #' Series roles are those of [style_forest()]. The plot keeps the
@@ -430,7 +431,7 @@ style_forest_pmforest <- function(...) {
 #'
 #' @param ... Fields passed to [ggstylekit::style_spec()], overriding the
 #'   preset defaults; call the preset with no arguments to view them.
-#'   Per-series maps merge entry-wise onto the defaults (e.g. `colors =
+#'   Per-series maps merge entry-wise onto the defaults (e.g., `colors =
 #'   c(point = "darkred")` leaves the other roles blue); `colors` entries
 #'   keyed by covariate name opt into per-covariate coloring as in
 #'   [style_forest()]. All other fields replace their default wholesale.
@@ -446,7 +447,7 @@ style_forest_coveffectsplot <- function(...) {
   defaults <- list(
     colors     = c(point = "blue", errorbar = "blue", ref_point = "blue",
                    ref_line = "black"),
-    # coveffectsplot's "#BEBEBE50": grey (#BEBEBE) with hex alpha 0x50.
+    # coveffectsplot's "#BEBEBE50": gray (#BEBEBE) with hex alpha 0x50.
     fill       = c(ref_band = "grey"),
     shapes     = c(point = 16, ref_point = 16),
     # geom_pointrange(size = 1, fatten = 4) draws a size-4 point.
@@ -491,9 +492,9 @@ style_forest_coveffectsplot <- function(...) {
 #' forest plot of the FREM workflow: black points (shape 16, size 2.5) on
 #' uncapped black interval lines, a thick dotted black reference line, a
 #' `lightgrey` equivalence band at alpha 0.7 (PMXForest's 0.4, raised so the
-#' band stands out from the grey panel), and the ggplot2 default
-#' `theme_grey()` panel (grey background, white gridlines on both axes,
-#' grey strips) that PMXForest inherits.
+#' band stands out from the gray panel), and the ggplot2 default
+#' `theme_grey()` panel (gray background, white gridlines on both axes,
+#' gray strips) that PMXForest inherits.
 #'
 #' Series roles are those of [style_forest()]. The plot keeps the
 #' `plot_forest()` layout, so it differs from PMXForest in that: covariate
@@ -508,7 +509,7 @@ style_forest_coveffectsplot <- function(...) {
 #'
 #' @param ... Fields passed to [ggstylekit::style_spec()], overriding the
 #'   preset defaults; call the preset with no arguments to view them.
-#'   Per-series maps merge entry-wise onto the defaults (e.g. `colors =
+#'   Per-series maps merge entry-wise onto the defaults (e.g., `colors =
 #'   c(point = "navy")` leaves the other roles black); `colors` entries keyed
 #'   by covariate name opt into per-covariate coloring as in
 #'   [style_forest()]. All other fields replace their default wholesale.
@@ -563,8 +564,8 @@ style_forest_pmxforest <- function(...) {
 #' [plot_build_forest()] that reproduces the look of the
 #' `table_forest_plot()` function of Pumas; see the [Pumas forest plot
 #' tutorial](https://tutorials.pumas.ai/html/forest_plots/forest.html):
-#' filled diamonds on thin capped error bars, coloured per covariate from
-#' Makie's default Wong palette, a dashed black reference line, a light grey
+#' filled diamonds on thin capped error bars, colored per covariate from
+#' Makie's default Wong palette, a dashed black reference line, a light gray
 #' equivalence band, and an open panel with no gridlines and only the x-axis
 #' line.
 #'
@@ -577,13 +578,12 @@ style_forest_pmxforest <- function(...) {
 #'
 #' @param ... Fields passed to [ggstylekit::style_spec()], overriding the
 #'   preset defaults; call the preset with no arguments to view them.
-#'   Per-series maps merge entry-wise onto the defaults (e.g. `sizes =
-#'   c(point = 3)`). The default `colors` is a palette `function(n)`, so
-#'   passing `colors` replaces it wholesale: a different palette function,
-#'   or entries keyed by covariate name (covariates without an entry take the
-#'   house palette). A `colors` naming only roles (e.g. `c(point = "red")`)
-#'   turns covariate coloring off, with a warning. `errorbar_width` sets the
-#'   cap height in row heights.
+#'   Per-series maps merge entry-wise onto the defaults (e.g., `sizes =
+#'   c(point = 3)`). The default `colors` is a palette `function(n)`: a
+#'   named `colors` pins its entries on that palette (e.g., `c(FOOD = "red")`
+#'   colors one covariate, `c(point = "red")` one role) and the palette
+#'   colors the other covariates; a palette function replaces it.
+#'   `errorbar_width` sets the cap height in row heights.
 #'
 #' @family forest plot
 #' @return A `ggstylekit_style_spec` object.
@@ -618,32 +618,5 @@ style_forest_pumas <- function(...) {
       axis.ticks.y.left  = ggplot2::element_blank()
     )
   )
-  overrides <- list(...)
-  warn_forest_palette_dropped(overrides$colors, "style_forest_pumas")
-  build_style(defaults, overrides)
-}
-
-
-#' Internal helper: warn when a palette preset loses its covariate coloring
-#'
-#' In [style_forest_pmforest()] and [style_forest_pumas()] the default
-#' `colors` is a palette function, which a named `colors` vector replaces
-#' wholesale. A vector naming only series roles therefore turns
-#' per-covariate coloring off; warn so that is not silent.
-#'
-#' @param colors The user's `colors` override, or `NULL`.
-#' @param preset Name of the calling preset, for the message.
-#' @return `NULL`, invisibly.
-#' @keywords internal
-#' @noRd
-warn_forest_palette_dropped <- function(colors, preset) {
-  roles <- c("point", "errorbar", "ref_point", "ref_line", "ref_band")
-  if (is.null(colors) || is.function(colors) || !all(names(colors) %in% roles)) {
-    return(invisible(NULL))
-  }
-  pmx_warn(c(
-    "{.arg colors} replaces the covariate palette of {.fn {preset}}, so covariates are no longer colored.",
-    "i" = "To keep per-covariate coloring, key {.arg colors} by covariate name or pass a palette {.code function(n)}."
-  ), "ignored_arg")
-  invisible(NULL)
+  build_style(defaults, list(...))
 }

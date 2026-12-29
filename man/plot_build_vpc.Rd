@@ -12,7 +12,9 @@ plot_build_vpc(
   shown = NULL,
   style = NULL,
   pcvpc = FALSE,
-  loq = NULL
+  loq = NULL,
+  time_unit = "hours",
+  bin_style = c("line", "rect")
 )
 }
 \arguments{
@@ -58,7 +60,9 @@ inherited from \code{obs_median_line} (so points match the obs line); the
 \item{pcvpc}{Logical. When \code{TRUE}, plot the prediction-corrected columns
 (\verb{pc_*} for stats, \code{PC_OBSDV} for the obs scatter) and suppress the
 LOQ reference line. Default is \code{FALSE} (standard VPC). Only meaningful
-when \code{type = "cont"}.}
+when \code{type = "cont"}. Not available when \code{PRED} differs by replicate
+(simulations with parameter uncertainty, see the \code{params} argument of
+\code{\link[=df_mrgsim_replicate]{df_mrgsim_replicate()}}).}
 
 \item{loq}{Numeric scalar or vector of LOQ values for the reference line,
 or \code{NULL} to suppress. One line is drawn per panel, at the highest LLOQ
@@ -79,6 +83,21 @@ the container as \code{plot_vpc_legend(stats = )}, which reads
 values when \code{\link[=df_vpcstats]{df_vpcstats()}} populated the container. Forced to \code{NULL}
 when \code{pcvpc = TRUE} (LOQ has no meaning on the prediction-corrected
 scale).}
+
+\item{time_unit}{Time unit of the x-axis, which places the axis breaks on
+natural steps of that unit (see \code{\link[=breaks_time]{breaks_time()}}): \code{"hours"} (default),
+\code{"days"}, \code{"weeks"}, or \code{"months"}. A style that sets \code{xbreaks} or
+\code{logx} takes precedence. For a log x-axis added later with
+\code{\link[=restyle_plot]{restyle_plot()}}, also pass \code{xbreaks = NULL} to drop the time-unit breaks:
+\code{restyle_plot(p, logx = TRUE, xbreaks = NULL)}.}
+
+\item{bin_style}{How the simulated intervals are drawn: \code{"line"}
+(default) as shaded ribbons through the bin positions (\code{BIN_MID});
+\code{"rect"} as shaded rectangles spanning each bin (\code{BIN_LOW} to
+\code{BIN_HI}). The observed and simulated lines are drawn through the bin
+positions either way; with \code{"rect"}, each line also gets a point at
+every bin position, in the line's color. \code{"rect"} needs interval bins:
+compute the stats with \code{bin_breaks}.}
 }
 \value{
 A \code{ggplot2} object.
@@ -115,6 +134,7 @@ p <- plot_build_vpc(out, pcvpc = FALSE)
 \link[=autoplot.pmx_stats]{autoplot()}, which draws a container with its builder.
 
 Other vpc:
+\code{\link[=bins_kmeans]{bins_kmeans()}},
 \code{\link[=df_vpcstats]{df_vpcstats()}},
 \code{\link[=is_pmx_vpc_plot]{is_pmx_vpc_plot()}},
 \code{\link[=is_vpc_stats]{is_vpc_stats()}},

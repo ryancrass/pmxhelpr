@@ -18,6 +18,7 @@ df_vpcstats(
   mode = c("auto", "rank", "drop"),
   pi = c(0.05, 0.95),
   ci = 0.9,
+  bin_breaks = NULL,
   irep_name
 )
 }
@@ -42,8 +43,16 @@ Accepts bare names or strings. Default is \code{SIMDV}.}
 \item{obs_dv_var}{Column containing observed DV in \code{data}.
 Accepts bare names or strings. Default is \code{OBSDV}.}
 
-\item{strat_var}{Stratification variable. Accepts bare names or strings.
-Default is \code{NULL}. Only a single stratifying variable is supported.}
+\item{strat_var}{One or two stratification variables, as bare names or
+strings (\code{c(FOOD, DOSE)}). Default is \code{NULL}. Statistics are computed
+per stratum (per combination of the two variables), and the plots lay
+two variables out as a grid, the first as rows and the second as
+columns (see \code{\link[=plot_vpc_cont]{plot_vpc_cont()}} for nested designs). Each variable's strata are ordered for the facets, the stats
+rows and \code{summary()}: a factor keeps its levels, a numeric sorts by
+value, and a character is converted to a factor whose labels sort by
+the number they carry (\code{"5 mg"} before \code{"20 mg"}) when every label has
+a distinct one, and otherwise keep their order of first appearance.
+Pass a factor to set the order yourself.}
 
 \item{loq}{Numeric scalar, or \code{NULL}. When \code{NULL} and column \code{LLOQ} is
 present in \code{data}, per-row \code{LLOQ} values are used as the censoring
@@ -57,7 +66,7 @@ Default is \code{SIM}.}
 
 \item{mode}{One of \code{"auto"} (default), \code{"rank"}, or \code{"drop"}. See
 \code{\link[=plot_vpc_cont]{plot_vpc_cont()}} for semantics. \code{"auto"} resolves to \code{"rank"} for the
-standard flavor and \code{"drop"} for the prediction-corrected flavor.}
+standard VPC and \code{"drop"} for the prediction-corrected VPC.}
 
 \item{pi}{Numeric vector of length 2 specifying prediction interval quantiles.
 Default is \code{c(0.05, 0.95)}.}
@@ -65,13 +74,34 @@ Default is \code{c(0.05, 0.95)}.}
 \item{ci}{Numeric scalar in \verb{(0, 1)} specifying the simulation interval
 (e.g., \code{0.90} for a 90\% CI). Default is \code{0.90}.}
 
+\item{bin_breaks}{Time-interval bins: a numeric vector of breaks, a
+function that returns breaks, or \code{NULL} (default) to bin by nominal time
+(\code{ntime_var}). With interval bins, the actual time (\code{time_var}) is cut
+into intervals \verb{[a, b)} (the last one closed), and each bin is plotted
+at the median time of its records (\code{BIN_MID}), within each stratum.
+\itemize{
+\item A numeric vector applies to every stratum. Records outside it are
+dropped with a warning.
+\item A function, such as \code{\link[=bins_kmeans]{bins_kmeans()}}, \code{\link[=bins_quantile]{bins_quantile()}}, or
+\code{\link[=bins_equal]{bins_equal()}}, takes the observation times of one replicate and
+returns breaks. With \code{strat_var}, it runs on each stratum's times, so
+the bins can differ by stratum. Its outer breaks are widened to the
+data's time range, so no record is dropped.
+}
+
+For data without nominal time, pass \code{ntime_var = time_var}.}
+
 \item{irep_name}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{rep_var}.}
 }
 \value{
 A \code{vpc_stats} container (subclass of \code{pmx_stats}) with three
 slots:
 \describe{
-\item{\code{stats}}{Wide summary statistics. Standard-VPC columns are
+\item{\code{stats}}{Wide summary statistics, one row per bin (and
+stratum). \code{BIN_MID} is the bin's x position: the nominal time, or
+the median time of the bin's records with \code{bin_breaks}, in which
+case \code{BIN_LOW} and
+\code{BIN_HI} follow it with the interval edges. Standard-VPC columns are
 unprefixed (\code{obs_low/med/hi}, \code{sim_low_low/med/hi}, etc.);
 prediction-corrected counterparts carry a \code{pc_} prefix
 (\code{pc_obs_low}, \code{pc_sim_low_med}, etc.). \code{obs_n}, \code{obs_n_blq},
@@ -80,15 +110,22 @@ single (not duplicated). \verb{sim_prop_blq_*} is std-only — LOQ has
 no meaning on the prediction-corrected scale. \code{-Inf} quantile
 values from rank-mode fully-censored bins are masked to \code{NA}.
 \verb{pc_sim_*} quantiles are \code{NA} in bins with no quantifiable
-observations (\code{obs_n == obs_n_blq}).}
+observations (\code{obs_n == obs_n_blq}). All \verb{pc_*} columns are \code{NA}
+when \code{PRED} differs by replicate (simulations with parameter
+uncertainty): prediction correction is not appropriate there.}
 \item{\code{obs}}{First-replicate observation rows with \code{MDV == 0}, used as
 the scatter overlay in \code{\link[=plot_vpc_cont]{plot_vpc_cont()}}. \code{OBSDV} carries the
 std-scale value; \code{PC_OBSDV} carries the prediction-corrected
 counterpart.}
 \item{\code{config}}{Named list of the run configuration: \code{n_replicates},
-\code{ci}, \code{pi}, \code{mode} (as passed, before the per-flavor \code{"auto"}
-resolution), \code{loq} (unique non-NA LOQ values, or \code{NULL}),
-\code{strat_var}, and the source column names \code{rep_var}, \code{time_var},
+\code{ci}, \code{pi}, \code{mode} (as passed, before \code{"auto"} is resolved
+for each VPC), \code{loq} (unique non-NA LOQ values, or \code{NULL}),
+\code{strat_var}, \code{bin_breaks} (the breaks used: a numeric vector, a
+list of them named by stratum when a function binned each stratum,
+or \code{NULL} for nominal-time bins),
+\code{pred_corrected} (\code{FALSE} when \code{PRED} differs by replicate and
+the \verb{pc_*} columns are \code{NA}),
+and the source column names \code{rep_var}, \code{time_var},
 \code{ntime_var}, \code{pred_var}, \code{sim_dv_var}, and \code{obs_dv_var}.
 \code{\link[=plot_vpc_legend]{plot_vpc_legend()}} reads \code{ci}, \code{pi}, and \code{loq} from it via its
 \code{stats} argument.}
@@ -120,6 +157,7 @@ head(result$obs)
 }
 \seealso{
 Other vpc:
+\code{\link[=bins_kmeans]{bins_kmeans()}},
 \code{\link[=is_pmx_vpc_plot]{is_pmx_vpc_plot()}},
 \code{\link[=is_vpc_stats]{is_vpc_stats()}},
 \code{\link[=plot_build_vpc]{plot_build_vpc()}},

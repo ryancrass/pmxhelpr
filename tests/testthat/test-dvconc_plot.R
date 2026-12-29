@@ -110,7 +110,7 @@ test_that("plot_dvconc bare names match string output", {
 # style_plot() must fill the per-series fixed aesthetics on series_layer-tagged,
 # non-data-mapped role layers from the style_dvconc() preset maps. A ggstylekit
 # regression (fixed in 0.2.x) silently reverted these to ggplot2 geom defaults;
-# for the loess trend line that meant the line colour flipped to ggplot2's
+# for the loess trend line that meant the line color flipped to ggplot2's
 # geom_smooth default (#3366FF). Expected values mirror R/style_presets.R.
 test_that("plot_dvconc fills role-keyed fixed aesthetics from style_dvconc()", {
   sd <- style_dvconc()

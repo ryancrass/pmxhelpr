@@ -26,7 +26,7 @@ otherwise.
 \code{autoplot()} methods for the cacheable stats containers. Each one calls the
 container's builder with every other argument passed through:
 \itemize{
-\item \code{vpc_stats} (\code{\link[=df_vpcstats]{df_vpcstats()}}): \code{\link[=plot_build_vpc]{plot_build_vpc()}}, e.g.
+\item \code{vpc_stats} (\code{\link[=df_vpcstats]{df_vpcstats()}}): \code{\link[=plot_build_vpc]{plot_build_vpc()}}, e.g.,
 \code{autoplot(stats, type = "cens")} or \code{autoplot(stats, pcvpc = TRUE)}.
 \code{loq} still defaults from \code{stats$config$loq} unless passed.
 \item \code{doseprop_stats} (\code{\link[=df_doseprop]{df_doseprop()}}): \code{\link[=plot_build_doseprop]{plot_build_doseprop()}}.
@@ -34,7 +34,7 @@ container's builder with every other argument passed through:
 when the container holds several metrics.
 }
 
-Errors are reported by the builder (e.g. \verb{Error in `plot_build_vpc()` }).
+Errors are reported by the builder (e.g., \verb{Error in `plot_build_vpc()` }).
 \code{autoplot()} is re-exported from ggplot2, so it is available under
 \code{library(pmxhelpr)} alone.
 }

@@ -4,7 +4,7 @@
 # These `*_style()` helpers emit bare geoms tagged with
 # `ggstylekit::series_layer()` so `style_plot()` fills their role-keyed fixed
 # aesthetics (points, lines, error bars). The LLOQ line reads its aesthetics
-# inline via `series_aes()` because it maps a label to a manual linetype scale.
+# inline via `ggstylekit::series_aes()` because it maps a label to a manual linetype scale.
 # Series names are the plot role keys.
 # ===========================================================================
 
@@ -30,7 +30,7 @@ add_ref_layer_style <- function(plot, ref) {
 #' mapped at the layer level to a column via `col_var_str` (as [plot_dvconc()]
 #' does, so only the points are colored while trend lines stay unstratified),
 #' or mapped to a literal label via `color_aes` (as [plot_gof()] does, keying
-#' its manual overlay legend, e.g. `"OBS"`). The `obs_point`/`obs_line` series
+#' its manual overlay legend, e.g., `"OBS"`). The `obs_point`/`obs_line` series
 #' aesthetics are filled by [ggstylekit::style_plot()], which leaves a mapped
 #' color channel to the plot's scale.
 #'
@@ -85,10 +85,10 @@ layer_color_map <- function(col_var_str = NULL, color_aes = NULL) {
 #' @param method Smoothing method (`"loess"` or `"lm"`).
 #' @param show Logical; whether to add the layer.
 #' @param se Logical; whether to draw the SE ribbon.
-#' @param series Series/role name for the style (e.g. `"loess"`, `"linear"`).
+#' @param series Series/role name for the style (e.g., `"loess"`, `"linear"`).
 #' @param col_var_str Color variable name, or `NULL`.
 #' @param col_trend Logical; stratify the trend by `col_var_str`.
-#' @param ... Passed to [ggplot2::geom_smooth()] (e.g. `formula`, `level`, `span`).
+#' @param ... Passed to [ggplot2::geom_smooth()] (e.g., `formula`, `level`, `span`).
 #'
 #' @return Modified ggplot object.
 #' @keywords internal
@@ -142,7 +142,7 @@ add_loq_layer_style <- function(plot, caption, loq_method, loq, dosenorm, style,
         loq_line_layer(lines, style, legend_label = loq_lab) +
         ggplot2::scale_linetype_manual(
           name = loq_title,
-          values = stats::setNames(series_aes(style, "loq_line")$linetype, loq_lab)) +
+          values = stats::setNames(ggstylekit::series_aes(style, "loq_line")$linetype, loq_lab)) +
         ggplot2::guides(color = ggplot2::guide_legend(order = 1),
                         linetype = ggplot2::guide_legend(order = 2))
     } else {
@@ -238,7 +238,7 @@ add_errorbar_layers_style <- function(plot, cent, mapping) {
 #'
 #' @param plot ggplot object.
 #' @param cent Central tendency measure (see [plot_dvtime()]).
-#' @param y_var Y variable name (e.g. `"DV"`).
+#' @param y_var Y variable name (e.g., `"DV"`).
 #' @param color_aes Literal color label, or `NULL` to inherit color.
 #' @param show_errorbars Logical; add the error bar layers for `cent`.
 #'

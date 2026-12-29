@@ -4,14 +4,14 @@
 #' `autoplot()` methods for the cacheable stats containers. Each one calls the
 #' container's builder with every other argument passed through:
 #'
-#' * `vpc_stats` ([df_vpcstats()]): [plot_build_vpc()], e.g.
+#' * `vpc_stats` ([df_vpcstats()]): [plot_build_vpc()], e.g.,
 #'   `autoplot(stats, type = "cens")` or `autoplot(stats, pcvpc = TRUE)`.
 #'   `loq` still defaults from `stats$config$loq` unless passed.
 #' * `doseprop_stats` ([df_doseprop()]): [plot_build_doseprop()].
 #' * `forest_stats` ([df_forest()]): [plot_build_forest()]; pass `metric`
 #'   when the container holds several metrics.
 #'
-#' Errors are reported by the builder (e.g. ``Error in `plot_build_vpc()` ``).
+#' Errors are reported by the builder (e.g., ``Error in `plot_build_vpc()` ``).
 #' `autoplot()` is re-exported from ggplot2, so it is available under
 #' `library(pmxhelpr)` alone.
 #'

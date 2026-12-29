@@ -4,7 +4,13 @@
 \alias{resolve_var}
 \title{Internal helper: Resolve function input conflicts to standard internal string constants}
 \usage{
-resolve_var(quo, nullable = FALSE, cols = NULL, call = rlang::caller_env())
+resolve_var(
+  quo,
+  nullable = FALSE,
+  cols = NULL,
+  multiple = FALSE,
+  call = rlang::caller_env()
+)
 }
 \arguments{
 \item{quo}{Function argument as a quosure (wrapped in rlang::ensym)}
@@ -12,26 +18,36 @@ resolve_var(quo, nullable = FALSE, cols = NULL, call = rlang::caller_env())
 \item{nullable}{Logical argument specifying if the argument may be \code{NULL}.
 Default is \code{FALSE}.}
 
-\item{cols}{Names the argument is looked up in (e.g. \code{names(data)}, or a
+\item{cols}{Names the argument is looked up in (e.g., \code{names(data)}, or a
 model's outputs), so a bare name matching one of them is never replaced
 by a same-named variable. \code{NULL} (default) skips that check.}
+
+\item{multiple}{Logical. When \code{FALSE} (default), the resolved value (unless
+\code{NULL} with \code{nullable = TRUE}) must be a single non-empty, non-\code{NA}
+string. Set \code{TRUE} for arguments that accept multiple columns (e.g.,
+\code{strat_var}).}
 
 \item{call}{The call reported in the error.}
 }
 \value{
-A resolved string constant variable
+A character vector of column names (length 1 unless \code{multiple = TRUE}),
+or \code{NULL} when \code{nullable = TRUE}.
 }
 \description{
 Resolves a column argument to a string, in this order: a string literal is
 used as is; a bare name found in \code{cols} is that column; otherwise the
 expression is evaluated and a string result is used (so a variable holding
 a column name works); failing that, a bare name is used as the column name.
+A \code{c()} call resolves each of its elements by these rules, so several
+columns can be given as \code{c(FOOD, DOSE)} or \code{c("FOOD", "DOSE")}.
 }
 \examples{
 f <- function(x = DV) pmxhelpr:::resolve_var(rlang::enquo(x))
 f()
 f("ODV")
 f(CONC)
+fm <- function(x) pmxhelpr:::resolve_var(rlang::enquo(x), multiple = TRUE)
+fm(c(FOOD, "DOSE"))
 
 }
 \keyword{internal}

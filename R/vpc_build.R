@@ -56,7 +56,9 @@
 #' @param pcvpc Logical. When `TRUE`, plot the prediction-corrected columns
 #'    (`pc_*` for stats, `PC_OBSDV` for the obs scatter) and suppress the
 #'    LOQ reference line. Default is `FALSE` (standard VPC). Only meaningful
-#'    when `type = "cont"`.
+#'    when `type = "cont"`. Not available when `PRED` differs by replicate
+#'    (simulations with parameter uncertainty, see the `params` argument of
+#'    [df_mrgsim_replicate()]).
 #' @param loq Numeric scalar or vector of LOQ values for the reference line,
 #'    or `NULL` to suppress. One line is drawn per panel, at the highest LLOQ
 #'    when there are several (the most censoring). When omitted (inherited
@@ -76,7 +78,15 @@
 #'    values when [df_vpcstats()] populated the container. Forced to `NULL`
 #'    when `pcvpc = TRUE` (LOQ has no meaning on the prediction-corrected
 #'    scale).
+#' @param bin_style How the simulated intervals are drawn: `"line"`
+#'    (default) as shaded ribbons through the bin positions (`BIN_MID`);
+#'    `"rect"` as shaded rectangles spanning each bin (`BIN_LOW` to
+#'    `BIN_HI`). The observed and simulated lines are drawn through the bin
+#'    positions either way; with `"rect"`, each line also gets a point at
+#'    every bin position, in the line's color. `"rect"` needs interval bins:
+#'    compute the stats with `bin_breaks`.
 #'
+#' @inheritParams plot_dvtime
 #' @family vpc
 #' @seealso [autoplot()][autoplot.pmx_stats], which draws a container with its builder.
 #' @return A `ggplot2` object.
@@ -97,13 +107,24 @@ plot_build_vpc <- function(stats,
                            shown = NULL,
                            style = NULL,
                            pcvpc = FALSE,
-                           loq = NULL) {
+                           loq = NULL,
+                           time_unit = "hours",
+                           bin_style = c("line", "rect")) {
 
   type <- match.arg(type)
+  bin_style <- match.arg(bin_style)
   check_boolean(show_rep, "show_rep")
   check_boolean(pcvpc, "pcvpc")
+  time_unit <- normalize_time_unit(time_unit)
 
   validate_vpc_stats(stats)
+
+  if (bin_style == "rect" && !all(.vpc_bin_bounds %in% names(stats$stats))) {
+    pmx_abort(c(
+      "{.code bin_style = \"rect\"} needs interval bins.",
+      "i" = "Compute the stats with {.arg bin_breaks} (e.g., {.code bin_breaks = bins_kmeans(8)})."
+    ), "bad_arg")
+  }
 
   if (type == "cens") {
     if (is.null(stats$config$loq)) {
@@ -116,6 +137,13 @@ plot_build_vpc <- function(stats,
       pmx_abort("{.code pcvpc = TRUE} is not supported for {.code type = \"cens\"}; LOQ has no meaning on the prediction-corrected scale.",
                 "bad_arg")
     }
+  }
+
+  if (isTRUE(pcvpc) && isFALSE(stats$config$pred_corrected)) {
+    pmx_abort(c(
+      "{.code pcvpc = TRUE} is not available: {.var PRED} differs by replicate.",
+      "i" = "Prediction correction is not appropriate with parameter uncertainty ({.code df_mrgsim_replicate(params = )}); plot the standard VPC."
+    ), "bad_stats")
   }
 
   ## Stratification and binning are fixed by df_vpcstats(); facets and x
@@ -137,19 +165,30 @@ plot_build_vpc <- function(stats,
   plot <- switch(type,
     cont = plot_build_vpc_cont(stats, min_bin_count, shown, vpcstyle,
                                pcvpc, loq, loq_inherited,
-                               strat_var_str),
-    cens = plot_build_vpc_cens(stats, min_bin_count, shown, vpcstyle)
+                               strat_var_str, bin_style),
+    cens = plot_build_vpc_cens(stats, min_bin_count, shown, vpcstyle, bin_style)
   )
 
-  ## Stratification facets are built here rather than by ggstylekit (the
-  ## strat var must match the summary stats), so the style's facet layout
-  ## fields are read off the spec and forwarded explicitly.
-  if (!is.null(strat_var_str)) {
+  ## Stratification facets are built here rather than from the style's
+  ## `facet` field (the strat vars must match the summary stats). One
+  ## variable wraps. Two make a rows x cols grid when every combination has
+  ## statistics; a nested design (e.g., food tested at one dose only) would
+  ## leave blank grid cells, so it wraps over the observed combinations
+  ## instead. Two-variable strips read "VAR: value". style_plot() applies the
+  ## style's facet_scales (and, on a wrap, facet_nrow/facet_ncol) to this
+  ## facet, so restyle_plot() can change the layout later.
+  if (length(strat_var_str) == 1L) {
     plot <- plot +
-      ggplot2::facet_wrap(ggplot2::vars(.data[[strat_var_str]]),
-                          nrow   = vpcstyle$facet_nrow,
-                          ncol   = vpcstyle$facet_ncol,
-                          scales = vpcstyle$facet_scales %||% "fixed")
+      ggplot2::facet_wrap(ggplot2::vars(.data[[strat_var_str]]))
+  } else if (length(strat_var_str) == 2L) {
+    rows <- ggplot2::vars(.data[[strat_var_str[1]]])
+    cols <- ggplot2::vars(.data[[strat_var_str[2]]])
+    plot <- plot + if (strata_crossed(stats$stats, strat_var_str)) {
+      ggplot2::facet_grid(rows = rows, cols = cols,
+                          labeller = ggplot2::label_both)
+    } else {
+      ggplot2::facet_wrap(c(rows, cols), labeller = ggplot2::label_both)
+    }
   }
 
   ## Default axis labels follow the dvtime/gof convention (standardized names);
@@ -171,7 +210,17 @@ plot_build_vpc <- function(stats,
 
   ## Finalize via style_plot(): it fills each tagged role layer's aesthetics
   ## from the style and applies the house theme (white VPC panel).
-  as_pmx_vpc_plot(ggstylekit::style_plot(plot, vpcstyle))
+  as_pmx_vpc_plot(style_plot_time(plot, vpcstyle, time_unit))
+}
+
+
+## Internal: TRUE when every combination of the observed levels of the two
+## strat vars has rows in `stats`, so a rows x cols grid has no empty cells.
+## NA counts as a level, as it does for the facets.
+strata_crossed <- function(stats, strat_vars) {
+  combos <- unique(as.data.frame(stats)[strat_vars])
+  n_levels <- vapply(combos, function(x) length(unique(x)), integer(1))
+  nrow(combos) == prod(n_levels)
 }
 
 
@@ -185,7 +234,7 @@ plot_build_vpc <- function(stats,
 ## @noRd
 plot_build_vpc_cont <- function(stats, min_bin_count, shown, vpcstyle,
                                 pcvpc, loq, loq_inherited,
-                                strat_var_str) {
+                                strat_var_str, bin_style = "line") {
 
   ## min_bin_count predicate for cont: only quantifiable obs count
   ## (BLQ-encoded records excluded).
@@ -213,7 +262,11 @@ plot_build_vpc_cont <- function(stats, min_bin_count, shown, vpcstyle,
       ## line.
       if (is.null(loq)) next
       lines <- if (loq_inherited && !is.null(strat_var_str) && "LOQ" %in% colnames(obs)) {
-        loq_lines(data = obs, by = strat_var_str)
+        strata_keys <- unique(as.data.frame(stats$stats)[strat_var_str])
+        out <- dplyr::left_join(strata_keys, loq_lines(data = obs, by = strat_var_str),
+                                by = strat_var_str)
+        out$yintercept[is.na(out$yintercept)] <- max(loq, na.rm = TRUE)
+        out
       } else {
         loq_lines(loq)
       }
@@ -225,7 +278,7 @@ plot_build_vpc_cont <- function(stats, min_bin_count, shown, vpcstyle,
                             data = obs, inherit.aes = FALSE),
         "obs_point")
     } else {
-      plot <- plot + vpc_role_layers(role, "cont", col)
+      plot <- plot + vpc_role_layers(role, "cont", col, bin_style)
     }
   }
   plot
@@ -238,7 +291,8 @@ plot_build_vpc_cont <- function(stats, min_bin_count, shown, vpcstyle,
 ## caption, panel theme, and class are added by the dispatcher.
 ##
 ## @noRd
-plot_build_vpc_cens <- function(stats, min_bin_count, shown, vpcstyle) {
+plot_build_vpc_cens <- function(stats, min_bin_count, shown, vpcstyle,
+                                bin_style = "line") {
 
   ## min_bin_count predicate for cens: applied to total obs. BLQ-heavy bins
   ## are the most informative on a cens VPC and are retained.
@@ -249,12 +303,17 @@ plot_build_vpc_cens <- function(stats, min_bin_count, shown, vpcstyle) {
   for (role in names(.vpc_roles)) {
     if (!isTRUE(shown[[role]])) next
     if (role == "obs_point") {
-      ## Per-bin points at obs_prop_blq (from stats, not obs); their colour
+      ## Per-bin points at obs_prop_blq (from stats, not obs); their color
       ## follows the obs line (see vpc_cens_style()).
       plot <- plot + ggstylekit::series_layer(
         ggplot2::geom_point(ggplot2::aes(y = .data[["obs_prop_blq"]])), "obs_point")
     } else if (!is.null(.vpc_roles[[role]]$cens)) {
-      plot <- plot + vpc_role_layers(role, "cens")
+      ## In rect style, lines get bin-position points; the obs line's are
+      ## already drawn by obs_point when it is shown.
+      mid_points <- bin_style == "rect" &&
+        !(role == "obs_median_line" && isTRUE(shown[["obs_point"]]))
+      plot <- plot + vpc_role_layers(role, "cens", bin_style = bin_style,
+                                     mid_points = mid_points)
     }
   }
 
@@ -265,12 +324,17 @@ plot_build_vpc_cens <- function(stats, min_bin_count, shown, vpcstyle) {
 }
 
 
-## Internal: the style for a censored VPC. Its obs points show the same
-## per-bin statistic as the obs line, so they take the line's colour (the
-## obs_point entry still controls shape/alpha/size).
+## Internal: the style for a censored VPC. `logy` is ignored, with a warning:
+## the proportion BLQ is drawn on a fixed 0-1 axis. Its obs points show the
+## same per-bin statistic as the obs line, so they take the line's color
+## (the obs_point entry still controls shape/alpha/size).
 ##
 ## @noRd
 vpc_cens_style <- function(style) {
+  if (isTRUE(style$logy)) {
+    warn_vpc_cens_logy()
+    style <- ggstylekit::set_style(style, logy = FALSE)
+  }
   colors <- style$colors
   if (!is.character(colors) || !"obs_median_line" %in% names(colors)) return(style)
   colors[["obs_point"]] <- colors[["obs_median_line"]]

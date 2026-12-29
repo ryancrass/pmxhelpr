@@ -13,9 +13,9 @@
 #' @param stats A `data.frame` of per-row summary statistics.
 #' @param obs A `data.frame` of observation rows for the scatter overlay, or
 #'    `NULL` when no overlay is used.
-#' @param config A named `list` of run configuration (e.g. column names, CI
+#' @param config A named `list` of run configuration (e.g., column names, CI
 #'    width, replicate count).
-#' @param subclass Character scalar naming the concrete subclass (e.g.
+#' @param subclass Character scalar naming the concrete subclass (e.g.,
 #'    `"vpc_stats"`, `"doseprop_stats"`, `"forest_stats"`).
 #'
 #' @family pmx stats class
@@ -65,13 +65,14 @@ is_pmx_stats <- function(x, strict = FALSE) {
 #' @description
 #' Checks that `x` is a well-formed `pmx_stats` container and returns it
 #' invisibly, or aborts with an error of class `pmxhelpr_error_bad_stats`
-#' naming what is wrong. Use it after editing a container (e.g. `x$stats`) or
+#' naming what is wrong. Use it after editing a container (e.g., `x$stats`) or
 #' building one by hand with [pmx_stats()]; [is_pmx_stats()] with
 #' `strict = TRUE` runs the same checks but returns `TRUE`/`FALSE`.
 #'
 #' The generic dispatches on the container class:
 #' * `vpc_stats`: the bin, count and quantile columns of `stats`; the
-#'   `OBSDV`/`PC_OBSDV`/`TIME` columns of `obs`; the `n_replicates`, `ci`,
+#'   `OBSDV`/`PC_OBSDV`/`TIME`/`BIN_MID` columns of `obs`; any `strat_var`
+#'   columns in both `stats` and `obs`; the `n_replicates`, `ci`,
 #'   `pi`, `loq` and `strat_var` config keys; and the `sim_prop_blq_*`
 #'   columns when `config$loq` is set.
 #' * `doseprop_stats`: the power-model columns of `stats`, an `obs` frame
@@ -121,10 +122,10 @@ validate_pmx_stats.default <- function(x, ..., arg = rlang::caller_arg(x),
 #' messages, and then apply any checks of their own.
 #'
 #' @param x Object to validate.
-#' @param subclass Optional subclass name `x` must carry (e.g.
+#' @param subclass Optional subclass name `x` must carry (e.g.,
 #'    `"forest_stats"`).
 #' @param source Name of the function that builds `subclass`, quoted in the
-#'    class error (e.g. `"df_forest"`).
+#'    class error (e.g., `"df_forest"`).
 #' @param stats_cols Columns `x$stats` must contain.
 #' @param obs_cols Columns `x$obs` must contain.
 #' @param config_keys Keys `x$config` must contain.

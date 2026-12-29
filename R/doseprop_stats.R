@@ -8,7 +8,7 @@
 #' @param method character string specifying the distribution to be used to derived the confidence interval.
 #'    Options are "normal" (default) and "tdist"
 #' @param ci confidence interval to be calculated: a single numeric value
-#'    in `(0, 1)`, e.g. `0.90` (default) or `0.95`.
+#'    in `(0, 1)`, e.g., `0.90` (default) or `0.95`.
 #' @param sigdigits number of significant digits for the reported
 #'    `Intercept`, `StandardError`, `Power`, `LCL`, `UCL`, and `PowerCI`
 #'    columns. The `Proportional` / `Interpretation` verdict is taken from
@@ -80,7 +80,8 @@ df_loglog <- function(fit,
 #'
 #' @param data Input dataset for log-log regression.
 #'    Default expected format is output from `PKNCA::pk.nca()` (i.e., SDTM PP formatting).
-#' @param metrics character vector of exposure metrics in `data` to plot
+#' @param metrics character vector of exposure metrics in `data` to plot.
+#'    The stats rows, and the plot panels built from them, follow this order.
 #' @param metric_name_var Column in `data` containing the metric names listed in `metrics`.
 #'    Accepts bare names or strings. Default is `PPTESTCD`.
 #' @param metric_value_var Column in `data` containing the exposure metric values
@@ -90,7 +91,7 @@ df_loglog <- function(fit,
 #' @param method character string specifying the distribution to be used to derive the confidence interval.
 #'    Options are `"normal"` (default) and `"tdist"`.
 #' @param ci confidence interval to be calculated: a single numeric value
-#'    in `(0, 1)`, e.g. `0.90` (default) or `0.95`.
+#'    in `(0, 1)`, e.g., `0.90` (default) or `0.95`.
 #' @param sigdigits number of significant digits for the reported
 #'    `Intercept`, `StandardError`, `Power`, `LCL`, `UCL`, and `PowerCI`
 #'    columns. `PowerCI` pads every value to this many digits so the facet
@@ -144,6 +145,10 @@ df_doseprop <- function(data,
   if (!is.character(metrics) || length(metrics) == 0L) {
     pmx_abort("{.arg metrics} is required: a character vector of values in {.var {metric_name_var_str}} to analyze.",
               "bad_arg")
+  }
+  if (anyDuplicated(metrics)) {
+    dups <- unique(metrics[duplicated(metrics)])
+    pmx_abort("{.arg metrics} contains duplicate value{?s}: {.val {dups}}.", "bad_arg")
   }
   check_levelsinvar(data, metric_name_var_str, metrics, "metric_name_var", "metrics")
   check_loglog_args(method, ci, sigdigits)

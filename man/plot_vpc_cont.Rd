@@ -2,7 +2,7 @@
 % Please edit documentation in R/vpc_plot_cont.R
 \name{plot_vpc_cont}
 \alias{plot_vpc_cont}
-\title{Plot a visual predictive check (VPC) for continuous data with exact time bins}
+\title{Plot a visual predictive check (VPC) for continuous data}
 \usage{
 plot_vpc_cont(
   data,
@@ -21,13 +21,16 @@ plot_vpc_cont(
   mode = c("auto", "rank", "drop"),
   shown = NULL,
   style = NULL,
+  time_unit = "hours",
+  bin_style = c("line", "rect"),
   pi = c(0.05, 0.95),
   ci = 0.9,
+  bin_breaks = NULL,
   irep_name
 )
 }
 \arguments{
-\item{data}{Simulated replicate data (e.g. from \code{\link[=df_mrgsim_replicate]{df_mrgsim_replicate()}}), or
+\item{data}{Simulated replicate data (e.g., from \code{\link[=df_mrgsim_replicate]{df_mrgsim_replicate()}}), or
 a \code{vpc_stats} object from \code{\link[=df_vpcstats]{df_vpcstats()}}.}
 
 \item{time_var}{Column containing the actual time variable in \code{data}.
@@ -45,12 +48,20 @@ Accepts bare names or strings. Default is \code{SIMDV}.}
 \item{obs_dv_var}{Column containing observed DV in \code{data}.
 Accepts bare names or strings. Default is \code{OBSDV}.}
 
-\item{strat_var}{Stratification variable.
-Accepts bare names or strings. Currently, only a single stratifying variable is supported.
-Facet layout is taken from the \code{style}: \code{facet_scales}, \code{facet_nrow},
-and \code{facet_ncol}.}
+\item{strat_var}{One or two stratification variables, as bare names or
+strings (\code{c(FOOD, DOSE)}). One variable wraps the panels. Two give a
+grid with the first as rows and the second as columns when every
+combination has data; otherwise (a nested design, such as food tested
+at one dose only) the panels wrap over the observed combinations.
+Strata are ordered as in \code{\link[=df_vpcstats]{df_vpcstats()}}. The style's \code{facet_scales}
+applies to every layout; \code{facet_nrow} and \code{facet_ncol} to the wraps.}
 
-\item{pcvpc}{logical for prediction correction. Default is \code{FALSE}.}
+\item{pcvpc}{logical for prediction correction. Default is \code{FALSE}. Not
+available when \code{PRED} differs by replicate (simulations with parameter
+uncertainty, see the \code{params} argument of \code{\link[=df_mrgsim_replicate]{df_mrgsim_replicate()}}).
+Assumes the observed values, simulated values, and \code{PRED} are on their
+natural scale; back-transform a log-transformed dependent variable
+first (see \code{\link[=var_predcorr]{var_predcorr()}}).}
 
 \item{loq}{Numeric LLOQ, or \code{NULL} (default) to use a per-row \code{LLOQ}
 column when \code{data} has one. Observations with \code{MDV == 1}, missing, or
@@ -71,7 +82,7 @@ observed points show \code{MDV == 0} rows only.}
 \item{rep_var}{Name of replicate variable in \code{data}. Accepts bare names or strings. Default is \code{SIM}.}
 
 \item{min_bin_count}{Minimum number of quantifiable observations
-(\code{obs_n - obs_n_blq} in the summary statistics frame) per exact bin
+(\code{obs_n - obs_n_blq} in the summary statistics frame) per bin
 required for inclusion in binned plot layers. BLQ-encoded records
 (\code{obs_n_blq}) do not count toward this threshold. This argument drops
 small bins from summary statistic plotting but retains the underlying
@@ -99,9 +110,41 @@ with no arguments. Customize by passing \code{style = style_vpc(...)}.
 Pass the same style to
 \code{\link[=plot_vpc_legend]{plot_vpc_legend()}} so the legend matches.}
 
+\item{time_unit}{Time unit of the x-axis, which places the axis breaks on
+natural steps of that unit (see \code{\link[=breaks_time]{breaks_time()}}): \code{"hours"} (default),
+\code{"days"}, \code{"weeks"}, or \code{"months"}. A style that sets \code{xbreaks} or
+\code{logx} takes precedence. For a log x-axis added later with
+\code{\link[=restyle_plot]{restyle_plot()}}, also pass \code{xbreaks = NULL} to drop the time-unit breaks:
+\code{restyle_plot(p, logx = TRUE, xbreaks = NULL)}.}
+
+\item{bin_style}{How the simulated intervals are drawn: \code{"line"}
+(default) as shaded ribbons through the bin positions (\code{BIN_MID});
+\code{"rect"} as shaded rectangles spanning each bin (\code{BIN_LOW} to
+\code{BIN_HI}). The observed and simulated lines are drawn through the bin
+positions either way; with \code{"rect"}, each line also gets a point at
+every bin position, in the line's color. \code{"rect"} needs interval bins:
+compute the stats with \code{bin_breaks}.}
+
 \item{pi}{Numeric vector of length 2 specifying prediction interval quantiles. Default is \code{c(0.05, 0.95)}.}
 
 \item{ci}{Numeric scalar in \verb{(0, 1)} for simulation interval (e.g., \code{0.90} for 90\% CI). Default is \code{0.90}.}
+
+\item{bin_breaks}{Time-interval bins: a numeric vector of breaks, a
+function that returns breaks, or \code{NULL} (default) to bin by nominal time
+(\code{ntime_var}). With interval bins, the actual time (\code{time_var}) is cut
+into intervals \verb{[a, b)} (the last one closed), and each bin is plotted
+at the median time of its records (\code{BIN_MID}), within each stratum.
+\itemize{
+\item A numeric vector applies to every stratum. Records outside it are
+dropped with a warning.
+\item A function, such as \code{\link[=bins_kmeans]{bins_kmeans()}}, \code{\link[=bins_quantile]{bins_quantile()}}, or
+\code{\link[=bins_equal]{bins_equal()}}, takes the observation times of one replicate and
+returns breaks. With \code{strat_var}, it runs on each stratum's times, so
+the bins can differ by stratum. Its outer breaks are widened to the
+data's time range, so no record is dropped.
+}
+
+For data without nominal time, pass \code{ntime_var = time_var}.}
 
 \item{irep_name}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{rep_var}.}
 }
@@ -112,8 +155,8 @@ Adding \code{facet_wrap()} or \code{facet_grid()} to the result directly will wa
 as stratification must be specified via \code{strat_var} at call time.
 }
 \description{
-\code{plot_vpc_cont()} generates a VPC plot using exact time bins
-and returns a \code{ggplot2} object. Thin wrapper that delegates to
+\code{plot_vpc_cont()} generates a VPC plot, binned by nominal
+time or by time interval (\code{bin_breaks}), and returns a \code{ggplot2} object. Thin wrapper that delegates to
 \code{\link[=df_vpcstats]{df_vpcstats()}} for computation and an internal builder for plot
 construction.
 }
@@ -136,6 +179,7 @@ ci = 0.90)
 }
 \seealso{
 Other vpc:
+\code{\link[=bins_kmeans]{bins_kmeans()}},
 \code{\link[=df_vpcstats]{df_vpcstats()}},
 \code{\link[=is_pmx_vpc_plot]{is_pmx_vpc_plot()}},
 \code{\link[=is_vpc_stats]{is_vpc_stats()}},

@@ -50,8 +50,9 @@ reference:
       Per-plot-family presets returning a `ggstylekit::style_spec()` for the
       `style` argument (customize by passing fields, e.g.
       `style_dvtime(shapes = ...)`), plus the `ggstylekit` helpers
-      re-exported for surfacing variables and assembling plots: `reveal()`,
-      `combine_styled_plots()`, and `legend_spec()`.
+      re-exported for restyling, surfacing variables, labeling, and assembling
+      plots: `restyle_plot()`, `reveal()`, `place_text()`, `show_layer_ids()`,
+      `show_subplot_ids()`, `combine_styled_plots()`, and `legend_spec()`.
     contents:
       - style_dvtime
       - style_dvconc
@@ -65,6 +66,11 @@ reference:
       - style_vpc
       - reexports
 
+  - title: Axis Helpers
+    desc: Breaks for continuous time axes on natural steps of the time unit.
+    contents:
+      - breaks_time
+
   - title: Layer Visibility
     desc: Constructors for the `shown` argument of plot functions.
     contents:
@@ -76,6 +82,11 @@ reference:
     desc: Compute observed and simulated quantile summaries for VPC plotting.
     contents:
       - df_vpcstats
+
+  - title: VPC Binning
+    desc: Binning functions for the `bin_breaks` argument of interval-binned VPCs.
+    contents:
+      - bins_kmeans
 
   - title: Dose-Proportionality Statistics
     desc: Power law (log-log) regression helpers.

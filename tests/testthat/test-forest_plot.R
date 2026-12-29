@@ -1254,7 +1254,7 @@ test_that("palette presets keep covariate coloring when colors pins roles or cov
   pal <- style_forest_pmforest()$colors
   expect_equal(unname(cov_cols(style_forest_pmforest(colors = c(point = "red")))[c("FOOD", "WTBL")]),
                pal(2))
-  ## A covariate pin takes its colour; the palette colours the rest
+  ## A covariate pin takes its color; the palette colors the rest
   pinned <- cov_cols(style_forest_pmforest(colors = c(FOOD = "red")))
   expect_equal(unname(pinned["FOOD"]), "red")
   expect_equal(unname(pinned["WTBL"]), pal(1))

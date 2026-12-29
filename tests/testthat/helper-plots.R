@@ -9,7 +9,7 @@ styled_layer <- function(p, geom, stat = NULL) {
   b$data[[idx]]
 }
 
-## The built plot's colour scale.
+## The built plot's color scale.
 colour_scale <- function(p) {
   suppressWarnings(ggplot2::ggplot_build(p))$plot$scales$get_scales("colour")
 }

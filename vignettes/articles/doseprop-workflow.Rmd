@@ -117,7 +117,7 @@ dose_prop_obj_95ci_tdist
 plot_doseprop(data_nca1, metrics = c("aucinf.obs", "cmax"))
 ```
 
-The default appearance uses open circles at `alpha = 0.7` for the observation points and a black regression line with a grey SE ribbon. This matches the package design language for exploratory plots. To restore filled black circles with full opacity, override `obs_point` via the `style` argument (see [Styling](#styling) below).
+The default appearance uses open circles at `alpha = 0.7` for the observation points and a black regression line with a gray SE ribbon. This matches the package design language for exploratory plots. To restore filled black circles with full opacity, override `obs_point` via the `style` argument (see [Styling](#styling) below).
 
 ## Passing summary-statistic arguments through `plot_doseprop()`
 

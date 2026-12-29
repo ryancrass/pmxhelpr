@@ -72,7 +72,7 @@ estimates with horizontal CI lines, optional shaded equivalence band, and
 a vertical reference line, one facet row per covariate name. The
 \code{est_label}, \code{lo_label}, and \code{hi_label} columns are assembled into the
 right-hand secondary y-axis text (\code{"1.29 (1.19, 1.41)"}) under a header
-built from the container's \code{ci} (e.g. \code{"Estimate (90\% CI)"}), so each
+built from the container's \code{ci} (e.g., \code{"Estimate (90\% CI)"}), so each
 row's estimate sits beside its point. The header is the plot subtitle,
 right-aligned so it sits on the top edge of the panels above the column;
 change it with \code{+ ggplot2::labs(subtitle = "Ratio (90\% CI)")}. The

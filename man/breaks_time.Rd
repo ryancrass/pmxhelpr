@@ -19,13 +19,13 @@ breaks, for the \code{breaks} argument of a continuous scale.
 }
 \description{
 \code{breaks_time()} returns a breaks function for a continuous time axis that
-places ticks on steps natural to the time unit, e.g. every 4, 12, or 24
+places ticks on steps natural to the time unit, e.g., every 4, 12, or 24
 hours, or every 7 or 28 days, instead of ggplot2's default multiples of 1,
 2, 2.5, or 5 (0, 50, 100, 150 hours).
 
 The time-axis plots (\code{\link[=plot_dvtime]{plot_dvtime()}}, \code{\link[=plot_gof]{plot_gof()}}, \code{\link[=plot_vpc_cont]{plot_vpc_cont()}},
 \code{\link[=plot_vpc_cens]{plot_vpc_cens()}}) use it by default through their \code{time_unit} argument.
-Pass it to a style's \code{xbreaks} (e.g. \code{style_dvtime(xbreaks = breaks_time("days"))}, or \code{restyle_plot(p, xbreaks = breaks_time("days"))})
+Pass it to a style's \code{xbreaks} (e.g., \code{style_dvtime(xbreaks = breaks_time("days"))}, or \code{restyle_plot(p, xbreaks = breaks_time("days"))})
 or to \code{\link[ggplot2:scale_x_continuous]{ggplot2::scale_x_continuous()}} for other plots.
 }
 \details{
@@ -40,7 +40,7 @@ breaks within the axis limits:
 }
 
 A span too long for the largest step uses a multiple of it. A span too
-short to hold three breaks at the smallest step (e.g. 0 to 0.3 hours) uses
+short to hold three breaks at the smallest step (e.g., 0 to 0.3 hours) uses
 \code{\link[=pretty]{pretty()}} breaks instead. Breaks are multiples of the step, so negative
 (pre-dose) times are handled.
 }

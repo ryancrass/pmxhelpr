@@ -18,7 +18,7 @@ strings. Default is \code{IPRED}.}
 
 \item{...}{Additional arguments passed to \code{\link[mrgsolve:mrgsim_df]{mrgsolve::mrgsim_df()}}. A
 \code{carry_out} is merged with \code{ipred_output}. Arguments that change the
-number of output rows (e.g. \code{obsonly}) are an error, since \code{PRED} is
+number of output rows (e.g., \code{obsonly}) are an error, since \code{PRED} is
 matched to \code{data} by row.}
 
 \item{output_var}{\ifelse{html}{\href{https://lifecycle.r-lib.org/articles/stages.html#deprecated}{\figure{lifecycle-deprecated.svg}{options: alt='[Deprecated]'}}}{\strong{[Deprecated]}} Use \code{ipred_output}.}

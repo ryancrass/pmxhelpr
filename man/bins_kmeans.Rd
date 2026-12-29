@@ -17,7 +17,7 @@ bins_equal(n)
 not below the number of distinct times, each time is its own bin, with a
 warning.}
 
-\item{seed}{Random seed for the k-means starting centres, so the bins are
+\item{seed}{Random seed for the k-means starting centers, so the bins are
 reproducible. Default is \code{123456789}.}
 
 \item{log_time}{Cluster on log time? Default is \code{FALSE}. Times at or below
@@ -34,7 +34,7 @@ These return a binning function for the \code{bin_breaks} argument of
 most \code{n} time-interval bins, placed from the observation times:
 \itemize{
 \item \code{bins_kmeans()} clusters the times (k-means) and breaks halfway between
-neighbouring cluster centres, so sampling clusters stay together. With
+neighboring cluster centers, so sampling clusters stay together. With
 \code{log_time = TRUE} the clustering is on log time, which suits sampling
 that is dense early and sparse late.
 \item \code{bins_quantile()} gives bins with about equal numbers of observations.

@@ -19,12 +19,12 @@ forest plot model applications.
 
 Full narrative documentation, including worked examples for every
 plotting workflow, lives on the [pmxhelpr
-website](https://ryancrass.github.io/pmxhelpr/). Start with the
-articles:
+website](https://ryancrass.github.io/pmxhelpr/).
+
+Start with the articles:
 
 - [Getting Started with
   pmxhelpr](https://ryancrass.github.io/pmxhelpr/articles/getting-started.html)
-  — a lean tour of every core workflow in one sitting.
 - [Exploratory Analyses of PK and PK/PD
   Data](https://ryancrass.github.io/pmxhelpr/articles/eda-pk-pkpd-workflow.html)
 - [Dose-Proportionality
@@ -136,10 +136,10 @@ the prefix indicates what the function returns:
 ### Model Application
 
 - Forest Plots:
-  - `df_forest_preprocess()` — Reshape replicate simulation output into
-    forest plot draws
-  - `df_forest()` — Forest plot summary statistics
-  - `plot_forest()` — Forest plot of covariate impact
+  - `df_forest_preprocess()` — reshape replicate simulation output for
+    calculation of forest plot summary statistics
+  - `df_forest()` — forest plot summary statistics
+  - `plot_forest()` — forest plot of covariate impact
 
 ### Styling
 
@@ -155,17 +155,17 @@ a corresponding `style_*()` preset that returns a
 - `breaks_time()` — natural time-unit axis breaks (used by default on
   time-axis plots via `time_unit`)
 
-Styling is based on *maps* for plot aesthetics, which are keyed by
-*roles* in the output plot (e.g. `obs_point`, `cent_line`,
-`cent_errorbar`, `ref_line`, `loq_line`). The per-series *maps*
-(`colors`, `shapes`, `sizes`, `linetypes`, `linewidths`, `alphas`) are
-keyed by *role*, and only the *roles* specified override the defaults.
+Styling is based on *maps* for plot aesthetics (`colors`, `shapes`,
+`sizes`, `linetypes`, `linewidths`, `alphas`), which are keyed by
+*roles* in the output plot (e.g., `obs_point`, `cent_line`,
+`cent_errorbar`, `ref_line`, `loq_line`). Only the *roles* specified
+override the defaults.
 
-Finished plots can be adjusted after the fact with `restyle_plot()`,
-additional variables can be surfaced with `reveal()`, labels can be
+Finished plots can be adjusted after the fact with `restyle_plot()`, and
+additional variables can be surfaced with `reveal()`. Labels can be
 placed with `place_text()` (`show_layer_ids()` / `show_subplot_ids()`),
-legends are described with `legend_spec()`, and styled plots are
-assembled with `combine_styled_plots()`.
+and legends are described with `legend_spec()`. Styled plots are
+combined with `combine_styled_plots()`.
 
 ### S3 Class System
 
@@ -182,16 +182,16 @@ and programmatic validation.
   `plot_doseprop()`, and `plot_forest()` accept either raw input data or
   a precomputed stats object. The precomputed path skips the
   summarization / regression refit, enabling compute-once / replot-many
-  workflows (e.g. flipping `pcvpc = TRUE/FALSE`, varying `style`, trying
-  different `min_bin_count`, or switching the forest `metric` /
+  workflows (e.g., flipping `pcvpc = TRUE/FALSE`, varying `style`,
+  trying different `min_bin_count`, or switching the forest `metric` /
   `ref_layout`). The lower-level renderers `plot_build_vpc()` /
   `plot_build_doseprop()` / `plot_build_forest()` are exported for
   custom workflows that produce class-compatible objects outside
   `pmxhelpr`.
 
-`pmxhelpr` returns a class tagged object for VPC plot outputs to warn
+`pmxhelpr` returns a class-tagged object for VPC plot outputs to warn
 users via the `+.pmx_vpc_plot` method when `facet_*()` layers are added
-outside the returned object directing users to the correct
+outside the returned object, directing users to the correct
 stratification method using the `strat_var` argument.
 
 See the [Plot Styling and
@@ -230,15 +230,15 @@ workflow articles for worked examples.
 - `data_sad_pkforest_sim` — `data_sad` PK model replicate simulation
   output: exposure metrics across covariate scenarios, one row per
   scenario per replicate
-- `data_sad_pkforest` — long-format replicate draws of absolute and
+- `data_sad_pkforest` — long-format replicates of absolute and
   test/reference ratio exposure metrics for a forest plot
 
 **Note on bundled data.** `data_sad` and `data_sad_pkfit` use `ODV`
 (original DV), to note that it is provided in original units from the
 source data. Functions like `plot_dvtime()` default `dv_var = DV` to
-match the standard NONMEM convention; when running examples on the
+match the standard NONMEM convention. When running examples on the
 bundled data, one may derive a variable `DV` or pass the argument
-`dv_var = "ODV"` (as every example below does).
+`dv_var = "ODV"` (as below).
 
 ## Example Exploratory Data Analysis Workflow
 
@@ -335,9 +335,11 @@ data <- data_sad %>%
 
 #Simulated replicates of the dataset using mrgsim
   #The input `dv_var` is preserved in the output as `OBSDV` (observed) and the
-  #simulated values are written to `SIMDV` --- these are the columns `plot_vpc_cont()` reads.
-  #Pass any input columns you want carried to the output via `carry_out` (numeric)
-  #and `recover` (character / factor), which flow through to `mrgsolve::mrgsim_df()`.
+  #simulated values are written to `SIMDV`. These are the default inputs to
+  #`plot_vpc_cont()`.
+  #Pass any input columns you want carried to the output via `carry_out`
+  #(numeric) and `recover` (character / factor), which flow through to
+  #`mrgsolve::mrgsim_df()`.
 simout <- df_mrgsim_replicate(data = data, model = model, replicates = 100,
                               dv_var = "ODV",
                               carry_out = c("DOSE", "FOOD", "BLQ", "LLOQ"),

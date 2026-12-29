@@ -496,7 +496,7 @@ style_dvtime()
 ```
 
 Each aesthetic map (`colors`, `shapes`, `sizes`, `linetypes`, `linewidths`,
-`alphas`) is keyed by *role* (e.g. `obs_point`, `cent_line`, `cent_errorbar`,
+`alphas`) is keyed by *role* (e.g., `obs_point`, `cent_line`, `cent_errorbar`,
 `ref_line`, `loq_line`). Partial overrides merge onto the defaults, so setting
 one role leaves the others untouched.
 

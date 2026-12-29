@@ -10,12 +10,12 @@
 #' @param quo Function argument as a quosure (wrapped in rlang::ensym)
 #' @param nullable Logical argument specifying if the argument may be `NULL`.
 #'    Default is `FALSE`.
-#' @param cols Names the argument is looked up in (e.g. `names(data)`, or a
+#' @param cols Names the argument is looked up in (e.g., `names(data)`, or a
 #'    model's outputs), so a bare name matching one of them is never replaced
 #'    by a same-named variable. `NULL` (default) skips that check.
 #' @param multiple Logical. When `FALSE` (default), the resolved value (unless
 #'    `NULL` with `nullable = TRUE`) must be a single non-empty, non-`NA`
-#'    string. Set `TRUE` for arguments that accept multiple columns (e.g.
+#'    string. Set `TRUE` for arguments that accept multiple columns (e.g.,
 #'    `strat_var`).
 #' @param call The call reported in the error.
 #'

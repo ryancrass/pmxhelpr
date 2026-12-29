@@ -17,7 +17,7 @@ knitr::opts_chunk$set(
 
 This vignette demonstrates the `pmxhelpr` forest plot workflow for visualizing 
 the univariate impact of covariate effects in a model on the integrated model
-output (e.g. exposure metrics, response metrics, ratio to reference)
+output (e.g., exposure metrics, response metrics, ratio to reference)
 
 The pipeline mirrors the [VPC](vpc-workflow.html) and 
 [dose-proportionality](doseprop-workflow.html) workflows. Where to start
@@ -370,7 +370,7 @@ specified and the metric is selected automatically.
 
 The output is a `ggplot` object with one facet row per covariate, the covariate
 level on the y-axis, and a right-hand estimate column (`1.29 (1.19, 1.41)`) 
-under a header built from `ci` (e.g. `Estimate (90% CI)`). The rendered metric 
+under a header built from `ci` (e.g., `Estimate (90% CI)`). The rendered metric 
 labels the x-axis; there is no title by default.
 
 ```{r plot-raw, fig.height=4, fig.width=8, message=FALSE, warning=FALSE}
@@ -542,7 +542,7 @@ keyed by covariate name.
 
 When at least one plotted covariate is named, points and error bars are colored 
 by covariate and the legend is suppressed, since the panel strips already label
-each covariate. Covariates without an entry take colours from the house palette.
+each covariate. Covariates without an entry take colors from the house palette.
 
 ```{r plot-colored, fig.height=4, fig.width=8, message=FALSE, warning=FALSE}
 plot_forest(forest_obj, metric = "AUCRATIO", ref_band = c(0.8, 1.25),
@@ -567,7 +567,7 @@ limits) so the looks can be compared directly.
 `style_forest_pmforest()` reproduces the default look of Metrum's
 [pmforest](https://github.com/metrumresearchgroup/pmforest/) package: diamonds
 filled per covariate from the ggplot2 hue palette with black outlines, a
-dot-dash reference line, and grey vertical gridlines. It is a regular preset,
+dot-dash reference line, and gray vertical gridlines. It is a regular preset,
 so its fields can be overridden the same way.
 
 ```{r plot-pmforest, fig.height=4, fig.width=8, message=FALSE, warning=FALSE}
@@ -580,8 +580,8 @@ plot_forest(forest_obj, metric = "AUCRATIO", ref_band = c(0.8, 1.25),
 
 `style_forest_coveffectsplot()` reproduces the default look of the `forest_plot()`
 function of the [coveffectsplot](https://github.com/smouksassi/coveffectsplot/)
-package: blue points on thick blue intervals, a dashed reference line, grey
-gridlines on both axes, and grey-filled covariate strips.
+package: blue points on thick blue intervals, a dashed reference line, gray
+gridlines on both axes, and gray-filled covariate strips.
 
 ```{r plot-coveffectsplot, fig.height=4, fig.width=8, message=FALSE, warning=FALSE}
 plot_forest(forest_obj, metric = "AUCRATIO", ref_band = c(0.8, 1.25),
@@ -595,7 +595,7 @@ plot_forest(forest_obj, metric = "AUCRATIO", ref_band = c(0.8, 1.25),
 `style_forest_pmxforest()` reproduces the default look of the `forestPlot()`
 function of Pharmetheus' [PMXForest](https://github.com/pharmetheus/PMXForest/)
 package, the forest plot of the FREM workflow: black points on uncapped black
-intervals, a dotted reference line, and the grey `theme_grey()` panel.
+intervals, a dotted reference line, and the gray `theme_grey()` panel.
 
 ```{r plot-pmxforest, fig.height=4, fig.width=8, message=FALSE, warning=FALSE}
 plot_forest(forest_obj, metric = "AUCRATIO", ref_band = c(0.8, 1.25),

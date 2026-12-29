@@ -10,10 +10,10 @@ style_vpc(...)
 \item{...}{Fields passed to \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}}, overriding the
 preset defaults; call the preset with no arguments to view them. Per-series maps merge entry-wise onto the defaults; all
 other fields replace their default wholesale.
-A per-series map may instead be a palette \verb{function(n)} (e.g.
+A per-series map may instead be a palette \verb{function(n)} (e.g.,
 \code{function(n) grDevices::hcl.colors(n, "Viridis")}), which \code{ggstylekit} calls
-with the number of mapped groups; the preset's named entries (e.g. role
-colours) stay pinned and every other group draws from the palette.}
+with the number of mapped groups; the preset's named entries (e.g., role
+colors) stay pinned and every other group draws from the palette.}
 }
 \value{
 A \code{ggstylekit_style_spec} object.
@@ -26,7 +26,7 @@ tagged with its role, so \code{style_plot()} styles the line and point roles
 \code{sim_median_ci}, filled from \code{fill}/\code{alphas}) from these maps, and
 \code{\link[=restyle_plot]{restyle_plot()}} / \code{\link[=reveal]{reveal()}} can change them afterwards. The \code{loq_line}
 role styles the LLOQ reference line. On a censored VPC the observed points
-take the \code{obs_median_line} colour, so they match the observed line.
+take the \code{obs_median_line} color, so they match the observed line.
 }
 \details{
 Stratification facets are built by the VPC plotting functions from

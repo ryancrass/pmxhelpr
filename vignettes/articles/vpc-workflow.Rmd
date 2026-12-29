@@ -748,7 +748,7 @@ plot_vpc_cont(
 
 ## Building plots from a `vpc_stats` object directly
 
-For downstream code or custom workflows that produce a `vpc_stats`-shaped object outside `df_vpcstats()` (e.g. external preprocessing, snapshot fixtures), `plot_build_vpc()` is exported as the public renderer. It is the same engine that `plot_vpc_cont()` uses internally and accepts the same plot-only arguments (`min_bin_count`, `show_rep`, `shown`, `style`, `pcvpc`). Stratification comes from the container's `$config` slot (stratify in `df_vpcstats()`); `loq` inherits from `$config` unless passed explicitly.
+For downstream code or custom workflows that produce a `vpc_stats`-shaped object outside `df_vpcstats()` (e.g., external preprocessing, snapshot fixtures), `plot_build_vpc()` is exported as the public renderer. It is the same engine that `plot_vpc_cont()` uses internally and accepts the same plot-only arguments (`min_bin_count`, `show_rep`, `shown`, `style`, `pcvpc`). Stratification comes from the container's `$config` slot (stratify in `df_vpcstats()`); `loq` inherits from `$config` unless passed explicitly.
 
 ```{r plot-build-vpc-direct, fig.height=4, fig.width=6, warning=FALSE}
 plot_build_vpc(out, pcvpc = FALSE) + vpc_scales_labs
@@ -765,7 +765,7 @@ The default aesthetics for VPC plots are controlled via `style_vpc()`. See the [
 style_vpc()
 ```
 
-We can define an alternative style using a blue / grey color schema. VPC roles are keyed in the per-series maps: line/point colors in `colors` and ribbon fills in `fill`.
+We can define an alternative style using a blue / gray color schema. VPC roles are keyed in the per-series maps: line/point colors in `colors` and ribbon fills in `fill`.
 
 ```{r vpc-new-style}
 vpc_new_style <- style_vpc(
@@ -794,7 +794,7 @@ vpc2
 
 Because `plot_vpc_cont()` returns a `ggplot2` object, the y-axis can be transformed to log10 scale by adding `scale_y_log10()` as a layer. This approach avoids any data transformation prior to calculating summary statistics, ensuring all quantile calculations are performed on the original scale.
 
-Similarly, the axis labels can be controlled with `labs`. The x-axis breaks fall on natural steps of the time unit (every 24 hours here); set `time_unit` (e.g. `time_unit = "days"`) when time is not in hours, or set other breaks with the style's `xbreaks` (e.g. `style = style_vpc(xbreaks = c(0, 24, 72, 168))`) or by adding `scale_x_continuous()`.
+Similarly, the axis labels can be controlled with `labs`. The x-axis breaks fall on natural steps of the time unit (every 24 hours here); set `time_unit` (e.g., `time_unit = "days"`) when time is not in hours, or set other breaks with the style's `xbreaks` (e.g., `style = style_vpc(xbreaks = c(0, 24, 72, 168))`) or by adding `scale_x_continuous()`.
 
 
 # VPC Plots with `plot_vpc_cens()`

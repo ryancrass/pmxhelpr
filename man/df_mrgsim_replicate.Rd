@@ -56,7 +56,7 @@ Accepts bare names or strings. Default is \code{DV}.}
 
 \item{params}{A data.frame of parameter values, one row per replicate, or
 \code{NULL} (default) to run every replicate on \code{model}'s parameters. Row
-\code{i} sets the parameters of replicate \code{i} (e.g. one row per bootstrap
+\code{i} sets the parameters of replicate \code{i} (e.g., one row per bootstrap
 run or posterior draw, for a VPC that includes parameter uncertainty),
 so \code{params} needs exactly \code{replicates} rows. Only model parameters
 vary: the \code{OMEGA} and \code{SIGMA} matrices stay at \code{model}'s values.

@@ -56,7 +56,7 @@ VPC is not stratified).}
 }
 }
 \description{
-Summarises a \code{\link[=df_vpcstats]{df_vpcstats()}} result: the run configuration, the column
+Summarizes a \code{\link[=df_vpcstats]{df_vpcstats()}} result: the run configuration, the column
 groups present in \code{stats}, the coverage of each observed quantile by
 its simulated confidence interval (CI coverage), and the share of
 observations outside the simulated prediction interval (PI coverage).
@@ -65,7 +65,7 @@ preview, followed by the two coverage tables, which suits vignette output
 and test snapshots.
 
 CI coverage flags, in each bin and stratum, whether the observed quantile
-lies inside the simulated CI of the same quantile, e.g.
+lies inside the simulated CI of the same quantile, e.g.,
 \verb{sim_med_low <= obs_med <= sim_med_hi}, and the \code{pc_} columns likewise for
 the prediction-corrected VPC. The flag is \code{NA} where either side is \code{NA}
 (fully censored bins in \code{"rank"} mode, or prediction-corrected bins with no
@@ -77,7 +77,7 @@ The censored VPC has no lower or upper line. The shares are the proportion of fl
 per stratum and across all strata. When the model describes the data,
 each observed value falls inside its interval with probability of about
 \code{ci}.
-Neighbouring bins are correlated, so coverage is descriptive and is not a
+Neighboring bins are correlated, so coverage is descriptive and is not a
 test.
 
 PI coverage counts the observations below and above the simulated

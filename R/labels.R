@@ -2,7 +2,7 @@
 #'
 #' @description Reads the first number out of each label so level labels can be
 #'    ordered by value rather than lexicographically. The sort key behind
-#'    `order_col_factor()`, which orders both colour/stratification levels and
+#'    `order_col_factor()`, which orders both color/stratification levels and
 #'    the forest covariate level rows ([df_forest()]).
 #'
 #'    This is a **sort key**, not a number parser, and is named accordingly: it
@@ -20,7 +20,7 @@
 #' @return Numeric vector the length of `x`. **Contract:** `NA_real_` where no
 #'    number can be read, and for `NA` input -- never a sentinel value.
 #'    `order_col_factor()` gates on `NA` to decide whether to sort numerically
-#'    at all, so substituting `Inf` or `0` would silently change behaviour.
+#'    at all, so substituting `Inf` or `0` would silently change behavior.
 #' @keywords internal
 #' @noRd
 label_sort_num <- function(x) {
@@ -40,11 +40,11 @@ label_sort_num <- function(x) {
 #'    + Existing factor: levels preserved (drop unused). Use [var_addn()] or a
 #'       pre-releveled factor to control order deliberately.
 #'    + Numeric: `factor()` default, i.e. ascending by magnitude.
-#'    + Character where every label carries a number (e.g. dose labels like
+#'    + Character where every label carries a number (e.g., dose labels like
 #'       `"200 mg"`, or `"Dose 5 mg"`): ordered numerically by that number,
 #'       sign included, so `"5 mg"` sorts before `"20 mg"` before `"200 mg"`
 #'       rather than lexicographically. The number need not lead the label.
-#'       If two labels share a number (e.g. `"Mild (60-89)"`,
+#'       If two labels share a number (e.g., `"Mild (60-89)"`,
 #'       `"Moderate (30-59)"`, `"Severe (<30)"`), the order is ambiguous and
 #'       first-appearance order is kept.
 #'    + Any other character (including mixed numeric / non-numeric labels such as

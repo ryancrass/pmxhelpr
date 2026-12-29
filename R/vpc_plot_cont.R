@@ -5,7 +5,7 @@
 #' [df_vpcstats()] for computation and an internal builder for plot
 #' construction.
 #'
-#' @param data Simulated replicate data (e.g. from [df_mrgsim_replicate()]), or
+#' @param data Simulated replicate data (e.g., from [df_mrgsim_replicate()]), or
 #'    a `vpc_stats` object from [df_vpcstats()].
 #' @param strat_var One or two stratification variables, as bare names or
 #'    strings (`c(FOOD, DOSE)`). One variable wraps the panels. Two give a

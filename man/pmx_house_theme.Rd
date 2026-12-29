@@ -26,7 +26,7 @@ white panel background with a thin black border.
 The forest family (\code{forest_panel = TRUE}) inverts the gridline orientation:
 it keeps \code{panel.grid.major.x} as a faint ruler aligned with the point
 estimates and blanks \code{panel.grid.major.y} (the \code{facet_grid()} rows group the
-y-axis by covariate name instead). Panels are transparent with a thin grey
+y-axis by covariate name instead). Panels are transparent with a thin gray
 border and no vertical spacing, so the row facets stack into one frame
 with their shared borders acting as separator lines. The covariate row
 strips are styled for \code{switch = "y"}: placed outside the y-axis, no

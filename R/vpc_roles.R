@@ -80,7 +80,7 @@ vpc_role_label <- function(role, ci, pi, type, loq_lab = NULL) {
 #' `geom_rect()` spanning its bin (`BIN_LOW`-`BIN_HI`) under the same role;
 #' lines stay lines through the bin positions (`BIN_MID`), each followed by a
 #' point at every bin position (`mid_points`) tagged with the line's role, so it takes
-#' the line's colour.
+#' the line's color.
 #'
 #' @param role A `.vpc_roles` name with `ribbon` or `line` geom.
 #' @param type `"cont"` or `"cens"`.

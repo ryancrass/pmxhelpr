@@ -31,7 +31,7 @@
 #' @param seed Random seed. Default is `123456789`.
 #' @param params A data.frame of parameter values, one row per replicate, or
 #'    `NULL` (default) to run every replicate on `model`'s parameters. Row
-#'    `i` sets the parameters of replicate `i` (e.g. one row per bootstrap
+#'    `i` sets the parameters of replicate `i` (e.g., one row per bootstrap
 #'    run or posterior draw, for a VPC that includes parameter uncertainty),
 #'    so `params` needs exactly `replicates` rows. Only model parameters
 #'    vary: the `OMEGA` and `SIGMA` matrices stay at `model`'s values.

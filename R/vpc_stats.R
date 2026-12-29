@@ -287,7 +287,7 @@ cat_vpc_column_groups <- function(groups) {
 #' Summary method for `vpc_stats`
 #'
 #' @description
-#' Summarises a [df_vpcstats()] result: the run configuration, the column
+#' Summarizes a [df_vpcstats()] result: the run configuration, the column
 #' groups present in `stats`, the coverage of each observed quantile by
 #' its simulated confidence interval (CI coverage), and the share of
 #' observations outside the simulated prediction interval (PI coverage).
@@ -296,7 +296,7 @@ cat_vpc_column_groups <- function(groups) {
 #' and test snapshots.
 #'
 #' CI coverage flags, in each bin and stratum, whether the observed quantile
-#' lies inside the simulated CI of the same quantile, e.g.
+#' lies inside the simulated CI of the same quantile, e.g.,
 #' `sim_med_low <= obs_med <= sim_med_hi`, and the `pc_` columns likewise for
 #' the prediction-corrected VPC. The flag is `NA` where either side is `NA`
 #' (fully censored bins in `"rank"` mode, or prediction-corrected bins with no
@@ -308,7 +308,7 @@ cat_vpc_column_groups <- function(groups) {
 #' per stratum and across all strata. When the model describes the data,
 #' each observed value falls inside its interval with probability of about
 #' `ci`.
-#' Neighbouring bins are correlated, so coverage is descriptive and is not a
+#' Neighboring bins are correlated, so coverage is descriptive and is not a
 #' test.
 #'
 #' PI coverage counts the observations below and above the simulated

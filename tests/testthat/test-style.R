@@ -32,7 +32,7 @@ test_that("errorbar_width is an unset-by-default wholesale field on the errorbar
 
 test_that("a palette function keeps a preset's role entries pinned", {
   # `style_vpc()` ships role-keyed `colors`; a palette override keeps them as
-  # pins (read back by series_aes()) and colours every other group.
+  # pins (read back by series_aes()) and colors every other group.
   pal <- function(n) grDevices::hcl.colors(n, "Viridis")
   s <- style_vpc(colors = pal)
   expect_true(is.function(s$colors))

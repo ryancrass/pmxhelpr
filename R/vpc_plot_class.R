@@ -73,8 +73,8 @@ restyle_plot.pmx_vpc_plot <- function(p, ...) {
     warn_vpc_cens_logy()
     dots$logy <- NULL
   }
-  ## A cens VPC's obs points take the obs line's colour (vpc_cens_style()), so
-  ## a recoloured obs line carries its colour to the points unless the call
+  ## A cens VPC's obs points take the obs line's color (vpc_cens_style()), so
+  ## a recolored obs line carries its color to the points unless the call
   ## sets obs_point itself.
   colors <- dots[["colors"]]
   if (is.character(colors) && "obs_median_line" %in% names(colors) &&

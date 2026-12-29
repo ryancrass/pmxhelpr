@@ -22,7 +22,7 @@ Apply prediction correction
 \details{
 The bin-median \code{predbin} is computed over the full \code{pred_var}
 vector passed in. Callers must group their data by a binning variable
-(e.g. nominal time, optionally stratified by compartment or covariates)
+(e.g., nominal time, optionally stratified by compartment or covariates)
 before invoking \code{var_predcorr()} so that \code{predbin} is the median across
 the bin's observations, not the entire dataset.
 

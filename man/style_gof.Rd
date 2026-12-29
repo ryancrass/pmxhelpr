@@ -8,9 +8,9 @@ style_gof(...)
 }
 \arguments{
 \item{...}{Fields passed to \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}}, overriding the
-preset defaults; call the preset with no arguments to view them. Per-series maps merge entry-wise (e.g. \code{colors = c(DV = "black")} leaves the other overlay colors unchanged); all other fields
+preset defaults; call the preset with no arguments to view them. Per-series maps merge entry-wise (e.g., \code{colors = c(DV = "black")} leaves the other overlay colors unchanged); all other fields
 replace their default wholesale.
-A per-series map may instead be a palette \verb{function(n)} (e.g.
+A per-series map may instead be a palette \verb{function(n)} (e.g.,
 \code{function(n) grDevices::hcl.colors(n, "Viridis")}), which \code{ggstylekit} calls
 with the number of mapped groups. A palette in \code{colors} replaces the
 \code{OBS}/\code{DV}/\code{PRED}/\code{IPRED} colors; in the other maps the preset's named
@@ -21,11 +21,11 @@ A \code{ggstylekit_style_spec} object.
 }
 \description{
 Default \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}} for \code{\link[=plot_gof]{plot_gof()}}. The DV/PRED/IPRED (and
-OBS) overlays are colour-mapped by label via the \code{colors} map; the remaining
+OBS) overlays are color-mapped by label via the \code{colors} map; the remaining
 fixed aesthetics use the role series names as in \code{\link[=style_dvtime]{style_dvtime()}}.
 }
 \details{
-The error bar cap width is the \code{errorbar_width} field (e.g.
+The error bar cap width is the \code{errorbar_width} field (e.g.,
 \code{style_gof(errorbar_width = 10)}, in x-axis units). The preset leaves it
 unset, and \code{\link[=plot_gof]{plot_gof()}} then defaults it to 2.5\% of the maximum nominal time.
 

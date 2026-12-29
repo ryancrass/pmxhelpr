@@ -445,7 +445,7 @@ pred_varies_by_rep <- function(data, rep_var) {
 #' @param pi Numeric vector of length 2 specifying prediction interval quantiles.
 #'    Default is `c(0.05, 0.95)`.
 #' @param ci Numeric scalar in `(0, 1)` specifying the simulation interval
-#'    (e.g. `0.90` for a 90% CI). Default is `0.90`.
+#'    (e.g., `0.90` for a 90% CI). Default is `0.90`.
 #' @param bin_var String. Binning variable name. Default is `"BIN_MID"`.
 #' @param strat_var String or `NULL`. Stratification variable name. Default is `NULL`.
 #' @param rep_var String. Replicate identifier column name. Default is `"SIM"`.

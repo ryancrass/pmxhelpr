@@ -425,7 +425,7 @@ plot_dvtime(
 ```
 
 Any `function(n)` returning `n` values works. The preset's named entries (its
-role colors, e.g. the reference line) stay pinned, and every other group draws
+role colors, e.g., the reference line) stay pinned, and every other group draws
 from the palette.
 
 

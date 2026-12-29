@@ -57,7 +57,7 @@ validate_pmx_stats(
 \description{
 Checks that \code{x} is a well-formed \code{pmx_stats} container and returns it
 invisibly, or aborts with an error of class \code{pmxhelpr_error_bad_stats}
-naming what is wrong. Use it after editing a container (e.g. \code{x$stats}) or
+naming what is wrong. Use it after editing a container (e.g., \code{x$stats}) or
 building one by hand with \code{\link[=pmx_stats]{pmx_stats()}}; \code{\link[=is_pmx_stats]{is_pmx_stats()}} with
 \code{strict = TRUE} runs the same checks but returns \code{TRUE}/\code{FALSE}.
 

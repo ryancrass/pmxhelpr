@@ -30,7 +30,7 @@ plot_vpc_cont(
 )
 }
 \arguments{
-\item{data}{Simulated replicate data (e.g. from \code{\link[=df_mrgsim_replicate]{df_mrgsim_replicate()}}), or
+\item{data}{Simulated replicate data (e.g., from \code{\link[=df_mrgsim_replicate]{df_mrgsim_replicate()}}), or
 a \code{vpc_stats} object from \code{\link[=df_vpcstats]{df_vpcstats()}}.}
 
 \item{time_var}{Column containing the actual time variable in \code{data}.
@@ -122,7 +122,7 @@ natural steps of that unit (see \code{\link[=breaks_time]{breaks_time()}}): \cod
 \code{"rect"} as shaded rectangles spanning each bin (\code{BIN_LOW} to
 \code{BIN_HI}). The observed and simulated lines are drawn through the bin
 positions either way; with \code{"rect"}, each line also gets a point at
-every bin position, in the line's colour. \code{"rect"} needs interval bins:
+every bin position, in the line's color. \code{"rect"} needs interval bins:
 compute the stats with \code{bin_breaks}.}
 
 \item{pi}{Numeric vector of length 2 specifying prediction interval quantiles. Default is \code{c(0.05, 0.95)}.}

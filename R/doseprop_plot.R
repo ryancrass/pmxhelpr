@@ -4,7 +4,7 @@
 #' Dual-mode wrapper that delegates to [df_doseprop()] for computation and
 #' [plot_build_doseprop()] for rendering. Accepts either:
 #'
-#' * raw observation data (e.g. PKNCA output) plus a `metrics` vector — the
+#' * raw observation data (e.g., PKNCA output) plus a `metrics` vector — the
 #'   common one-shot mode; or
 #' * a precomputed `doseprop_stats` object returned by [df_doseprop()] — skip
 #'   the regression refit and replot with different `style` / `se` settings.

@@ -18,13 +18,13 @@ resolve_var(
 \item{nullable}{Logical argument specifying if the argument may be \code{NULL}.
 Default is \code{FALSE}.}
 
-\item{cols}{Names the argument is looked up in (e.g. \code{names(data)}, or a
+\item{cols}{Names the argument is looked up in (e.g., \code{names(data)}, or a
 model's outputs), so a bare name matching one of them is never replaced
 by a same-named variable. \code{NULL} (default) skips that check.}
 
 \item{multiple}{Logical. When \code{FALSE} (default), the resolved value (unless
 \code{NULL} with \code{nullable = TRUE}) must be a single non-empty, non-\code{NA}
-string. Set \code{TRUE} for arguments that accept multiple columns (e.g.
+string. Set \code{TRUE} for arguments that accept multiple columns (e.g.,
 \code{strat_var}).}
 
 \item{call}{The call reported in the error.}

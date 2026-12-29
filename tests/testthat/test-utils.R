@@ -533,7 +533,7 @@ test_that("order_col_factor orders numeric-labelled character col_var by value",
     levels(pmxhelpr:::order_col_factor(c("200 mg", "5 mg", "20 mg", "100 mg"))),
     c("5 mg", "20 mg", "100 mg", "200 mg")
   )
-  # trailing text (e.g. var_addn "(n=)" counts) does not disturb the ordering
+  # trailing text (e.g., var_addn "(n=)" counts) does not disturb the ordering
   expect_equal(
     levels(pmxhelpr:::order_col_factor(c("100 mg (n=6)", "20 mg (n=12)", "5 mg (n=3)"))),
     c("5 mg (n=3)", "20 mg (n=12)", "100 mg (n=6)")

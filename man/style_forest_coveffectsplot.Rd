@@ -9,7 +9,7 @@ style_forest_coveffectsplot(...)
 \arguments{
 \item{...}{Fields passed to \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}}, overriding the
 preset defaults; call the preset with no arguments to view them.
-Per-series maps merge entry-wise onto the defaults (e.g. \code{colors = c(point = "darkred")} leaves the other roles blue); \code{colors} entries
+Per-series maps merge entry-wise onto the defaults (e.g., \code{colors = c(point = "darkred")} leaves the other roles blue); \code{colors} entries
 keyed by covariate name opt into per-covariate coloring as in
 \code{\link[=style_forest]{style_forest()}}. All other fields replace their default wholesale.}
 }
@@ -22,9 +22,9 @@ An alternative \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}} for
 \code{forest_plot()} function of the
 \href{https://github.com/smouksassi/coveffectsplot/}{coveffectsplot} package:
 blue points (shape 16, size 4) on thick blue interval lines, blue
-reference points, a thick dashed black reference line, a grey
-equivalence band at alpha 80/255, grey major gridlines on both axes,
-grey-filled covariate strips placed between the level labels and the
+reference points, a thick dashed black reference line, a gray
+equivalence band at alpha 80/255, gray major gridlines on both axes,
+gray-filled covariate strips placed between the level labels and the
 panels, separated panels, and a centered estimate column.
 }
 \details{

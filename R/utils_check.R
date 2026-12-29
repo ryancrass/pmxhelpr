@@ -100,12 +100,12 @@ check_quantile_scalar <- function(x, name, call = rlang::caller_env()) {
 #' @param mc A `call` object, typically `match.call()` evaluated in the
 #'    wrapper's frame.
 #' @param plot_only_args Character vector of argument names that ARE honored
-#'    on the precomputed-stats path (e.g. `"style"`, `"shown"`, `"pcvpc"`).
+#'    on the precomputed-stats path (e.g., `"style"`, `"shown"`, `"pcvpc"`).
 #'    The matched data argument should also be included.
 #' @param fn_name Character scalar, the wrapper's name, used in the error
 #'    message.
 #' @param stats_fn Character scalar, the stats function the caller should
-#'    run instead (e.g. `"df_forest"`), used in the error message.
+#'    run instead (e.g., `"df_forest"`), used in the error message.
 #' @param call The call reported in the error.
 #'
 #' @return `invisible(NULL)` on success.
@@ -165,7 +165,7 @@ check_strat_var <- function(x, call = rlang::caller_env()) {
   if (length(x) > 2L) {
     pmx_abort(c(
       "{.arg strat_var} takes one or two variables, not {length(x)}.",
-      "i" = "Combine variables into one column (e.g. with {.fn paste}) to stratify by more."
+      "i" = "Combine variables into one column (e.g., with {.fn paste}) to stratify by more."
     ), "bad_arg", call = call)
   }
   if (anyDuplicated(x)) {

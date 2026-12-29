@@ -57,7 +57,7 @@ test_that("bins_kmeans(log_time = TRUE) clusters on log time", {
   expect_false(is.unsorted(b, strictly = TRUE))
   expect_identical(bins_kmeans(4, log_time = TRUE)(times), b)
   expect_false(isTRUE(all.equal(b, bins_kmeans(4)(times))))
-  ## Breaks sit halfway between cluster centres on the log scale.
+  ## Breaks sit halfway between cluster centers on the log scale.
   expect_equal(bins_kmeans(2, log_time = TRUE)(c(0.5, 2, 50, 200)), c(0.5, 10, 200))
   ## Times at or below zero form their own bin, counted in n.
   pre <- bins_kmeans(4, log_time = TRUE)(c(0, 0, times))
@@ -172,7 +172,7 @@ test_that("bin_style = 'rect' draws simulated intervals as rectangles and keeps 
     expect_equal(sum(rg == "GeomLine" & rr == role), sum(geoms_of(line) == "GeomLine" & roles_of(line) == role))
     expect_equal(sum(rg == "GeomPoint" & rr == role), sum(rg == "GeomLine" & rr == role))
   }
-  ## The points sit on the bin positions and take their line's colour.
+  ## The points sit on the bin positions and take their line's color.
   built <- ggplot2::ggplot_build(rect)
   med_line <- which(rr == "obs_median_line" & rg == "GeomLine")
   med_point <- which(rr == "obs_median_line" & rg == "GeomPoint")

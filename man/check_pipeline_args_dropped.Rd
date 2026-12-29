@@ -18,14 +18,14 @@ check_pipeline_args_dropped(
 wrapper's frame.}
 
 \item{plot_only_args}{Character vector of argument names that ARE honored
-on the precomputed-stats path (e.g. \code{"style"}, \code{"shown"}, \code{"pcvpc"}).
+on the precomputed-stats path (e.g., \code{"style"}, \code{"shown"}, \code{"pcvpc"}).
 The matched data argument should also be included.}
 
 \item{fn_name}{Character scalar, the wrapper's name, used in the error
 message.}
 
 \item{stats_fn}{Character scalar, the stats function the caller should
-run instead (e.g. \code{"df_forest"}), used in the error message.}
+run instead (e.g., \code{"df_forest"}), used in the error message.}
 
 \item{call}{The call reported in the error.}
 }

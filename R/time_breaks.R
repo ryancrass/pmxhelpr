@@ -2,13 +2,13 @@
 #'
 #' @description
 #' `breaks_time()` returns a breaks function for a continuous time axis that
-#' places ticks on steps natural to the time unit, e.g. every 4, 12, or 24
+#' places ticks on steps natural to the time unit, e.g., every 4, 12, or 24
 #' hours, or every 7 or 28 days, instead of ggplot2's default multiples of 1,
 #' 2, 2.5, or 5 (0, 50, 100, 150 hours).
 #'
 #' The time-axis plots ([plot_dvtime()], [plot_gof()], [plot_vpc_cont()],
 #' [plot_vpc_cens()]) use it by default through their `time_unit` argument.
-#' Pass it to a style's `xbreaks` (e.g. `style_dvtime(xbreaks =
+#' Pass it to a style's `xbreaks` (e.g., `style_dvtime(xbreaks =
 #' breaks_time("days"))`, or `restyle_plot(p, xbreaks = breaks_time("days"))`)
 #' or to [ggplot2::scale_x_continuous()] for other plots.
 #'
@@ -27,7 +27,7 @@
 #' * months: 1, 2, 3, 6, 12, 24
 #'
 #' A span too long for the largest step uses a multiple of it. A span too
-#' short to hold three breaks at the smallest step (e.g. 0 to 0.3 hours) uses
+#' short to hold three breaks at the smallest step (e.g., 0 to 0.3 hours) uses
 #' [pretty()] breaks instead. Breaks are multiples of the step, so negative
 #' (pre-dose) times are handled.
 #'

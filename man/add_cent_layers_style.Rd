@@ -17,7 +17,7 @@ add_cent_layers_style(
 
 \item{cent}{Central tendency measure (see \code{\link[=plot_dvtime]{plot_dvtime()}}).}
 
-\item{y_var}{Y variable name (e.g. \code{"DV"}).}
+\item{y_var}{Y variable name (e.g., \code{"DV"}).}
 
 \item{color_aes}{Literal color label, or \code{NULL} to inherit color.}
 

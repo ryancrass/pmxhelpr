@@ -3,10 +3,11 @@
 ## New features
 
 * `strat_var` in `df_vpcstats()`, `plot_vpc_cont()`, and `plot_vpc_cens()`
-  takes up to two variables (`strat_var = c(FOOD, DOSE)`). Statistics are
-  computed per combination. The panels form a grid, the first variable as
-  rows and the second as columns, when every combination has data, and
-  otherwise wrap over the combinations present; strips read `FOOD: 0`. The
+  takes up to two variables (e.g., `strat_var = c(FOOD, DOSE)`). Statistics are
+  computed per combination. The panels form a grid with the first variable as
+  rows and the second variable as columns when every combination has data.
+  When some combinations have no data, the panels wrap over the combinations
+  present. Facet strips read `variable: value` (e.g., `FOOD: 0`). The
   style's `facet_scales` applies to either layout, and `restyle_plot()` can
   change it.
 * `summary()` on a `vpc_stats` container reports VPC coverage, per stratum
@@ -14,8 +15,8 @@
   side. The tables print after the column groups.
   * CI coverage: whether each observed quantile falls inside the simulated
     confidence interval of that quantile in each bin, and the share of bins
-    where it does. With a LOQ, so is the censored VPC (the observed
-    proportion BLQ against its simulated interval). `summary(x)$ci_coverage`
+    where it does. When the LLOQ is known, the observed proportion BLQ is also
+    checked against its simulated interval. `summary(x)$ci_coverage`
     holds the per-bin flags (`$bins`) and the shares (`$strata`, `$overall`).
   * PI coverage: the share of observations below and above the simulated
     prediction interval (the `sim_pi_area` band), against the expected
@@ -24,16 +25,15 @@
     (`$overall`).
 * Time-axis plots (`plot_dvtime()`, `plot_gof()`, `plot_vpc_cont()`,
   `plot_vpc_cens()`, `plot_build_vpc()`) place x-axis breaks on natural steps
-  of the time unit, set by the new `time_unit` argument (`"hours"`, the
-  default, `"days"`, `"weeks"`, or `"months"`). A style that sets `xbreaks` or 
+  of the time unit, set by the new `time_unit` argument (`"hours"` [default], 
+  `"days"`, `"weeks"`, or `"months"`). A style that sets `xbreaks` or 
   `logx` still takes precedence. The breaks are part of the plot's style, so
-  `restyle_plot()` keeps them. The new `breaks_time()` gives the same breaks 
-  for any continuous time axis, and can be passed to a style's `xbreaks`.
+  `restyle_plot()` keeps them. The new helper `breaks_time()` gives the same 
+  breaks for any continuous time axis, and can be passed to a style's `xbreaks`.
 * `df_vpcstats()`, `plot_vpc_cont()`, and `plot_vpc_cens()` can bin by time
   interval with the new `bin_breaks` argument: actual time is cut into
   intervals `[a, b)` and each bin is plotted at the median time of its
-  records. The
-  default (`NULL`) keeps binning by nominal time.
+  records. The default (`NULL`) keeps binning by nominal time.
   * `bin_breaks` takes a numeric vector of breaks, shared by all strata
     (records outside them are dropped with a warning), or a binning function
     that runs on each stratum's observation times and keeps every record.
@@ -43,60 +43,59 @@
   * Interval-binned stats carry the bin edges as `BIN_LOW` and `BIN_HI`, and
     the breaks used are recorded in `config$bin_breaks`.
 * VPC plots of interval-binned stats can draw each bin's simulated intervals
-  as shaded rectangles spanning the interval, with the new
-  `bin_style = "rect"` argument of `plot_vpc_cont()`, `plot_vpc_cens()`, and
+  as shaded rectangles spanning the interval, with the new `bin_style = "rect"` 
+  argument of `plot_vpc_cont()`, `plot_vpc_cens()`, and
   `plot_build_vpc()`. The observed and simulated lines stay lines through
-  the bin positions, with a point at each in the line's colour. The
-  default (`"line"`) draws the intervals as ribbons through the bin
-  positions, as before.
+  the bin positions, with a point at each in the line's color. The default 
+  (`"line"`) draws the intervals as ribbons through the bin positions.
 * `df_mrgsim_replicate()` can run each replicate with a unique parameter set
   with the new `params` argument: a data.frame with one row of parameter
-  values per replicate (e.g. bootstrap estimates), for a
-  VPC that includes parameter uncertainty or forest plot application. 
-  Each replicate's `PRED` is simulated with its own parameters, and `replicates`
+  values per replicate (e.g., bootstrap estimates), for a VPC that includes 
+  parameter estimation uncertainty or forest plot application. Each replicate's
+  `PRED` is simulated with its own parameters, and `replicates`
   defaults to `nrow(params)`. Prediction correction is not appropriate with
   parameter uncertainty: `df_vpcstats()` returns the `pc_*` statistics as `NA`
   for this output (`config$pred_corrected` is `FALSE`), and `pcvpc = TRUE` is
-  an error. Columns must be parameters of the model and not 
-  also columns of `data`.
+  an error. Columns must be parameters of the model and not also columns of 
+  `data`.
 * `place_text()`, `show_layer_ids()`, and `show_subplot_ids()` are 
   re-exported from ggstylekit. `place_text()` adds fixed or calculated labels 
-  (e.g. `paste("N =", n_distinct(ID))`) to a finished plot, per panel, and the 
+  (e.g., `paste("N =", n_distinct(ID))`) to a finished plot, per panel, and the 
   labels survive `restyle_plot()` and `reveal()`. `show_layer_ids()` and 
   `show_subplot_ids()` show what it can target. Requires ggstylekit 0.5.0.
 
 ## Minor improvements
 
-* `plot_doseprop()` panels follow the order of `metrics`; they were sorted
-  alphabetically.
+* `plot_doseprop()` panels follow the order of `metrics`. Previously they were
+  sorted alphabetically.
 * Stratified `df_vpcstats()` stats are ordered by stratum, then bin (one
-  block per stratum in time order); they were ordered by bin, then stratum.
-  The values are unchanged.
+  block per stratum in time order). Previously they were ordered by bin, then
+  stratum. The values are unchanged.
 * A character `strat_var` in `df_vpcstats()` (and the VPC plots) is ordered
   the way `col_var` is in `plot_dvtime()`: labels that all carry a number sort
   by it (`"5 mg"`, `"20 mg"`, `"200 mg"`), and other labels keep their order
   of first appearance. Panels, stats rows and `summary()` tables follow it.
   The column comes back as a factor. A factor `strat_var` keeps its levels.
 * A palette `function(n)` passed to a `style_*()` preset no longer replaces
-  the preset's role colours: e.g. `style_vpc(fill = pal)` keeps the VPC
-  interval fills and `style_dvconc(colors = pal)` keeps the trend line colours,
-  while the palette colours every other group. `style_gof(colors = )` is
-  unchanged, since its colours are keyed by series (`OBS`, `DV`, `PRED`, 
+  the preset's role colors: e.g., `style_vpc(fill = pal)` keeps the VPC
+  interval fills and `style_dvconc(colors = pal)` keeps the trend line colors,
+  while the palette colors every other group. `style_gof(colors = )` is
+  unchanged, since its colors are keyed by series (`OBS`, `DV`, `PRED`, 
   `IPRED`), not roles.
 * In `style_forest_pmforest()` and `style_forest_pumas()`, a named `colors`
   now sets those entries and keeps the covariate palette for the rest:
-  `colors = c(FOOD = "red")` colours one covariate, and `colors = c(point =
-  "red")` sets the role colour without switching covariate colouring off (it
-  previously did, with a warning).
+  `colors = c(FOOD = "red")` colors one covariate, and
+  `colors = c(point = "red")` sets the role color without switching covariate
+  coloring off.
 * Some invalid inputs that were accepted are now errors:
   * `df_doseprop()` and `plot_doseprop()` reject duplicate values in
     `metrics`.
   * A `style_*()` preset rejects an unnamed vector for a per-series field
-    (e.g. `colors = c("red", "blue")`): name the entries or pass a palette
+    (e.g., `colors = c("red", "blue")`): name the entries or pass a palette
     `function(n)`.
   * `replicates` and `seed` in `df_mrgsim_replicate()` must be length 1.
 * pmxhelpr now requires R >= 4.3 and ggplot2 >= 4.0.0. With an older R or
-  ggplot2, adding a scale or layer to a VPC plot (e.g.
+  ggplot2, adding a scale or layer to a VPC plot (e.g.,
   `plot_vpc_cont(...) + scale_y_log10()`) failed with "non-numeric argument
   to binary operator".
 * pmxhelpr now requires ggstylekit >= 0.5.0 (was 0.4.1), which accepts a
@@ -115,23 +114,15 @@
 * The bundled models and example datasets are consistent with each other,
   with drift tests to keep them so. `?model_mread_load` now describes the
   models.
-  * `pdmodel`: `Q` used `TVCL` in place of `TVQ`, and `DVPK` was not built
-    from the PK concentration (`IPREDPK`). Both are fixed.
-  * `pkmodel` and `pdmodel` drop the unused `TRANS2` compartment, so the
-    `PD` compartment of `pdmodel` is now number 5 (was 6).
-  * `data_sad` and the datasets derived from it (`data_sad_nca`,
-    `data_sad_pkfit`, `data_sad_pkforest`, `data_sad_pkforest_sim`) are
-    regenerated with the model's dose-dependent bioavailability, so their
-    values differ from 0.8.1.
 
 # pmxhelpr 0.8.1
 
 ## Minor improvements
 
-* `restyle_plot()` on a censored VPC now recolours the observed points along
+* `restyle_plot()` on a censored VPC now recolors the observed points along
   with the observed line (`colors = c(obs_median_line = )`), matching how
   `plot_vpc_cens()` draws them. Setting `obs_point` in the same call still
-  gives the points their own colour.
+  gives the points their own color.
 * VPC statistics (`df_vpcstats()`, `plot_vpc_cont()`, `plot_vpc_cens()`) are
   computed about 40 times faster, with the same results. A 500-replicate
   stratified VPC of `data_sad` now takes about 2 seconds end to end instead of
@@ -153,7 +144,7 @@
   rather than only the shared slot checks. 
 * `autoplot()` is re-exported from ggplot2. It draws a `vpc_stats`, 
   `doseprop_stats`, or `forest_stats` container with its builder. Pass other 
-  arguments through, e.g. `autoplot(stats, type = "cens")`. 
+  arguments through, e.g., `autoplot(stats, type = "cens")`. 
 
 ## Minor improvements
 
@@ -164,11 +155,11 @@
   class, because patchwork treats the figure as that last panel.
 * `plot_vpc_shown()` and `plot_gof_shown()` return `vpc_shown` / `gof_shown`
   objects (still named lists) with a print method. A `shown` value that is
-  not `TRUE` or `FALSE`, or is the wrong plot family object (e.g.
+  not `TRUE` or `FALSE`, or is the wrong plot family object (e.g.,
   `plot_gof_shown()` passed to a VPC), now errors. 
 * `summary()` on a `vpc_stats`, `doseprop_stats`, or `forest_stats`
   container now returns a `summary.*` object holding the values it prints
-  (e.g. `summary(dp)$metrics$Power`, `summary(vs)$column_groups`) instead of
+  (e.g., `summary(dp)$metrics$Power`, `summary(vs)$column_groups`) instead of
   the container itself. The printed output is unchanged.
 * VPC plots label their axes `TIME` and `DV` (`Prediction-corrected DV`,
   `Proportion BLQ`) by default instead of internal column names. The
@@ -189,7 +180,7 @@
   "error")` turns them into errors). lifecycle is a new direct import; it was
   already required by ggplot2 and dplyr.
 * Errors, warnings, and messages use cli formatting and name the function
-  you called (e.g. ``Error in `plot_dvtime()` `` instead of an internal
+  you called (e.g., ``Error in `plot_dvtime()` `` instead of an internal
   helper). They carry classes for programmatic handling: a base class
   (`pmxhelpr_error`, `pmxhelpr_warning`, `pmxhelpr_message`) plus a kind,
   such as `pmxhelpr_error_bad_arg`, `pmxhelpr_error_missing_var`, or
@@ -268,7 +259,7 @@ bundled `pkmodel` are also corrected. See Bug fixes below.
   documented. It previously passed them to `mrgsolve::zero_re()`, so any
   extra argument left the random effects in and `PRED` was stochastic. A
   `carry_out` in `...` is merged with `output_var`, and arguments that change
-  the number of rows (e.g. `obsonly`) now abort.
+  the number of rows (e.g., `obsonly`) now abort.
 * `plot_dvtime()` and `plot_gof()` with `loq = NULL` impute each row at its
   own `LLOQ` value. Previously the first row's `LLOQ` was applied to every
   row (and a leading `NA` disabled imputation and broke the LLOQ line). With
@@ -285,7 +276,7 @@ bundled `pkmodel` are also corrected. See Bug fixes below.
   and `data_sad`, `data_sad_nca`, and `data_sad_pkfit` are regenerated with
   the corrected model.
 * `df_doseprop()` `PowerCI` labels pad to `sigdigits` significant digits
-  (e.g. `Power: 1.00 (90% CI 0.900-1.20)`) and no longer use scientific
+  (e.g., `Power: 1.00 (90% CI 0.900-1.20)`) and no longer use scientific
   notation.
 * `df_doseprop()` / `plot_doseprop()` called without `metrics` abort with a
   message saying `metrics` is required, instead of a misleading error about
@@ -293,7 +284,7 @@ bundled `pkmodel` are also corrected. See Bug fixes below.
 * `print()` and `summary()` of a `vpc_stats` object no longer drop the
   `config:` line when `strat_var` or `loq` is `NULL`; it shows `NULL`.
 * The `plot_dvconc()` caption no longer drops the fit description when the
-  `se_*` flag of a fit that is not drawn is `TRUE` (e.g. `linear = TRUE,
+  `se_*` flag of a fit that is not drawn is `TRUE` (e.g., `linear = TRUE,
   loess = FALSE, se_loess = TRUE`).
 
 ## New features
@@ -317,7 +308,7 @@ bundled `pkmodel` are also corrected. See Bug fixes below.
   
 * `df_forest()` summarizes replicate draws into medians and `ci` percentile
   intervals with formatted labels, in plot order. `cov_level_ref` also draws
-  the reference row inside each covariate panel under its own label (e.g.
+  the reference row inside each covariate panel under its own label (e.g.,
   `Fasted`, `70 kg`).
 * `df_forest_preprocess()` reshapes wide replicate simulation output (one row
   per scenario per replicate) into the long draws `df_forest()` consumes,
@@ -376,7 +367,7 @@ bundled `pkmodel` are also corrected. See Bug fixes below.
 * `plot_dvtime()` and `plot_gof()` message when `loq` is given with
   `loq_method = 0`, where it has no effect.
 * Character `col_var` labels in `plot_dvconc()`, `plot_dvtime()`, and
-  `plot_gof()` now order by a number anywhere in the label (e.g.
+  `plot_gof()` now order by a number anywhere in the label (e.g.,
   `"Dose 5 mg"` before `"Dose 10 mg"`), not only a leading one. Label sets
   with any number-free value keep first-appearance order; factors are
   unaffected.
@@ -386,7 +377,7 @@ bundled `pkmodel` are also corrected. See Bug fixes below.
   in bins with no quantifiable observations, so pcVPCs do not draw them.
 * `plot_dvtime()`, `plot_dvconc()`, `plot_gof()`, `plot_vpc_cont()`,
   `plot_vpc_cens()`, `plot_build_vpc()`, `plot_doseprop()`, and
-  `plot_build_doseprop()` abort when a logical argument (e.g. `log_y`,
+  `plot_build_doseprop()` abort when a logical argument (e.g., `log_y`,
   `show_caption`, `pcvpc`, `show_rep`, `se`) is not `TRUE` or `FALSE`,
   instead of silently treating it as `FALSE` or failing later with an
   unclear error.
@@ -417,7 +408,7 @@ bespoke `pmx_*` element/theme system introduced in 0.5.0.
   (`legend.title.position = "top"`).
 * Plot functions abort early with an informative message when `style` is not
   a `ggstylekit::style_spec()` object.
-* Character `col_var` values with numeric labels (e.g. `"5 mg"`, `"20 mg"`,
+* Character `col_var` values with numeric labels (e.g., `"5 mg"`, `"20 mg"`,
   `"100 mg"`) are ordered by value, not alphabetically, in legends and
   per-series color assignment (`plot_dvtime()`, `plot_dvconc()`).
 * `ggstylekit (>= 0.4.0)` is a new dependency (Imports).
@@ -546,7 +537,7 @@ plots of the proportion of data BLQ over time.
   entry per unique value.
 * `vpc` is removed from `Imports` (VPC pipeline no longer depends on it).
 * `patchwork` moves from `Imports` to `Suggests` — install explicitly if
-  you compose multi-panel layouts (e.g. the legend + VPC pattern in the
+  you compose multi-panel layouts (e.g., the legend + VPC pattern in the
   README).
 * `var_addn()` now derives factor levels from the order of first
   appearance in `grp_var`, so a pre-sorted input like `c(10, 200, 1000)`
@@ -646,15 +637,15 @@ plots of the proportion of data BLQ over time.
   `pmx_trend()` — replace the previous flat list of role- and
   geometry-based theme elements.
 * Theme factory keys follow a `layer_element` convention
-  (e.g. `obs_point`, `cent_errorbar`, `ref_line`, `loq_line`). VPC keys
+  (e.g., `obs_point`, `cent_errorbar`, `ref_line`, `loq_line`). VPC keys
   follow an `element_statistic` convention aligned with the `shown`
-  argument (e.g. `obs_median_line`, `sim_pi_ci`).
+  argument (e.g., `obs_median_line`, `sim_pi_ci`).
 * New `pmx_color()` constructor sets overlay colors for DV, PRED, and
   IPRED in `plot_gof_theme()` —
-  e.g. `plot_gof_theme(cent_color = pmx_color(pred = "purple"))`.
+  e.g., `plot_gof_theme(cent_color = pmx_color(pred = "purple"))`.
 * New `pmx_style()` convenience constructor applies shared aesthetics
   (color, alpha) to both point and line elements of a role —
-  e.g. `plot_dvtime_theme(obs = pmx_style(alpha = 0.3))`.
+  e.g., `plot_dvtime_theme(obs = pmx_style(alpha = 0.3))`.
 * `+.pmx_theme()` and `+.pmx_element()` methods compose partial themes;
   `pmx_style()` shortcuts are applied first and explicit element-level
   overrides win.
@@ -869,6 +860,6 @@ to strings (e.g., dv_var = "DV") across all exported functions that take column 
 * `model` mrgsolve model file (class `mrgmod`) in the internal pmxhelpr model library .
 * `model_load` function to load internal models from the pmxhelpr model library.
 * `df_mrgsim_replicate` mrgsim wrapper function to run a simulation that replicates the input dataset multiple times, intended for application to generating Visual Predictive Check (VPC) simulation-based model diagnostics.
-* `plot_vpc_exactbins` vpc wrapper function to using an exact time binning variable in the input dataset (e.g. nominal time) with plotting of observed data points using actual time.
+* `plot_vpc_exactbins` vpc wrapper function to using an exact time binning variable in the input dataset (e.g., nominal time) with plotting of observed data points using actual time.
 
 * `VPC Plots with Exact Bins` vignette demonstrating use case for `plot_vpc_exactbins()` and workflow leveraging `df_mrgsim_replicate`.

@@ -35,7 +35,7 @@ Accepts bare names or strings. Default is \code{DOSE}.}
 Options are \code{"normal"} (default) and \code{"tdist"}.}
 
 \item{ci}{confidence interval to be calculated: a single numeric value
-in \verb{(0, 1)}, e.g. \code{0.90} (default) or \code{0.95}.}
+in \verb{(0, 1)}, e.g., \code{0.90} (default) or \code{0.95}.}
 
 \item{sigdigits}{number of significant digits for the reported
 \code{Intercept}, \code{StandardError}, \code{Power}, \code{LCL}, \code{UCL}, and \code{PowerCI}

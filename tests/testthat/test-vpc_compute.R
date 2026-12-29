@@ -529,7 +529,7 @@ test_that("grouped_quantile() matches stats::quantile() per group exactly", {
 })
 
 ## Reference: compute_vpcstat() as a per-group dplyr::summarise() (the
-## implementation before the vectorised rewrite), quantile names dropped.
+## implementation before the vectorized rewrite), quantile names dropped.
 compute_vpcstat_reference <- function(data, group_vars, rep_var, pi, ci_bounds,
                                       has_loq, pcvpc) {
   q <- function(x, p) stats::quantile(x, probs = p, na.rm = TRUE, names = FALSE)

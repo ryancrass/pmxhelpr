@@ -9,12 +9,12 @@ style_forest_pmforest(...)
 \arguments{
 \item{...}{Fields passed to \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}}, overriding the
 preset defaults; call the preset with no arguments to view them.
-Per-series maps merge entry-wise onto the defaults (e.g. \code{sizes = c(point = 3)}). The default \code{colors} is a hue palette \verb{function(n)}: a
-named \code{colors} pins its entries on that palette (e.g. \code{c(FOOD = "red")}
-colours one covariate, \code{c(point = "red")} one role) and the palette
-colours the other covariates; a palette function replaces it. The point
-fill follows the covariate colour while the point shape is a fill shape
-(21-25); the \code{point} colour is the outline.}
+Per-series maps merge entry-wise onto the defaults (e.g., \code{sizes = c(point = 3)}). The default \code{colors} is a hue palette \verb{function(n)}: a
+named \code{colors} pins its entries on that palette (e.g., \code{c(FOOD = "red")}
+colors one covariate, \code{c(point = "red")} one role) and the palette
+colors the other covariates; a palette function replaces it. The point
+fill follows the covariate color while the point shape is a fill shape
+(21-25); the \code{point} color is the outline.}
 }
 \value{
 A \code{ggstylekit_style_spec} object.
@@ -24,9 +24,9 @@ An alternative \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}} for
 \code{\link[=plot_build_forest]{plot_build_forest()}} that reproduces the default look of Metrum Research
 Group's \href{https://github.com/metrumresearchgroup/pmforest/}{pmforest}
 package: black-outlined filled diamonds (shape 23, size 3.5) and uncapped
-interval lines coloured per covariate with the ggplot2 default hue
+interval lines colored per covariate with the ggplot2 default hue
 palette, a dot-dash reference line, a \code{grey35} equivalence band at alpha
-0.2, and a \code{theme_bw()} panel with grey major vertical gridlines, ~9.9 pt
+0.2, and a \code{theme_bw()} panel with gray major vertical gridlines, ~9.9 pt
 text, a ~7.9 pt estimate column, and no legend.
 }
 \details{

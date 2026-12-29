@@ -287,7 +287,7 @@ test_that("plot_gof errorbar_width from the style reaches the errorbar layer", {
   eb  <- b$data[[idx]]
   expect_equal(eb$xmax - eb$xmin, rep(12, nrow(eb)))
   expect_equal(unique(eb$linewidth), 1.5)
-  # colour stays with the manual overlay scale (style$colors["DV"])
+  # color stays with the manual overlay scale (style$colors["DV"])
   expect_equal(unique(eb$colour), unname(style_gof()$colors["DV"]))
   expect_error(style_gof(errorbar_width = "wide"), regexp = "non-negative number")
 })

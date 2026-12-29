@@ -512,7 +512,7 @@ test_that("restyle_plot() reaches VPC layers by role", {
                     fill = c(sim_pi_ci = "orange"))
   expect_true("purple" %in% vpc_layer_values(r, "GeomLine", "colour"))
   expect_true("orange" %in% vpc_layer_values(r, "GeomRibbon", "fill"))
-  ## Other roles keep their style colours
+  ## Other roles keep their style colors
   expect_true(style_vpc()$colors[["obs_pi_line"]] %in% vpc_layer_values(r, "GeomLine", "colour"))
   expect_true(style_vpc()$fill[["sim_median_ci"]] %in% vpc_layer_values(r, "GeomRibbon", "fill"))
   expect_false("purple" %in% vpc_layer_values(p, "GeomLine", "colour"))
@@ -544,7 +544,7 @@ test_that("reveal(on = 'obs_point') maps only the observed points", {
   b <- ggplot2::ggplot_build(r)
   pts <- which(vapply(r$layers, function(l) inherits(l$geom, "GeomPoint"), logical(1)))
   n_cols <- vapply(pts, function(i) length(unique(b$data[[i]]$colour)), integer(1))
-  ## The observed points take two FOOD colours; the bin-midpoint markers keep one.
+  ## The observed points take two FOOD colors; the bin-midpoint markers keep one.
   expect_equal(sort(unname(n_cols)), c(rep(1L, length(pts) - 1L), 2L))
 
   expect_warning(reveal(p, FOOD, on = "not_a_layer", as = "colors"), "obs_point")

@@ -9,10 +9,10 @@ style_forest_pumas(...)
 \arguments{
 \item{...}{Fields passed to \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}}, overriding the
 preset defaults; call the preset with no arguments to view them.
-Per-series maps merge entry-wise onto the defaults (e.g. \code{sizes = c(point = 3)}). The default \code{colors} is a palette \verb{function(n)}: a
-named \code{colors} pins its entries on that palette (e.g. \code{c(FOOD = "red")}
-colours one covariate, \code{c(point = "red")} one role) and the palette
-colours the other covariates; a palette function replaces it.
+Per-series maps merge entry-wise onto the defaults (e.g., \code{sizes = c(point = 3)}). The default \code{colors} is a palette \verb{function(n)}: a
+named \code{colors} pins its entries on that palette (e.g., \code{c(FOOD = "red")}
+colors one covariate, \code{c(point = "red")} one role) and the palette
+colors the other covariates; a palette function replaces it.
 \code{errorbar_width} sets the cap height in row heights.}
 }
 \value{
@@ -22,8 +22,8 @@ A \code{ggstylekit_style_spec} object.
 An alternative \code{\link[ggstylekit:style_spec]{ggstylekit::style_spec()}} for \code{\link[=plot_forest]{plot_forest()}} /
 \code{\link[=plot_build_forest]{plot_build_forest()}} that reproduces the look of the
 \code{table_forest_plot()} function of Pumas; see the \href{https://tutorials.pumas.ai/html/forest_plots/forest.html}{Pumas forest plot tutorial}:
-filled diamonds on thin capped error bars, coloured per covariate from
-Makie's default Wong palette, a dashed black reference line, a light grey
+filled diamonds on thin capped error bars, colored per covariate from
+Makie's default Wong palette, a dashed black reference line, a light gray
 equivalence band, and an open panel with no gridlines and only the x-axis
 line.
 }

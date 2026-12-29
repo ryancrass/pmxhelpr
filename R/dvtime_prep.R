@@ -197,7 +197,7 @@ check_loq_method <- function(loq, loq_method, data, call = rlang::caller_env()) 
 #' @param dose_var_given Logical; whether the caller passed `dose_var`.
 #' @param dosenorm,loq,loq_method,ref,cent,log_y,style As in the caller.
 #' @param blq_mode As in [plot_gof()]; `"obs"` for [plot_dvtime()].
-#' @param style_default The family preset function, e.g. [style_dvtime()].
+#' @param style_default The family preset function, e.g., [style_dvtime()].
 #' @return `list(data, lloq, loq_method, style, log_y, caption)`; `caption` is
 #'    a character vector of lines.
 #' @noRd

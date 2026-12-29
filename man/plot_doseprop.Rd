@@ -40,7 +40,7 @@ Accepts bare names or strings. Default is \code{DOSE}.}
 Options are \code{"normal"} (default) and \code{"tdist"}.}
 
 \item{ci}{confidence interval to be calculated: a single numeric value
-in \verb{(0, 1)}, e.g. \code{0.90} (default) or \code{0.95}.}
+in \verb{(0, 1)}, e.g., \code{0.90} (default) or \code{0.95}.}
 
 \item{sigdigits}{number of significant digits for the reported
 \code{Intercept}, \code{StandardError}, \code{Power}, \code{LCL}, \code{UCL}, and \code{PowerCI}
@@ -67,7 +67,7 @@ a \code{ggplot} plot object
 Dual-mode wrapper that delegates to \code{\link[=df_doseprop]{df_doseprop()}} for computation and
 \code{\link[=plot_build_doseprop]{plot_build_doseprop()}} for rendering. Accepts either:
 \itemize{
-\item raw observation data (e.g. PKNCA output) plus a \code{metrics} vector — the
+\item raw observation data (e.g., PKNCA output) plus a \code{metrics} vector — the
 common one-shot mode; or
 \item a precomputed \code{doseprop_stats} object returned by \code{\link[=df_doseprop]{df_doseprop()}} — skip
 the regression refit and replot with different \code{style} / \code{se} settings.

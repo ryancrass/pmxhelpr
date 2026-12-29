@@ -6,7 +6,7 @@
 #' most `n` time-interval bins, placed from the observation times:
 #'
 #' * `bins_kmeans()` clusters the times (k-means) and breaks halfway between
-#'   neighbouring cluster centres, so sampling clusters stay together. With
+#'   neighboring cluster centers, so sampling clusters stay together. With
 #'   `log_time = TRUE` the clustering is on log time, which suits sampling
 #'   that is dense early and sparse late.
 #' * `bins_quantile()` gives bins with about equal numbers of observations.
@@ -20,7 +20,7 @@
 #' @param n Maximum number of bins. Tied times can give fewer. When `n` is
 #'    not below the number of distinct times, each time is its own bin, with a
 #'    warning.
-#' @param seed Random seed for the k-means starting centres, so the bins are
+#' @param seed Random seed for the k-means starting centers, so the bins are
 #'    reproducible. Default is `123456789`.
 #' @param log_time Cluster on log time? Default is `FALSE`. Times at or below
 #'    zero form their own bin, counted in `n`, and the positive times are
@@ -68,7 +68,7 @@ bins_kmeans <- function(n, seed = 123456789, log_time = FALSE) {
     if (k < 1) return(edges)
     if (k < 2) return(c(edges[1], lead, edges[2]))
     ## With as many clusters as distinct times there is nothing to cluster:
-    ## each time is its own bin (kmeans() also needs fewer centres than rows).
+    ## each time is its own bin (kmeans() also needs fewer centers than rows).
     if (k == length(distinct)) {
       msg <- if (length(lead) > 0L) {
         "{.code n = {n}} leaves {k} bin{?s} for {length(distinct)} distinct positive times, so positive times are not clustered: each positive time is its own bin."

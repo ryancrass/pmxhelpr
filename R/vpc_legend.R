@@ -90,7 +90,7 @@ plot_vpc_legend <- function(ci = 0.90,
   check_quantile_scalar(ci, "ci")
   check_quantile_pair(pi, "pi")
 
-  ## Legend aesthetics come from the style, per role; a cens VPC colours its
+  ## Legend aesthetics come from the style, per role; a cens VPC colors its
   ## obs points like the obs line, and its "Obs" key follows.
   vpcstyle <- resolve_style(style, style_vpc)
   if (type == "cens") vpcstyle <- vpc_cens_style(vpcstyle)

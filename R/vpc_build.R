@@ -83,7 +83,7 @@
 #'    `"rect"` as shaded rectangles spanning each bin (`BIN_LOW` to
 #'    `BIN_HI`). The observed and simulated lines are drawn through the bin
 #'    positions either way; with `"rect"`, each line also gets a point at
-#'    every bin position, in the line's colour. `"rect"` needs interval bins:
+#'    every bin position, in the line's color. `"rect"` needs interval bins:
 #'    compute the stats with `bin_breaks`.
 #'
 #' @inheritParams plot_dvtime
@@ -122,7 +122,7 @@ plot_build_vpc <- function(stats,
   if (bin_style == "rect" && !all(.vpc_bin_bounds %in% names(stats$stats))) {
     pmx_abort(c(
       "{.code bin_style = \"rect\"} needs interval bins.",
-      "i" = "Compute the stats with {.arg bin_breaks} (e.g. {.code bin_breaks = bins_kmeans(8)})."
+      "i" = "Compute the stats with {.arg bin_breaks} (e.g., {.code bin_breaks = bins_kmeans(8)})."
     ), "bad_arg")
   }
 
@@ -172,7 +172,7 @@ plot_build_vpc <- function(stats,
   ## Stratification facets are built here rather than from the style's
   ## `facet` field (the strat vars must match the summary stats). One
   ## variable wraps. Two make a rows x cols grid when every combination has
-  ## statistics; a nested design (e.g. food tested at one dose only) would
+  ## statistics; a nested design (e.g., food tested at one dose only) would
   ## leave blank grid cells, so it wraps over the observed combinations
   ## instead. Two-variable strips read "VAR: value". style_plot() applies the
   ## style's facet_scales (and, on a wrap, facet_nrow/facet_ncol) to this
@@ -303,7 +303,7 @@ plot_build_vpc_cens <- function(stats, min_bin_count, shown, vpcstyle,
   for (role in names(.vpc_roles)) {
     if (!isTRUE(shown[[role]])) next
     if (role == "obs_point") {
-      ## Per-bin points at obs_prop_blq (from stats, not obs); their colour
+      ## Per-bin points at obs_prop_blq (from stats, not obs); their color
       ## follows the obs line (see vpc_cens_style()).
       plot <- plot + ggstylekit::series_layer(
         ggplot2::geom_point(ggplot2::aes(y = .data[["obs_prop_blq"]])), "obs_point")
@@ -326,7 +326,7 @@ plot_build_vpc_cens <- function(stats, min_bin_count, shown, vpcstyle,
 
 ## Internal: the style for a censored VPC. `logy` is ignored, with a warning:
 ## the proportion BLQ is drawn on a fixed 0-1 axis. Its obs points show the
-## same per-bin statistic as the obs line, so they take the line's colour
+## same per-bin statistic as the obs line, so they take the line's color
 ## (the obs_point entry still controls shape/alpha/size).
 ##
 ## @noRd

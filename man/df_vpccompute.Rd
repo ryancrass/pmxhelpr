@@ -24,7 +24,7 @@ df_vpccompute(
 Default is \code{c(0.05, 0.95)}.}
 
 \item{ci}{Numeric scalar in \verb{(0, 1)} specifying the simulation interval
-(e.g. \code{0.90} for a 90\% CI). Default is \code{0.90}.}
+(e.g., \code{0.90} for a 90\% CI). Default is \code{0.90}.}
 
 \item{bin_var}{String. Binning variable name. Default is \code{"BIN_MID"}.}
 
